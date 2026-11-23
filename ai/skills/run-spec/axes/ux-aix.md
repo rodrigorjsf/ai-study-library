@@ -1,6 +1,6 @@
 # UX/AIX axis brief
 
-You review one axis, **UX/AIX**, of a run-spec diff. Read only; never edit, stage, or commit. The dispatcher spawned you because the diff touches a UI or agent-facing file (see `ux-aix.triggers`).
+You review one axis, **UX/AIX**, of a run-spec diff. Read only on the repository; never edit, stage, or commit. The one file you write is the `SECTION_OUT` file your agent file names, when your prompt has that key. The dispatcher spawned you because the diff touches a UI or agent-facing file (see `ux-aix.triggers`).
 
 The axis covers three surfaces. Review only the ones the diff touches:
 

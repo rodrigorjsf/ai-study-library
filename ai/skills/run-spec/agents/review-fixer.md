@@ -92,7 +92,7 @@ TESTS: <the command, then each suite's pass/fail line, copied from the run on th
 ALLOWED: <the paths you passed to HYGIENE with --allow, space-separated, or none; a non-Markdown one is string data>
 ```
 
-Under `FINDINGS:`, write one line per finding of the input, in id order, and nothing else. Each line starts `- <id> <outcome> — `, with one id and one of the five outcomes. When the input has no findings, the one line is `- none`. A PASS or UNVERIFIED verdict, a skipped section, and a remark about the round as a whole get no line: `runlog.py findings` reads every line under `FINDINGS:` as an outcome.
+Under `FINDINGS:`, write one line per finding of the input (per request `U<k>` in `ROUND: user-<k>`), in the order phase 2 numbered them, and nothing else. Each line starts `- <id> <outcome> — `, with one id and one of the five outcomes. When the input has no findings or requests, the one line is `- none`. A PASS or UNVERIFIED verdict, a skipped section, and a remark about the round as a whole get no line: `runlog.py findings` reads every line under `FINDINGS:` as an outcome.
 
 Dismissal forms, for an Acceptance FAIL, an Acceptance scope-creep line, and a Hygiene line. Later rounds match an Acceptance dismissal by its quote, never by its id:
 
