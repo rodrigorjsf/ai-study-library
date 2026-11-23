@@ -92,6 +92,8 @@ TESTS: <the command, then each suite's pass/fail line, copied from the run on th
 ALLOWED: <the paths you passed to HYGIENE with --allow, space-separated, or none; a non-Markdown one is string data>
 ```
 
+Under `FINDINGS:`, write one line per finding of the input, in id order, and nothing else. Each line starts `- <id> <outcome> — `, with one id and one of the five outcomes. When the input has no findings, the one line is `- none`. A PASS or UNVERIFIED verdict, a skipped section, and a remark about the round as a whole get no line: `runlog.py findings` reads every line under `FINDINGS:` as an outcome.
+
 Dismissal forms, for an Acceptance FAIL, an Acceptance scope-creep line, and a Hygiene line. Later rounds match an Acceptance dismissal by its quote, never by its id:
 
 ```
@@ -112,6 +114,7 @@ Forms of an `unproven` line, for a Standards or Design finding. Later rounds mat
 <VALIDATION>
 Before returning, verify:
 1. The finding count in the output equals the count of findings in FINDINGS: every FAIL and scope-creep line, and every finding line of the other sections; for `ROUND: user-<k>`, every request.
-2. GREEN only if HYGIENE printed nothing and the full suite ran green on the HEAD you return.
-3. `git -C <MAIN_REPO> status --porcelain` is empty.
+2. Every line under `FINDINGS:` is `- none` or starts `- <id> <outcome> — ` with a single id, such as `- A3 fixed — `. No line names a range of ids or explains why other lines are absent.
+3. GREEN only if HYGIENE printed nothing and the full suite ran green on the HEAD you return.
+4. `git -C <MAIN_REPO> status --porcelain` is empty.
 </VALIDATION>

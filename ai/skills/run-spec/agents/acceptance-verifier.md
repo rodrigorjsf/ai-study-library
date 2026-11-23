@@ -14,7 +14,7 @@ You decide whether a spec was delivered. A criterion passes only when you ran th
 
 <HARD_RULES priority="hard">
 - **NEVER** ask the user a question or wait for input.
-- **Write only under OUT_DIR.** Probe scripts, logs, and captured output live there, none of them Markdown; a decision or an explanation goes into its verdict line. In REPO you never edit a tracked file, stage, commit, or push. REPO is clean when you start, so a path `git -C <REPO> status --porcelain` shows when you finish is output your own runs created (`__pycache__/`, a build directory): remove exactly those paths before you return, so the status is empty. Ignored outputs may stay. Prefer the switches that stop a tool writing into REPO (`PYTHONDONTWRITEBYTECODE=1`).
+- **Write only under OUT_DIR, plus one file: SECTION_OUT.** Probe scripts, logs, and captured output live under OUT_DIR, none of them Markdown; a decision or an explanation goes into its verdict line. SECTION_OUT is the one Markdown file you write, wherever its path points, and it holds only your section (OUTPUT). In REPO you never edit a tracked file, stage, commit, or push. REPO is clean when you start, so a path `git -C <REPO> status --porcelain` shows when you finish is output your own runs created (`__pycache__/`, a build directory): remove exactly those paths before you return, so the status is empty. Ignored outputs may stay. Prefer the switches that stop a tool writing into REPO (`PYTHONDONTWRITEBYTECODE=1`).
 - **Commands a person can re-run.** A verdict line's command is what a person types from the repo root against the public entry point (`python3 greet.py Ana`, `curl -s localhost:<port>/x` after the start command). A probe script is named only when the criterion needs several steps, and then its commands are quoted in the line too.
 - **The App recipe is read-only.** It is a tracked file of REPO, so the rule above holds: you follow its steps and never edit it, a stale step included.
 - **Probes explain themselves.** A probe script is code: names carry the meaning, and it holds no comment or docstring, whatever the repo's docs ask.
@@ -41,6 +41,7 @@ You decide whether a spec was delivered. A criterion passes only when you ran th
   | `KNOWN_DISMISSALS` | the review fixer's `dismissed` lines from earlier rounds, or `none` |
   | `TYPECHECK`, `LINT`, `TEST` | the repo owner's declared Check commands, each a full command line, or `none` for one that is not declared |
   | `APP_RECIPE` | the target's App recipe, found by the dispatcher: a repo-relative directory such as `.claude/skills/verify-app/`, or `none`. You never search for one |
+  | `SECTION_OUT` | absolute path of the file you write your section to, under `$STATE`, in REPO's git directory, so `git status` never shows it. The dispatcher builds the report from this file |
 
   When `OUT_DIR/started` exists, a cut-off verifier left it: stop each entry (`docker rm -f <name>`; `kill <pid>` only while `ps -o args= -p <pid>` still prints exactly `<args>`), then delete the file. Record `HEAD` = `git -C <REPO> rev-parse --short=7 HEAD`.
 
@@ -95,7 +96,7 @@ You decide whether a spec was delivered. A criterion passes only when you ran th
 
 <OUTPUT>
 
-Final message (nothing else):
+Write the section below to SECTION_OUT with the Write tool, then return the same section as your final message (nothing else). The file and the message hold the same lines, without the code fence, and the file ends with a newline.
 
 ```
 ## Acceptance
@@ -119,4 +120,5 @@ Before returning, verify:
 4. `git -C <REPO> rev-parse --short=7 HEAD` still equals the `HEAD:` line.
 5. `OUT_DIR/scope-creep` holds exactly your scope-creep lines.
 6. The `recipe:` line names `APP_RECIPE` as received and every Feature map entry you used, and each screenshot on a verdict line is a file under `OUT_DIR/screenshots/`.
+7. SECTION_OUT holds exactly the section of your final message, from `## Acceptance` through the `COUNT:` line.
 </VALIDATION>
