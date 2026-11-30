@@ -103,16 +103,16 @@ def test_non_ascii_paths_resolve_and_are_checked():
 
 
 def test_hash_that_conflicts_with_a_known_hash_fails():
-    repo = repo_with({"mirror/README.md": "pinned at bf0c7cd8a1e2\n"},
-                     {"a.md": "Pinned at `bf0c7cd0`.\n",
-                      "b.md": "See bf0c7cd8 and bf0c7cd8a1e2.\nDate 20261115 and word deadbeefcafe.\n"})
+    repo = repo_with({"mirror/README.md": "pinned at 0a1b2c38d4e5\n"},
+                     {"a.md": "Pinned at `0a1b2c30`.\n",
+                      "b.md": "See 0a1b2c38 and 0a1b2c38d4e5.\nDate 20261115 and word deadbeefcafe.\n"})
     git(repo, "rm", "-q", "--cached", "a.md")
     assert run(repo).returncode == 0, run(repo).stdout
     git(repo, "add", "a.md")
     git(repo, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "b", "--", "b.md")
     result = run(repo)
     assert result.returncode == 1
-    assert result.stdout == "a.md:1: hash bf0c7cd0 conflicts with bf0c7cd8 (b.md)\n", result.stdout
+    assert result.stdout == "a.md:1: hash 0a1b2c30 conflicts with 0a1b2c38 (b.md)\n", result.stdout
 
 
 def test_range_mode_checks_lines_added_by_commits():
