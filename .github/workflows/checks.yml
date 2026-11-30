@@ -1,0 +1,44 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pick the base commit
+        id: base
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          base="${PR_BASE:-$PUSH_BEFORE}"
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            base=$(git rev-parse HEAD~1)
+          fi
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
+          git diff --name-only "$base...HEAD" > "$RUNNER_TEMP/changed.txt"
+
+      - name: Docs links on added lines
+        run: python3 -I scripts/check_docs.py --range "${{ steps.base.outputs.sha }}...HEAD"
+
+      - name: check_docs tests
+        run: python3 -I scripts/test_check_docs.py
+
+      - name: run-spec kit tests
+        run: |
+          if grep -q '^ai/skills/run-spec' "$RUNNER_TEMP/changed.txt"; then
+            for f in ai/skills/run-spec/test_*.py; do python3 -I "$f"; done
+          else
+            echo "run-spec kit untouched; skipped"
+          fi
