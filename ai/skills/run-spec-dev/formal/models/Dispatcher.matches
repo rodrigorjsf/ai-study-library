@@ -1,4 +1,4 @@
-matches skill at commit 522a7c0da0ea62dbe18d143c2c8b678d940d565b
+matches skill at commit bdbd70023db129c4b319e9f2610100091fcfa32b
 NeverIntegratedTwice	ai/skills/run-spec/SKILL.md:138	/\ integrations[t] = 0 => /\ TRUE
 ResumeCapHolds	ai/skills/run-spec/SKILL.md:124	/\ resumes[t] + 1 <= ResumeCap => /\ TRUE
 AttemptCapHolds	ai/skills/run-spec/SKILL.md:207	/\ attempts[t] < AttemptCap} => /\ TRUE}
