@@ -255,7 +255,7 @@ ai/skills/run-spec/install.sh
 ```
 
 ```bash
-diff -r --exclude=__pycache__ --exclude=agents --exclude=install.sh --exclude=README.md --exclude=GLOSSARY.md --exclude=docs --exclude='test_*.py' ai/skills/run-spec ~/.claude/skills/run-spec
+diff -r --exclude=__pycache__ --exclude=agents --exclude=install.sh --exclude=README.md --exclude=GLOSSARY.md --exclude=docs --exclude=fixtures --exclude='test_*.py' ai/skills/run-spec ~/.claude/skills/run-spec
 ```
 
 Edit the files here, commit, then re-run `install.sh`. An edit made directly under `~/.claude` is lost on the next install.
