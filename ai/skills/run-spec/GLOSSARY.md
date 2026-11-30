@@ -35,7 +35,7 @@ The test files a ticket's diff adds or changes, plus the existing test files who
 _Avoid_: Unit tests, affected tests, partial suite
 
 **Suite gate**:
-The one run of the whole test suite over the finished work branch, before the final review, that also fixes what it finds red. Until it passes, no run has proven the whole suite.
+The run of the whole test suite over the finished work branch, before a review round or the report, that also fixes what it finds red. It runs again whenever no GREEN whole-suite run covers the current head, for example after tickets merge late. Until it passes on that head, no run has proven the whole suite.
 _Avoid_: Full suite check, final suite, CI run
 
 **Proven finding**:
