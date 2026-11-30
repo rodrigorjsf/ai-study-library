@@ -3,13 +3,15 @@
 # Allows narrow operations on Claude Code memory directories; denies everything else.
 #
 # Tools matched: Bash, Write, Edit.
-# Allowed Bash commands: `ls`, `ls -R`, `ls -la`, `mkdir -p`, `rm`, `rm -f`, `wc -l`, `grep`.
+# Allowed Bash commands: `ls` (flags l R a t 1 h), `mkdir -p`, `rm`, `rm -f`, `wc -l`, `grep`.
 # Allowed Write/Edit targets: paths under one of the allowed memory roots.
 #
 # Two path classes:
 #   - write roots: the memory directories. `mkdir`, `rm`, Write and Edit stay here.
 #   - read roots:  the write roots plus everything under ~/.claude/projects, where
-#     session transcripts (*.jsonl) live. `ls`, `wc -l` and `grep` may read there.
+#     session transcripts (*.jsonl) live, plus the session's working directory (the
+#     project root, so a memory can be checked against the file it names).
+#     `ls`, `wc -l` and `grep` may read there.
 #     The dreamer's Read tool is not matched by this hook, so this exposes nothing new.
 #
 # On allow: prints permissionDecision=allow JSON and exits 0.
@@ -84,11 +86,30 @@ path_readable() {
     case "$canon" in
         "$projects"|"$projects"/*) return 0 ;;
     esac
+    if [ -n "${CWD_ROOT:-}" ]; then
+        case "$canon" in
+            "$CWD_ROOT"|"$CWD_ROOT"/*) return 0 ;;
+        esac
+    fi
     return 1
 }
 
 # Read full stdin JSON.
 INPUT=$(cat)
+
+# The session's working directory is a read root (never a write root). Refuse `/` and $HOME,
+# which would open every file.
+CWD_ROOT=""
+if command -v jq >/dev/null 2>&1; then
+    cwd=$(printf '%s' "$INPUT" | jq -r '.cwd // empty')
+    if [ -n "$cwd" ]; then
+        cwd=$(realpath -m -- "$cwd" 2>/dev/null) || cwd=""
+        case "$cwd" in
+            ""|/|"$(realpath -m -- "$HOME")") ;;
+            *) CWD_ROOT="$cwd" ;;
+        esac
+    fi
+fi
 
 # Extract tool_name. Use jq if available; otherwise minimal sed fallback.
 if command -v jq >/dev/null 2>&1; then
@@ -107,11 +128,23 @@ case "$TOOL_NAME" in
 
         [ -n "$COMMAND" ] || deny "empty Bash command"
 
-        # Reject shell metacharacters, expansion and escapes, quoted or not.
-        # A grep pattern therefore cannot use `|`, `$` or `\`; pass a fixed term.
+        # Expansion and escapes act even inside double quotes: `$`, backticks, `\` and newlines never pass.
         case "$COMMAND" in
-            *';'*|*'|'*|*'&'*|*'$'*|*'`'*|*'>'*|*'<'*|*'\\'*|*$'\n'*)
-                deny "shell metachar/expansion not allowed: $COMMAND"
+            *'$'*|*'`'*|*\\*|*$'\n'*)
+                deny "shell expansion/escape not allowed: $COMMAND"
+                ;;
+        esac
+        # `|`, `&`, `;`, `<` and `>` are shell operators only outside quotes. Inside them they belong
+        # to a search term (a `grep -E "a|b"` alternation), so only an unquoted one is refused.
+        case "$COMMAND" in
+            *';'*|*'|'*|*'&'*|*'>'*|*'<'*)
+                command -v python3 >/dev/null 2>&1 \
+                    || deny "python3 not available — cannot tell a quoted operator from a shell one"
+                python3 -c 'import shlex, sys
+lexer = shlex.shlex(sys.argv[1], posix=True, punctuation_chars=True)
+lexer.whitespace_split = True
+sys.exit(3 if any(token and set(token) <= set(";|&<>") for token in lexer) else 0)' "$COMMAND" 2>/dev/null \
+                    || deny "shell operator outside quotes not allowed: $COMMAND"
                 ;;
         esac
 
@@ -151,14 +184,17 @@ EOF
         # and verify every path arg is under an allowed root.
         case "$BIN" in
             ls)
-                # Optional flags: -R, -la, -l, -a (any combination of these letters).
+                # Optional flags: any combination of the letters l R a t 1 h (-t sorts by time).
                 while [ "$#" -gt 0 ]; do
                     case "$1" in
-                        -R|-l|-a|-la|-al|-lR|-Rl)
-                            shift
+                        --*)
+                            deny "ls flag not allowed: $1"
                             ;;
                         -*)
-                            deny "ls flag not allowed: $1"
+                            case "${1#-}" in
+                                ''|*[!lRat1h]*) deny "ls flag not allowed: $1" ;;
+                            esac
+                            shift
                             ;;
                         *)
                             break

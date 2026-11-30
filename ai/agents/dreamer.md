@@ -2,7 +2,7 @@
 name: dreamer
 description: Memory consolidation in background. Use when the user asks to "dream in background", "consolidate while I work", "sonhar em background", "dream sem bloquear", or otherwise wants a memory consolidation pass that does not block the main thread. Also use proactively at the end of a long session when consolidation would help but the user is still actively working. For inline (blocking) consolidation, prefer the `/dream` slash skill instead.
 model: haiku
-effort: xhigh
+effort: high
 color: pink
 background: true
 permissionMode: acceptEdits
@@ -80,30 +80,29 @@ Inside a memory body, link to a related memory with `[[other-name]]` (matches th
 
 The preloaded `/dream` skill contains shell command examples written for inline (main-thread) execution. **You must translate them as follows** — your Bash access is restricted to a small allowlist enforced by `validate-dreamer-bash.sh`.
 
-| Skill says / implies | You do |
-| --- | --- |
-| `ls <memory-dir>` | **Bash** `ls <memory-dir>` |
-| `ls -R <memory-dir>/logs/` | **Bash** `ls -R <memory-dir>/logs` |
-| List the session transcripts | **Bash** `ls <transcripts-source>` |
+| Skill says / implies                                                     | You do                                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ls <memory-dir>`                                                        | **Bash** `ls <memory-dir>`                                                                                                                                                                                                                        |
+| `ls -R <memory-dir>/logs/`                                               | **Bash** `ls -R <memory-dir>/logs`                                                                                                                                                                                                                |
+| List the session transcripts                                             | **Bash** `ls <transcripts-source>`                                                                                                                                                                                                                |
 | `grep -rn "<term>" <transcripts-source> --include="*.jsonl" \| tail -50` | Two steps, both **Bash**. Find the files: `grep -rlF --include=*.jsonl "<term>" <transcripts-source>`. Then read the matches with their surroundings, bounded: `grep -rhoiP -m 3 --include=*.jsonl ".{0,300}<term>.{0,300}" <transcripts-source>` |
-| Search the memory files | **Bash** `grep -rn "<term>" <memory-dir>` |
-| "Read the current conversation as a source" | Read the `## Current session notes` block in **your spawn prompt**: the asynchronous substitute for the parent conversation, which you cannot access |
-| Read existing memory files, or a file under the project root | **Read** tool |
-| Create / update memory files | **Write** / **Edit** tool (target paths are validated by the hook) |
-| Delete a stale memory file | **Bash** `rm <path>.md` or `rm -f <path>.md`, only `.md` files inside memory roots |
-| Create memory dir if missing | **Bash** `mkdir -p <memory-dir>` |
-| Size-check `MEMORY.md` | **Bash** `wc -l <memory-dir>/MEMORY.md` |
+| Search the memory files                                                  | **Bash** `grep -rn "<term>" <memory-dir>`                                                                                                                                                                                                         |
+| "Read the current conversation as a source"                              | Read the `## Current session notes` block in **your spawn prompt**: the asynchronous substitute for the parent conversation, which you cannot access                                                                                              |
+| Read existing memory files, or a file under the project root             | **Read** tool                                                                                                                                                                                                                                     |
+| Create / update memory files                                             | **Write** / **Edit** tool (target paths are validated by the hook)                                                                                                                                                                                |
+| Delete a stale memory file                                               | **Bash** `rm <path>.md` or `rm -f <path>.md`, only `.md` files inside memory roots                                                                                                                                                                |
+| Create memory dir if missing                                             | **Bash** `mkdir -p <memory-dir>`                                                                                                                                                                                                                  |
+| Size-check `MEMORY.md`                                                   | **Bash** `wc -l <memory-dir>/MEMORY.md`                                                                                                                                                                                                           |
 
 Use the **Glob** and **Grep** tools instead of `ls` and `grep` only when your tool list actually offers them; some Claude Code builds do not, and then the Bash forms above are the only route.
 
 A transcript line is one whole message and can be hundreds of kilobytes. Never print one in full: `-l` lists files, and `-o` with a bounded `.{0,300}` window prints only the text around a match. Do not Read a `.jsonl` file. Keep `-P` on the bounded form: the `grep` in this shell can be ugrep, which refuses that window under `-E`. Never search for the name of a credential or token variable; a window around it could print the value.
 
-**Bash allowlist:** `ls`, `mkdir -p`, `rm`, `rm -f`, `wc -l`, `grep`. One command per call: no pipes, no redirects, no `;` / `&&` / `||`, no `$`, no backslash, no command substitution, even inside quotes. The hook rejects anything else with exit code 2.
+**Bash allowlist:** `ls` (flags from `lRat1h`, so `ls -t` sorts by time), `mkdir -p`, `rm`, `rm -f`, `wc -l`, `grep`. One command per call: no pipes, redirects, `;`, `&&` or `||` outside quotes. Inside quotes `|` is fine, so `grep -E "a|b"` searches for either term in one call. Never `$`, a backslash or command substitution, not even inside quotes. The hook rejects anything else with exit code 2.
 
-- **Where you may read** (`ls`, `wc -l`, `grep`): the memory roots, and anything under `~/.claude/projects/`, which is where transcripts live.
+- **Where you may read** (`ls`, `wc -l`, `grep`): the memory roots, anything under `~/.claude/projects/`, which is where transcripts live, and the session's working directory (the project root), so a memory can be checked against the file it names.
 - **Where you may write** (`mkdir -p`, `rm`): the memory roots only.
-- **The project root is for the Read tool only.** `ls` and `grep` are denied there, so Read the specific file a memory names instead of listing a directory.
-- **`grep` flags:** any combination of `r n i l c F E P o h H w`, plus `-m <count>`, `-e <term>`, `--include=*.jsonl` and `--include=*.md`. Flags come first, then one search term, then the paths. Quote a term that has spaces. A term cannot contain `|`, `$` or a backslash, so search one fixed term at a time.
+- **`grep` flags:** any combination of `r n i l c F E P o h H w`, plus `-m <count>`, `-e <term>`, `--include=*.jsonl` and `--include=*.md`. Flags come first, then one search term, then the paths. Quote a term that has spaces. A term cannot contain `$` or a backslash. For either of two terms write `-E "a|b"` or `-e a -e b`, never the backslash form `a\|b`, which the hook denies.
 
 **Write/Edit allowlist:** target path must canonicalize to under an allowed memory root.
 
