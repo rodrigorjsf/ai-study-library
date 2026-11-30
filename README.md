@@ -63,3 +63,18 @@ Agent skills, each a self-contained `SKILL.md` folder. See [`ai/skills/README.md
 1. **Study:** Follow the `basics-study-plan.md` for a rigorous CS and Engineering curriculum.
 2. **Optimize:** Use the prompts in `ai/prompts/improvement/` to refine your instructions to AI agents.
 3. **Reference:** Consult `ai/docs/` for model-specific interaction patterns and best practices.
+
+## Commit checks
+
+Enable the hooks once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The pre-commit hook does two things:
+
+- It runs `scripts/check_docs.py`, which fails when a Markdown line added in the commit links to a missing file, image or heading anchor.
+- It runs the run-spec kit tests when the commit touches `ai/skills/run-spec*`.
+
+A commit that adds verbatim vendor documentation can carry links to the vendor's own site. Commit it with `SKIP_DOC_CHECK=1 git commit …`.
