@@ -12,7 +12,7 @@ RUNTIME_FILES = ["SKILL.md", "QUEUE.md", "tickets.py", "hygiene.py", "runlog.py"
                  "axes/ux-aix.md", "axes/design.md", "axes/ux-aix.triggers"]
 AGENTS = ["acceptance-verifier.md", "followup-triager.md", "review-fixer.md", "ticket-implementer.md",
           "ticket-reviewer.md", "wave-integrator.md"]
-NOT_INSTALLED = ["GLOSSARY.md", "docs", "README.md", "install.sh", "agents", "test_install.py", "test_tickets.py"]
+NOT_INSTALLED = ["GLOSSARY.md", "docs", "README.md", "install.sh", "agents", "test_install.py", "test_tickets.py", "fixtures"]
 DEVELOPMENT_ONLY = ["run-spec-dev", "statechart", "NOTICE", "formal-check"]
 
 
@@ -33,7 +33,7 @@ def committed_files(directory):
 
 def committed_runtime_files():
     committed_paths = committed_files(KIT)
-    skipped = ("agents/", "docs/")
+    skipped = ("agents/", "docs/", "fixtures/")
     return sorted(name for name in committed_paths
                   if not name.startswith(skipped)
                   and name not in ("GLOSSARY.md", "README.md", "install.sh")

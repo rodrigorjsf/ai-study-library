@@ -633,3 +633,20 @@ assert "RUNLOG findings" in skill_text.split("\n## 1. ")[0]
 readme_text = (KIT / "README.md").read_text()
 assert any(row.startswith("| Findings buffer |") for row in cursor_table_rows(readme_text))
 assert any(row.startswith("| `<git-common-dir>/run-spec/findings.tsv` |") for row in readme_text.splitlines())
+
+REVIEW_CORPUS = KIT / "fixtures" / "review-corpus"
+REVIEW_CORPUS_FINDINGS = {
+    "28-spec-run-spec-scoped-tests-per-ticket-an": [
+        ("1", "design", "fixed"), ("1", "design", "unproven"), ("1", "design", "unproven"),
+        ("1", "design", "unproven"), ("1", "standards", "dismissed"), ("1", "standards", "fixed")],
+    "8-spec-run-spec-learning-loop-and-formal-v": [
+        ("1", "design", "fixed"), ("1", "standards", "fixed"), ("1", "standards", "fixed"),
+        ("1", "standards", "fixed"), ("2", "standards", "fixed")],
+}
+sys.path.insert(0, str(KIT))
+import findings as findings_module
+assert sorted(path.name for path in REVIEW_CORPUS.iterdir()) == sorted(REVIEW_CORPUS_FINDINGS)
+for state_name, expected in REVIEW_CORPUS_FINDINGS.items():
+    corpus_findings, corpus_problems = findings_module.state_findings(REVIEW_CORPUS / state_name)
+    assert corpus_problems == [], (state_name, corpus_problems)
+    assert sorted((f.round, f.axis, f.outcome) for f in corpus_findings) == expected, state_name

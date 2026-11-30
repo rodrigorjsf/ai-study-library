@@ -1,0 +1,11 @@
+STATUS: GREEN
+ROUND: 1
+FINDINGS:
+- D1 fixed — 6c12950: the `WAVE` input row in ai/skills/run-spec/agents/wave-integrator.md:51 now reads "the wave number, or `final` when the Suite gate spawns you in repair mode". Proof reproduced: `51:  | \`WAVE\` | wave number |` and `238:2. Spawn \`wave-integrator\` in repair mode, with ... \`WAVE: final\``.
+- D2 unproven — no proof field — ai/skills/run-spec/SKILL.md:115
+- D3 unproven — no proof field — ai/skills/run-spec/agents/wave-integrator.md:80
+- D4 unproven — no proof field — ai/skills/run-spec/agents/wave-integrator.md:10
+- S1 dismissed — the duplication is real, but the fix this finding proposes cannot be applied. Each agent file is the complete system prompt of a subagent spawned on its own, and `wave-integrator` gets no `KIT` input (its input table: MAIN_REPO, WORK_BRANCH, WAVE, MERGE, DISCARD, HYGIENE, TYPECHECK, LINT, TEST). So it cannot read a shared section. A new shared guide file would be new Markdown that the spec does not name. The ticket also requires the GLOSSARY.md **Scoped tests** definition word for word, so the procedure cannot move into it. The two copies select different inputs (the diff versus the handoff union plus CONFLICT_FILES).
+- S2 fixed — 968fe8b: wave-integrator.md:87 now reads "Run the whole test suite". The PR-body key `full suite:` in SKILL.md:298 and README.md:118/232 stays as it is. The spec criterion quotes it verbatim: "say `full suite: not run (halted)` in the pull request body". Proof reproduced: `SKILL.md:298 ... full suite: <STATUS> — <TESTS>` and `agents/wave-integrator.md:87: **Repair mode.** Run the full test suite`.
+TESTS: for f in ai/skills/run-spec/test_*.py; do python3 -I "$f" || exit 1; done → ok; TLA2TOOLS not set: statechart runs skipped; ok; TLA2TOOLS not set: TLC runs skipped; ok; ok; property no-comment-tokens: 300 cases, seed 20261115, passed; property marker-inside-string: 300 cases, seed 20261115, passed; property licence-notice-any-width: 300 cases, seed 20261115, passed; property added-comment-reported: 300 cases, seed 20261115, passed; ok; ok; ok; ok; property local-ticket-formatting: 300 cases, seed 20261115, passed; property github-ticket-formatting: 300 cases, seed 20261115, passed; ok; EXIT=0 (HYGIENE 71dbbd4..HEAD printed nothing; git status --porcelain empty)
+ALLOWED: none
