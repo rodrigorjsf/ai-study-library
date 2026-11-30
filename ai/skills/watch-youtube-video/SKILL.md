@@ -1,11 +1,16 @@
 ---
 name: watch-youtube-video
 description: "Watch a YouTube video the way a person does, reading its transcript and its frames, so slides, charts, code and on-screen names are understood in context. Use when the user hands over a YouTube link to study, summarise or quote (a talk, a live stream, a podcast with screen share), or asks for screenshots or \"prints\" of a video."
+context: fork
+agent: general-purpose
+background: false
 ---
 
 # Watch a YouTube video
 
 The transcript says what the speaker said. The frames show what the audience saw: slide titles, chart values, code, names, URLs. Auto-captions garble proper nouns, and speakers skip half of what their slides show. To understand the video, **watch** it: read the whole transcript, map the slides, then read every frame you will cite at full resolution.
+
+You run in a forked subagent: the frames you read stay out of the caller's context. Your arguments carry the URL and what the caller wants (a summary, quotes, frames to keep and where). Everything you learn reaches the caller only through your final message (see Output).
 
 ## Workdir
 
@@ -67,6 +72,8 @@ Group the segments into lines of about 30 seconds, each prefixed `[mm:ss]`, writ
 
 ### 3. Video
 
+Run the download in the foreground with a long timeout (up to 600000 ms), so you need no background watcher.
+
 ```bash
 uvx yt-dlp -f 'bv*[height<=720][ext=mp4]/b[height<=720]' -o "$W/talk.%(ext)s" "<url>"
 ```
@@ -106,6 +113,8 @@ Read the transcript and the frames against each other:
 - Leave out any value you could not read at full resolution, rather than estimating it.
 
 ## Output
+
+Your final message is the whole deliverable, because the caller sees nothing else. It carries the timeline, the glossary, the methodology line, and the absolute path of every frame you cite or kept, so the caller can quote and copy frames without reading the images itself.
 
 - A timeline by chapter. Each point carries its `[mm:ss]`, the speaker's words quoted verbatim in the video's language, and what the slide adds.
 - A glossary of the talk's own terms.
