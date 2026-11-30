@@ -31,8 +31,6 @@ Multi-context: `GLOSSARY-MAP.md` points to per-context glossaries and ADRs. See 
 
 When something fails repeatedly, when User has to re-explain, or when a workaround is found for a platform/tool limitation, add a one-line bullet here. Keep each bullet under 15 words. No explanations. Only add things that will save time in future sessions.
 
-- YouTube transcripts may 429 everywhere; try `youtube_transcript_api`, then ask user to paste.
-- Blocked transcript: `yt-dlp --write-info-json --ignore-no-formats-error`, `player_client=web_embedded`, still gives description/chapters.
 - `uvx` is not on Bash PATH; call `/home/linuxbrew/.linuxbrew/bin/uvx`.
 - Mirror vendor docs with `curl` on the `.md` suffix (code.claude.com, platform.claude.com, cursor.com/docs).
 - `harness-kb build` bundles `ai/docs/` but needs `graphify-out/manifest.json`, removed from the repo.
@@ -44,4 +42,3 @@ When something fails repeatedly, when User has to re-explain, or when a workarou
 - Find cursor.com doc paths in `https://cursor.com/llms.txt`; old paths 404.
 - Cursor SDK login URL expires in minutes: generate it only when the user is ready.
 - `rm` on a glob of temp files trips `dangerousRemoval`, even in bypass mode; `mv` instead.
-- No ffmpeg on PATH: use the `imageio-ffmpeg` binary via `uvx --with imageio-ffmpeg`.
