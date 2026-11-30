@@ -41,3 +41,4 @@ When something fails repeatedly, when User has to re-explain, or when a workarou
 - Cursor SDK login URL expires in minutes: generate it only when the user is ready.
 - `rm` on a temp-file glob, or with cwd inside the target, is denied; `mv` instead.
 - Mermaid validate MCP returns the full SVG and overflows; read only `.valid` from the saved file.
+- `gh issue view` text mode prints nothing here (Projects classic): use `--json`.

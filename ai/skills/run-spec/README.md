@@ -20,7 +20,7 @@ flowchart TB
     REP -- GREEN --> SGR
     REP -- "RED: halt" --> S7
     RB -- no --> SGR
-    SGR{"Suite gate owed?<br/>run reached step 6, and<br/>suite-final.md missing or RED"}
+    SGR{"Suite gate owed?<br/>run reached step 6, and<br/>suite-final.md missing, RED<br/>or named by main-owner"}
     SGR -- yes --> SGRUN["step 6's Suite gate, before the orphans"]
     SGRUN -- GREEN --> ORPH
     SGRUN -- "RED: halt" --> S7
