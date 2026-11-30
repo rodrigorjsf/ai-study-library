@@ -23,22 +23,21 @@ Default five labels: needs-triage, needs-info, ready-for-agent, ready-for-human,
 
 Multi-context: `GLOSSARY-MAP.md` points to per-context glossaries and ADRs. See `docs/agents/domain.md`.
 
-# RTK (Rust Token Killer) - Token-Optimized Commands
+### run-spec runs
 
-@RTK.md
+A `/run-spec` run keeps its records (`review-N.md`, `handoffs/`, `reports/`) in `.git/run-spec/<N>-<slug>/`. See "Run records" in `ai/skills/run-spec/README.md`.
 
 ## Applied Learning
 
 When something fails repeatedly, when User has to re-explain, or when a workaround is found for a platform/tool limitation, add a one-line bullet here. Keep each bullet under 15 words. No explanations. Only add things that will save time in future sessions.
 
-- `uvx` is not on Bash PATH; call `/home/linuxbrew/.linuxbrew/bin/uvx`.
 - Mirror vendor docs with `curl` on the `.md` suffix (code.claude.com, platform.claude.com, cursor.com/docs).
 - `harness-kb build` bundles `ai/docs/` but needs `graphify-out/manifest.json`, removed from the repo.
 - No Chrome in WSL: archify `visual-check` skips; set `ARCHIFY_CHROME` first.
 - No osv-scanner installed: query `api.osv.dev/v1/querybatch` with lockfile versions.
 - archify `deliver` with `meta.repository` needs `--repo-root <checkout>`.
 - cursor.com blocked in cloud sandbox; read `@cursor/sdk` `.d.ts`/README from npm tarball.
-- Global `core.autocrlf=true`: extract with `git -c core.autocrlf=false archive` to keep LF.
 - Find cursor.com doc paths in `https://cursor.com/llms.txt`; old paths 404.
 - Cursor SDK login URL expires in minutes: generate it only when the user is ready.
-- `rm` on a glob of temp files trips `dangerousRemoval`, even in bypass mode; `mv` instead.
+- `rm` on a temp-file glob, or with cwd inside the target, is denied; `mv` instead.
+- Mermaid validate MCP returns the full SVG and overflows; read only `.valid` from the saved file.
