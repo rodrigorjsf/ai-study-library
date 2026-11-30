@@ -13,7 +13,7 @@ STATUS_FILE = re.compile(r"status-(.+)\.md")
 TRIAGE_INPUT = re.compile(r"triage-(\d+)\.in")
 FOLLOW_UP_LINE = re.compile(r"- \S+ follow-up — (.+)")
 TRIAGED_LINE = re.compile(r"- \S+ from (\S+) \|")
-TICKET_ID = re.compile(r"#?(\S+)")
+TICKET_ID = re.compile(r"#?([A-Za-z0-9][\w.-]*)")
 
 
 class Unreadable(Exception):
@@ -178,13 +178,15 @@ def followup_links(path):
     return links
 
 
-def merge_failed(state):
+def merged_ids(state):
     ids = set()
     for path in sorted(state.glob("wave-*.md")):
-        values, _ = fields(path)
-        raw = values.get("MERGE_FAILED", "none")
+        raw = fields(path)[0].get("MERGED", "none")
         if raw != "none":
-            ids.update(TICKET_ID.match(part.strip()).group(1) for part in raw.split(",") if part.strip())
+            for part in re.sub(r"\([^)]*\)", " ", raw).replace(",", " ").split():
+                match = TICKET_ID.match(part)
+                if match:
+                    ids.add(match.group(1))
     return ids
 
 
@@ -218,7 +220,7 @@ def source_key(path):
 
 def untriaged(state):
     named, triaged = triage_records(state)
-    failed_merges = merge_failed(state)
+    merged = merged_ids(state)
     sources = [p for p in state.iterdir() if STATUS_FILE.fullmatch(p.name) or FIX_FILE.fullmatch(p.name)]
     out, seen = [], set(triaged)
     for path in sorted(sources, key=source_key):
@@ -232,8 +234,10 @@ def untriaged(state):
             if verdict == "GREEN":
                 continue
             reason = "triager RED" if verdict else "triage cut off"
-        elif ticket and (values.get("STATUS") == "FAILED" or ticket.group(1) in failed_merges):
+        elif ticket and values.get("STATUS") == "FAILED":
             reason = "ticket failed"
+        elif ticket and ticket.group(1) not in merged:
+            reason = "ticket not merged"
         else:
             reason = "halted"
         for link in links:

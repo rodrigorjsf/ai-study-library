@@ -171,7 +171,12 @@ with tempfile.TemporaryDirectory() as tmp:
     fix_file(state, "review-1-fix.md", "GREEN", None,
              "- S1 follow-up — https://x/issues/45\n- S2 fixed — abc1234")
     status(state, "7", "DONE", "https://x/issues/46")
-    (state / "wave-03.md").write_text("STATUS: GREEN\nWAVE: 3\nMERGED: none\nMERGE_FAILED: #7 conflict\n")
+    (state / "wave-01.md").write_text("STATUS: GREEN\nWAVE: 1\nMERGED: #1, #2 (fast-forward)\nMERGE_FAILED: none\n")
+    (state / "wave-02.md").write_text("STATUS: GREEN\nWAVE: 2\nMERGED: #4 #6 #8 #9\nMERGE_FAILED: #9: conflict in a.ts\n")
+    (state / "wave-03.md").write_text("STATUS: GREEN\nWAVE: 3\nMERGED: none\nMERGE_FAILED: #7: conflict in b.ts, #10 base moved\n")
+    status(state, "9", "DONE", "https://x/issues/48")
+    status(state, "10", "DONE", "https://x/issues/49")
+    status(state, "11", "DONE", "https://x/issues/50")
     status(state, "8", "DONE", "https://x/issues/47")
     triage(state, 3, ["status-8.md"])
 
@@ -180,8 +185,11 @@ with tempfile.TemporaryDirectory() as tmp:
         "untriaged: .scratch/follow-ups/issues/demo-2-b.md (from status-2.md) — triager RED",
         "untriaged: https://x/issues/43 (from status-3.md) — ticket failed",
         "untriaged: https://x/issues/44 (from status-4.md) — halted",
-        "untriaged: https://x/issues/46 (from status-7.md) — ticket failed",
+        "untriaged: https://x/issues/46 (from status-7.md) — ticket not merged",
         "untriaged: https://x/issues/47 (from status-8.md) — triage cut off",
+        "untriaged: https://x/issues/48 (from status-9.md) — halted",
+        "untriaged: https://x/issues/49 (from status-10.md) — ticket not merged",
+        "untriaged: https://x/issues/50 (from status-11.md) — ticket not merged",
         "untriaged: https://x/issues/45 (from review-1-fix.md) — halted",
     ]
 
