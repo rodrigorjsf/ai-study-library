@@ -3,7 +3,8 @@
 # Allows narrow operations on Claude Code memory directories; denies everything else.
 #
 # Tools matched: Bash, Write, Edit.
-# Allowed Bash commands: `ls` (flags l R a t 1 h), `mkdir -p`, `rm`, `rm -f`, `wc -l`, `grep`.
+# Allowed Bash commands: `ls` (flags l R a t 1 h), `mkdir -p`, `rm`, `rm -f`, `wc -l`, `grep`
+# (also as `/usr/bin/grep`: the Bash tool's grep is ugrep, which rejects bounded repeats).
 # Allowed Write/Edit targets: paths under one of the allowed memory roots.
 #
 # Two path classes:
@@ -244,7 +245,7 @@ EOF
                 done
                 print_allow
                 ;;
-            grep)
+            grep|/usr/bin/grep)
                 # Read-only search of memory files and transcripts.
                 # Flags: any combination of the letters r n i l c F E P o h H w,
                 # `-m <count>`, and `--include=*.jsonl` / `--include=*.md`.
@@ -294,7 +295,7 @@ EOF
                 print_allow
                 ;;
             *)
-                deny "command not in allowlist: $BIN (allowed: ls, mkdir -p, rm, wc -l, grep)"
+                deny "command not in allowlist: $BIN (allowed: ls, mkdir -p, rm, wc -l, grep or /usr/bin/grep)"
                 ;;
         esac
         ;;
