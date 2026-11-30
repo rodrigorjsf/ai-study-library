@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 Four rules decide what goes in:
 
-- **Evidence.** Every rule is backed by what the codebase does today: a count of sites that follow it and an exemplar `path:line` that shows it. A practice the code does not follow yet (from the user, the literature or the web research) is a **proposal**, kept out of the file until the user accepts it.
+- **Evidence.** Every rule is backed by what the codebase does today: a count of sites that follow it and exemplars at `path:line` that show it. That evidence goes to the user in your reports and questions; the file states each rule and its reason. A practice the code does not follow yet (from the user, the literature or the web research) is a **proposal**, kept out of the file until the user accepts it.
 - **Mechanical or judgement.** A **mechanical** rule is a fixed pattern a tool can check (an import shape, a banned API, a naming regex, a file location). A **judgement** rule needs a reader ("matches the surrounding style", "the seam sits at the module interface"). This file owns judgement. A mechanical rule belongs to tooling, and sits in this file only while no check enforces it yet.
 - **Single source of truth.** A rule lives in one place. What a linter, formatter, test or CI job already enforces stays in its config, named by a pointer. A coding standard declared in a **project** rule file (`AGENTS.md`, `CLAUDE.md`, a rules directory) is exported here and removed from where it was. A **user-level** rule lives outside the repository, so it stays there and gets a **pointer**: its path and a one-line description.
 - **The repo's language.** Write the file in the language the repo's rule files set for durable documents (a `CLAUDE.md` that says docs are pt-BR means a pt-BR file); English where they set none. Identifiers, paths, flags and quoted code stay verbatim.
@@ -102,7 +102,7 @@ Read at review time. Rules a tool enforces live in that tool's config and are no
 
 Enforced by tooling: `<config or test path>` (<what it guarantees>).
 
-- **<Rule name>.** <The rule, stated as the behaviour to produce.> _Why:_ <the reason a reviewer needs to apply it to a new case.> _See:_ `path/to/exemplar.ext:42`.
+- **<Rule name>.** <The rule, stated as the behaviour to produce.> _Why:_ <the reason a reviewer needs to apply it to a new case.>
 - **<Rule name>.** <The rule.> _Why:_ <reason.> _Detail:_ `.cursor/rules/<name>.mdc`, read when <the condition that calls for the detail>.
 
 ### User-level rules
@@ -116,14 +116,13 @@ Enforced by tooling: `<config or test path>` (<what it guarantees>).
 - State each rule as the target behaviour. A prohibition appears only as a hard guardrail, paired with what to do instead.
 - Use the glossary's terms for domain concepts.
 - A rule exported from a project rule file keeps its author's wording where that wording already states the behaviour.
-- **Open every exemplar you cite** and make sure that line shows the rule: a survey often points at a bare `/**` opener or a declaration header. Replace one that does not.
 - `_Detail:_` appears only on a rule whose source rule file is kept in step 10. State the condition for reading it, so a model opens the detail only when it needs that guidance.
 - Under `### User-level rules`, list every user-level rule file that governs the domain as a pointer: path and one-line description. Omit the heading when it would be empty. These files exist only on machines that have them, so tell the user which of them the team appears to depend on.
-- Counts stay in your report to the user; the file keeps the exemplar, which the codebase keeps true.
+- Each rule line ends at its `_Why:_` (or its `_Detail:_` pointer). Counts and exemplars stay in your report to the user.
 - Fill `## Baseline` from [BASELINE.md](BASELINE.md), dropping every baseline item a domain rule overrides or the enforced set already checks.
 - Past roughly 1,000 lines, move the longest domain sections to `docs/standards/<domain>.md` and leave one pointer line per section stating when to read it.
 
-Done when every surviving candidate appears exactly once, every rule has a name, a why, and an exemplar opened and shown to resolve, every coding-standard statement from a project rule file is in the draft or was dropped by a named class, and every user-level rule file is pointed at from at least one section.
+Done when every surviving candidate appears exactly once, every rule has a name and a why, every coding-standard statement from a project rule file is in the draft or was dropped by a named class, and every user-level rule file is pointed at from at least one section.
 
 ### 9. Gate
 
@@ -155,7 +154,7 @@ Done when every always-loaded project rule file holds the pointer, every scoped 
 
 ### 11. Build the accepted checks
 
-Read [CHECKS.md](CHECKS.md). For each check the user accepted: write first a test that runs the real tool on an offender and on a legitimate case, see it fail, then add the rule to the repo's own linter or a repo-level test, and fix any existing violation the check reveals (or scope it, if the user agreed). Add the exemplar check from CHECKS.md, so a cited `path:line` that stops existing fails the build. Then move every rule a new check now enforces out of the file: drop its bullet (or keep only its judgement part) and name the check in the section's "Enforced by tooling" line.
+Read [CHECKS.md](CHECKS.md). For each check the user accepted: write first a test that runs the real tool on an offender and on a legitimate case, see it fail, then add the rule to the repo's own linter or a repo-level test, and fix any existing violation the check reveals (or scope it, if the user agreed). Then move every rule a new check now enforces out of the file: drop its bullet (or keep only its judgement part) and name the check in the section's "Enforced by tooling" line.
 
 Follow the repo's own process for code changes (its TDD or review rules in the always-loaded file, its hooks and its check command) and run the full check command before calling this done.
 

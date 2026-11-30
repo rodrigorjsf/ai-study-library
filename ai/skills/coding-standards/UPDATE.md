@@ -8,7 +8,7 @@ Parse the existing file into individual rules and check each against the codebas
 
 | Verdict | Test | Action |
 |---|---|---|
-| **holds** | the code still follows it | keep its wording untouched; refresh the exemplar if the path moved |
+| **holds** | the code still follows it | keep its wording untouched |
 | **drift** | recent code consistently does something else | a step 7 question: is the rule wrong, or the code? |
 | **enforced** | a config in the enforced set now checks it | remove; the domain section names the config |
 | **restated** | a project rule file states the same meaning | keep it here; step 10 removes it from the rule file |
@@ -17,7 +17,7 @@ Parse the existing file into individual rules and check each against the codebas
 | **unverifiable** | no site in the codebase exercises it | keep, and list it for the user as unverified |
 | **no-op** | a reviewer applies it by default | propose removal |
 
-Check every existing pointer too, both `_Detail:_` and user-level: a pointer whose path is gone is removed, one whose subject changed gets its line refreshed, and a `_Detail:_` target that is no longer on demand is switched back in step 10. A cited `path:line` that no longer shows its rule gets a new exemplar.
+Check every existing pointer too, both `_Detail:_` and user-level: a pointer whose path is gone is removed, one whose subject changed gets its line refreshed, and a `_Detail:_` target that is no longer on demand is switched back in step 10. A rule that cites an exemplar (`_See:_`, a `path:line`, pasted code) is trimmed to end at its `_Why:_`, and an exemplar check from an earlier run is removed from the repo's checks.
 
 Also diff the domains: a domain heading whose code is gone is removed, and a present domain with no heading is added.
 
