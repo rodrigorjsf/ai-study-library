@@ -13,6 +13,7 @@ LINK = re.compile(r"\]\(([^)\s]+)\)")
 SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 CODE_SPAN = re.compile(r"(`+).+?\1")
+HASH = re.compile(r"\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{8,40}\b")
 HTML_ID = re.compile(r"<[a-z][a-z0-9]*\b[^>]*?\s(?:id|name)=[\"']([^\"']+)[\"']", re.I)
 
 
@@ -35,6 +36,22 @@ class Snapshot:
                 d = os.path.dirname(d)
                 self.dirs.add(d)
         self._text = {}
+        self._hashes = {}
+
+    def hashes(self, prefix):
+        """Every hex token in the tracked text that starts with `prefix`, with the first file holding it."""
+        if prefix not in self._hashes:
+            where = ["-e", rf"\b{prefix}[0-9a-f]*\b", self.rev] if self.rev \
+                else ["--cached", "-e", rf"\b{prefix}[0-9a-f]*\b"]
+            found = subprocess.run(["git", "-c", "core.quotepath=off", "grep", "-o", "-I", "-E", *where],
+                                   capture_output=True, text=True, encoding="utf-8").stdout
+            tokens = {}
+            for row in found.splitlines():
+                location, _, token = row.rpartition(":")
+                path = location.split(":", 1)[1] if self.rev else location
+                tokens.setdefault(token, path)
+            self._hashes[prefix] = tokens
+        return self._hashes[prefix]
 
     def exists(self, path):
         path = "" if path == "." else path
@@ -107,6 +124,15 @@ def problems(diff_args, snapshot):
                 yield f"{path}:{number}: missing target: {target}"
             elif anchor and resolved.endswith(".md") and anchor not in anchors(snapshot.text(resolved)):
                 yield f"{path}:{number}: missing anchor: {target}"
+        reported = set()
+        for token in dict.fromkeys(HASH.findall(text)):
+            conflicts = sorted((other, where) for other, where in snapshot.hashes(token[:7]).items()
+                               if not other.startswith(token) and not token.startswith(other)
+                               and frozenset((token, other)) not in reported)
+            if conflicts:
+                other, where = conflicts[0]
+                reported.add(frozenset((token, other)))
+                yield f"{path}:{number}: hash {token} conflicts with {other} ({where})"
 
 
 def main(argv):

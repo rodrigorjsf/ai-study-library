@@ -74,7 +74,7 @@ git config core.hooksPath .githooks
 
 The pre-commit hook does two things:
 
-- It runs `scripts/check_docs.py`, which fails when a Markdown line added in the commit has an inline link or image (`[text](target)`, `![alt](target)`) whose target is not in the index, or whose `#anchor` matches no heading and no HTML `id`/`name` in the target file. Links inside code blocks and code spans are skipped. Reference-style links (`[text]: target`) and HTML `<img src>` are not checked.
+- It runs `scripts/check_docs.py`, which fails when a Markdown line added in the commit has an inline link or image (`[text](target)`, `![alt](target)`) whose target is not in the index, or whose `#anchor` matches no heading and no HTML `id`/`name` in the target file. Links inside code blocks and code spans are skipped. Reference-style links (`[text]: target`) and HTML `<img src>` are not checked. It also fails when an added line cites a hex hash (8 to 40 characters, letters and digits) whose first 7 characters match a different hash elsewhere in the repository, two hashes that agree for 7 characters and then differ: one of the two is a typo.
 - It runs `scripts/test_check_docs.py` when the commit touches `scripts/`, and the run-spec kit tests when it touches `ai/skills/run-spec*`.
 
 A commit that adds verbatim vendor documentation can carry links to the vendor's own site. Commit it with `SKIP_DOC_CHECK=1 git commit …`, or keep it under a `mirror/` directory, which the check always skips.
