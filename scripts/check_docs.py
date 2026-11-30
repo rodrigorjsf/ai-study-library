@@ -17,7 +17,9 @@ HTML_ID = re.compile(r"<[a-z][a-z0-9]*\b[^>]*?\s(?:id|name)=[\"']([^\"']+)[\"']"
 
 
 def git(*args):
-    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+    # quotepath=off keeps non-ASCII paths verbatim in ls-files, ls-tree and diff headers.
+    return subprocess.run(["git", "-c", "core.quotepath=off", *args], capture_output=True, text=True,
+                          encoding="utf-8", check=True).stdout
 
 
 class Snapshot:
@@ -35,6 +37,7 @@ class Snapshot:
         self._text = {}
 
     def exists(self, path):
+        path = "" if path == "." else path
         return path in self.files or path in self.dirs
 
     def text(self, path):

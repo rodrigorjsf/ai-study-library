@@ -95,6 +95,13 @@ def test_html_ids_are_anchors():
     assert result.stdout == "a.md:1: missing anchor: b.md#nope\n", result.stdout
 
 
+def test_non_ascii_paths_resolve_and_are_checked():
+    repo = repo_with({"notas/café.md": "# Início\n"},
+                     {"a.md": "[c](notas/café.md#início) [root](.)\n", "notas/ação.md": "[gone](gone.md)\n"})
+    result = run(repo)
+    assert result.stdout == "notas/ação.md:1: missing target: gone.md\n", result.stdout
+
+
 def test_range_mode_checks_lines_added_by_commits():
     repo = repo_with({"b.md": "# Top\n"}, {"a.md": "[gone](gone.md) [t](b.md#top)\n"})
     commit(repo, "add a")
