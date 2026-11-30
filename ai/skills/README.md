@@ -64,7 +64,7 @@ Run it at the root of a repository. It writes `CODING_STANDARDS.md`, the file a 
 
 ### What decides the content
 
-- **Evidence.** Every rule comes from what the code does today, with a count of sites and an exemplar `path:line`. Where the code disagrees with itself, the skill asks you instead of picking.
+- **Evidence.** Every rule comes from what the code does today, with a count of sites and exemplars at `path:line` that you see in the report; the file itself states each rule and its reason. Where the code disagrees with itself, the skill asks you instead of picking.
 - **Mechanical or judgement.** What a linter, formatter, or CI job already enforces stays in its config and is only named. A mechanical rule nothing enforces yet goes in tagged `[check candidate]` and is proposed to you as a check. Judgement calls are the file's real content.
 - **One home per rule.** Standards declared in project rule files are exported into `CODING_STANDARDS.md` and removed from where they were. User-level rules stay where they are and are pointed at.
 

@@ -26,10 +26,6 @@ Recommend first the checks that are deterministic, cheap to run and already true
 - **Fix or scope what the check reveals.** Existing violations are fixed in the same change, or the check is scoped with the user's agreement and a comment saying why.
 - **Tests that spawn tools in a temporary repository** pass a clean environment: a git hook exports variables (`GIT_DIR`, `GIT_INDEX_FILE`) that would point a spawned git at the real repository.
 
-## The exemplar check
-
-Add a repo-level test that reads `CODING_STANDARDS.md`, collects every cited `path:line`, and fails when the file is gone or has fewer lines than cited. It runs in the check command, so a refactor that moves or deletes the exemplar of a rule fails the build instead of leaving the reviewer a pointer to nothing. Whether the line still shows the rule stays the reviewer's call.
-
 ## After the checks land
 
 Move each rule a check now enforces out of the file: drop the bullet, or keep only its judgement part, and add the check to that section's "Enforced by tooling" line with what it guarantees and where it is proved.
