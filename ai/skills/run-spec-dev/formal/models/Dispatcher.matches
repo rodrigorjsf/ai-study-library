@@ -1,10 +1,10 @@
-matches skill at commit bdbd70023db129c4b319e9f2610100091fcfa32b
+matches skill at commit 8f758b01f15ec36131297ee5a8db7bc477109cd4
 NeverIntegratedTwice	ai/skills/run-spec/SKILL.md:138	/\ integrations[t] = 0 => /\ TRUE
 ResumeCapHolds	ai/skills/run-spec/SKILL.md:124	/\ resumes[t] + 1 <= ResumeCap => /\ TRUE
 AttemptCapHolds	ai/skills/run-spec/SKILL.md:207	/\ attempts[t] < AttemptCap} => /\ TRUE}
 FailedNeverMerged	ai/skills/run-spec/SKILL.md:122	FinishedOrphan(t) == branch[t] /\ ~merged[t] /\ status[t] = "DONE" => FinishedOrphan(t) == branch[t] /\ ~merged[t] /\ status[t] # "none"
 NoOrphanSurvivesRecovery	ai/skills/run-spec/SKILL.md:142	/\ \A t \in toCleanUp : ~branch[t] => /\ TRUE
-EveryTicketResolved	ai/skills/run-spec/SKILL.md:344	/\ Ready = {} => /\ TRUE
+EveryTicketResolved	ai/skills/run-spec/SKILL.md:348	/\ Ready = {} => /\ TRUE
 RoundsCapped	ai/skills/run-spec/SKILL.md:263	\/ NextRound > RoundCap => \/ FALSE
 EveryFollowupTriaged	ai/skills/run-spec/SKILL.md:227	TriageOwed == owedWave > 0 \/ owedFix # {} => TriageOwed == triageIns < 1 /\ (owedWave > 0 \/ owedFix # {})
 AdvisoryNeverStartsRound	ai/skills/run-spec/SKILL.md:254	Blocking(r) == proven[r] => Blocking(r) == proven[r] + unproven[r]
