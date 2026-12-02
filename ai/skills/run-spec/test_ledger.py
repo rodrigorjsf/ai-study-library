@@ -241,7 +241,7 @@ def verdict(kind, index):
 
 def body(state, verdicts, extra=""):
     acceptance = "\n".join(["## Acceptance", "recipe: none — feature map entries: none", *verdicts,
-                            "Scope creep:", "- none", "HEAD: abc1234", "COUNT: 1 blocking, 1 unverified"])
+                            "scope-creep:", "- none", "HEAD: abc1234", "COUNT: 1 blocking, 1 unverified"])
     text = (f"## Summary\nCloses #1\n\n## Evidence\nfull suite: GREEN — 12 passed\n{acceptance}\n"
             f"**Not verified**\n- none\n\n## Merge Danger\n**Door:** two-way\n{extra}")
     (state / "pr-body.md").write_text(text, encoding="utf-8")
