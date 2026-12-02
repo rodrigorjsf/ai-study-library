@@ -256,25 +256,157 @@ def triage_totals(state):
     return [f"triage rounds: {len(rounds)}, attached: {attached}"]
 
 
+def owner_requests(state):
+    rounds = []
+    for path in state.iterdir():
+        match = FIX_FILE.fullmatch(path.name)
+        if match and match.group(1) == "user":
+            rounds.append((int(match.group(2)), path))
+    out = []
+    for k, path in sorted(rounds):
+        values, _ = fields(path)
+        base_file = state / f"user-{k}-base"
+        base = commit_of(read(base_file).strip()) if base_file.exists() else None
+        head = commit_of(values["HEAD"]) if values.get("HEAD") else None
+        status = values.get("STATUS", "none")
+        if base and head:
+            count = len(commits_between(base, head))
+            commits = f"{base[:7]}..{head[:7]} ({count} commit{'' if count == 1 else 's'})"
+        else:
+            missing = []
+            if not base:
+                missing.append(f"user-{k}-base not a commit" if base_file.exists() else f"no user-{k}-base")
+            if not head:
+                missing.append("HEAD: line not a commit" if values.get("HEAD") else "no HEAD: line")
+            commits = f"commits unknown ({', '.join(missing)})"
+        out.append(f"user-{k}: {commits} — STATUS: {status}")
+    return out
+
+
+BODY_BUDGET = 60_000
+OVERFLOW_MARKER = "<!-- run-spec:acceptance-overflow -->"
+OVERFLOW_FILE = re.compile(r"pr-comment-\d+\.md")
+ACCEPTANCE_HEADING = re.compile(r"#{2,} Acceptance")
+
+
+def size(text):
+    return len(text.encode("utf-8"))
+
+
+def acceptance_passes(lines):
+    start = next((i for i, line in enumerate(lines) if ACCEPTANCE_HEADING.fullmatch(line.strip())), None)
+    if start is None:
+        return []
+    end = next((i for i in range(start + 1, len(lines))
+                if lines[i].startswith("COUNT:") or lines[i].startswith("#")), len(lines))
+    return [i for i in range(start + 1, end) if lines[i].startswith("- [PASS]")]
+
+
+def pack(moved, work):
+    parts, current, used = [], [], 0
+    for line in moved:
+        line_size = size(line) + 1
+        if current and used + line_size > BODY_BUDGET:
+            parts.append(current)
+            current = []
+        if not current:
+            used = size(overflow_text(len(parts) + 1, work, []))
+        current.append(line)
+        used += line_size
+        if used > BODY_BUDGET:
+            raise Unreadable(f"pr-body.md: one PASS line alone is over {BODY_BUDGET} bytes")
+    return parts + ([current] if current else [])
+
+
+def overflow_text(part, work, lines):
+    return "\n".join([OVERFLOW_MARKER, f"Acceptance PASS lines, part {part}, verified at HEAD {work}", "",
+                      *lines]) + "\n"
+
+
+def read(path):
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        raise Unreadable(f"{path}: {error}") from error
+
+
+def write(path, text):
+    try:
+        path.write_text(text, encoding="utf-8")
+    except OSError as error:
+        raise Unreadable(f"{path}: {error}") from error
+
+
+def overflow_note(count, total, comments, work):
+    return (f"- {count} of {total} PASS lines are in {comments} PR comment{'' if comments == 1 else 's'}"
+            f" for HEAD {work[:7]}.")
+
+
+def pr_fit(state, work):
+    fitted_path = state / "pr-body-fitted.md"
+    try:
+        for path in state.iterdir():
+            if OVERFLOW_FILE.fullmatch(path.name):
+                path.unlink()
+        fitted_path.unlink(missing_ok=True)
+    except OSError as error:
+        raise Unreadable(f"{state}: {error}") from error
+    source = state / "pr-body.md"
+    text = read(source)
+    if size(text) <= BODY_BUDGET:
+        write(fitted_path, text)
+        return []
+    lines = text.split("\n")
+    passes = acceptance_passes(lines)
+    if not passes:
+        raise Unreadable(f"{source}: over {BODY_BUDGET} bytes and no Acceptance PASS line to move out")
+    remaining = size(text)
+    for count in range(1, len(passes) + 1):
+        remaining -= size(lines[passes[-count]]) + 1
+        shortest_note = overflow_note(count, len(passes), 1, work)
+        if remaining + size(shortest_note) + 1 > BODY_BUDGET:
+            continue
+        moved_at = passes[-count:]
+        parts = pack([lines[i] for i in moved_at], work)
+        note = overflow_note(count, len(passes), len(parts), work)
+        moved = set(moved_at)
+        kept = [line for i, line in enumerate(lines) if i not in moved]
+        kept.insert(moved_at[0], note)
+        fitted = "\n".join(kept)
+        if size(fitted) <= BODY_BUDGET:
+            break
+    else:
+        raise Unreadable(f"{source}: over {BODY_BUDGET} bytes with every Acceptance PASS line moved out")
+    names = [f"pr-comment-{number}.md" for number in range(1, len(parts) + 1)]
+    for number, (name, part) in enumerate(zip(names, parts), 1):
+        write(state / name, overflow_text(number, work, part))
+    write(fitted_path, fitted)
+    return ["comments: " + " ".join(names)]
+
+
+STATE_COMMANDS = {"untriaged": untriaged, "triage-totals": triage_totals, "owner-requests": owner_requests}
+WORK_COMMANDS = {"suite-gate": suite_gate, "suite-line": suite_line, "capped": capped, "pr-fit": pr_fit}
+
+
 def main():
     parser = argparse.ArgumentParser(prog="ledger.py")
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("suite-gate", "suite-line", "capped"):
+    for name in WORK_COMMANDS:
         command = sub.add_parser(name)
         command.add_argument("state")
         command.add_argument("work")
-    for name in ("untriaged", "triage-totals"):
+    for name in STATE_COMMANDS:
         sub.add_parser(name).add_argument("state")
     args = parser.parse_args()
     try:
         state = state_dir(args.state)
-        if args.command in ("untriaged", "triage-totals"):
-            out = untriaged(state) if args.command == "untriaged" else triage_totals(state)
+        if args.command in STATE_COMMANDS:
+            out = STATE_COMMANDS[args.command](state)
         else:
             work = commit_of(args.work)
             if not work:
                 raise Unreadable(f"{args.work}: not a commit")
-            out = {"suite-gate": suite_gate, "suite-line": suite_line, "capped": capped}[args.command](state, work)
+            out = WORK_COMMANDS[args.command](state, work)
     except Unreadable as error:
         print(f"ledger.py: {error}", file=sys.stderr)
         sys.exit(2)
