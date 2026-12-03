@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""Mechanical checks of plan.json against profile.json and the rule catalogue.
+
+Usage: check_plan.py PLAN_JSON PROFILE_JSON RULES_MD
+Prints a JSON report and exits 0 when no error was found, 1 otherwise.
+"""
+import json
+import os
+import re
+import sys
+
+FORMATS = {"straight", "superset", "circuit", "emom", "amrap", "intervals"}
+ROUNDED_FORMATS = {"circuit", "emom", "amrap", "intervals"}
+MODALITIES = {"gym", "calisthenics", "circuit", "mixed"}
+KINDS = {"swim", "dryland", "hydrox", "crossfit", "other", "rest"}
+MIN_WEEKS = 12
+MAX_WEEKS_WITHOUT_DELOAD = 6
+
+
+def rule_ids_in(rules_md):
+    return set(re.findall(r"^#{2,4}\s+([A-Z]{2,4}-\d+)\b", rules_md, flags=re.M))
+
+
+def source_ids_in(evidence_md):
+    return set(re.findall(r"^(S\d\d+)\s", evidence_md, flags=re.M))
+
+
+def nonempty_str(value):
+    return isinstance(value, str) and value.strip() != ""
+
+
+def check(plan, profile, known_rules, known_sources=None):
+    errors = []
+    warnings = []
+
+    def err(where, msg):
+        errors.append(f"{where}: {msg}")
+
+    for key in ("title", "goal", "start_date", "language"):
+        if not nonempty_str(plan.get(key)):
+            err("plan", f"missing `{key}`")
+
+    weeks_total = plan.get("weeks_total")
+    wanted = max(MIN_WEEKS, int(profile.get("plan_weeks") or 0))
+    if not isinstance(weeks_total, int) or weeks_total < wanted:
+        err("plan", f"weeks_total must be an integer >= {wanted}, got {weeks_total!r}")
+        weeks_total = weeks_total if isinstance(weeks_total, int) else 0
+
+    for i, slot_day in enumerate(plan.get("schedule") or []):
+        for slot in slot_day.get("slots") or []:
+            if slot.get("kind") not in KINDS:
+                err(f"schedule[{i}]", f"kind {slot.get('kind')!r} not in {sorted(KINDS)}")
+    if not plan.get("schedule"):
+        err("plan", "missing `schedule`")
+
+    def check_rule_list(where, ids, required):
+        ids = ids or []
+        if required and not ids:
+            err(where, "cites no rule_ids")
+        for rid in ids:
+            if rid not in known_rules:
+                err(where, f"unknown rule id {rid!r}")
+
+    phase_ids = set()
+    for i, phase in enumerate(plan.get("phases") or []):
+        where = f"phases[{i}]"
+        phase_ids.add(phase.get("id"))
+        check_rule_list(where, phase.get("rule_ids"), True)
+    if not phase_ids:
+        err("plan", "missing `phases`")
+
+    sessions = plan.get("sessions") or {}
+    if not sessions:
+        err("plan", "missing `sessions`")
+    for key, session in sessions.items():
+        where = f"sessions.{key}"
+        if session.get("modality") not in MODALITIES:
+            err(where, f"modality {session.get('modality')!r} not in {sorted(MODALITIES)}")
+        if not nonempty_str(session.get("name")):
+            err(where, "missing name")
+        limit = profile.get("session_minutes_max")
+        dur = session.get("duration_min")
+        if not isinstance(dur, int) or dur <= 0:
+            err(where, "duration_min must be a positive integer")
+        elif isinstance(limit, int) and dur > limit:
+            err(where, f"duration_min {dur} exceeds athlete limit {limit}")
+
+    excluded = [m.lower() for m in profile.get("excluded_movements") or []]
+    allowed_days = set(profile.get("dryland_days") or [])
+    per_week_limit = profile.get("dryland_sessions_per_week")
+
+    covered = []
+    exercise_count = 0
+    for i, micro in enumerate(plan.get("microcycles") or []):
+        where = f"microcycles[{i}]"
+        span = micro.get("weeks")
+        if not (isinstance(span, list) and len(span) == 2 and all(isinstance(w, int) for w in span)
+                and 1 <= span[0] <= span[1] and span[1] - span[0] <= 1):
+            err(where, f"weeks must be [first, last] spanning 1-2 weeks, got {span!r}")
+        else:
+            covered.extend(range(span[0], span[1] + 1))
+        if micro.get("phase") not in phase_ids:
+            err(where, f"phase {micro.get('phase')!r} not defined in phases")
+        if not isinstance(micro.get("deload"), bool):
+            err(where, "deload must be true or false")
+        check_rule_list(where, micro.get("rule_ids"), True)
+        micro_sessions = micro.get("sessions") or []
+        if not micro_sessions:
+            err(where, "has no sessions")
+        if isinstance(per_week_limit, int) and len(micro_sessions) > per_week_limit:
+            err(where, f"{len(micro_sessions)} dry-land sessions per week exceeds athlete limit {per_week_limit}")
+        for j, ms in enumerate(micro_sessions):
+            w2 = f"{where}.sessions[{j}]"
+            if ms.get("session") not in sessions:
+                err(w2, f"session {ms.get('session')!r} not defined in sessions")
+            if allowed_days and ms.get("day") not in allowed_days:
+                err(w2, f"day {ms.get('day')!r} not in athlete's dry-land days {sorted(allowed_days)}")
+            blocks = ms.get("blocks") or []
+            if not blocks:
+                err(w2, "has no blocks")
+            for k, block in enumerate(blocks):
+                w3 = f"{w2}.blocks[{k}]"
+                fmt = block.get("format")
+                if fmt not in FORMATS:
+                    err(w3, f"format {fmt!r} not in {sorted(FORMATS)}")
+                if fmt in ROUNDED_FORMATS and not (isinstance(block.get("rounds"), int) and block["rounds"] >= 1):
+                    err(w3, f"format {fmt} needs integer rounds >= 1")
+                exercises = block.get("exercises") or []
+                if not exercises:
+                    err(w3, "has no exercises")
+                for m, ex in enumerate(exercises):
+                    w4 = f"{w3}.exercises[{m}]"
+                    exercise_count += 1
+                    name = ex.get("name")
+                    if not nonempty_str(name):
+                        err(w4, "missing name")
+                        name = ""
+                    if not (isinstance(ex.get("sets"), int) and ex["sets"] >= 1):
+                        err(w4, f"{name}: sets must be an integer >= 1")
+                    if not nonempty_str(ex.get("reps")):
+                        err(w4, f"{name}: missing reps")
+                    if not nonempty_str(ex.get("intensity")):
+                        err(w4, f"{name}: missing intensity")
+                    if not (isinstance(ex.get("rest_s"), int) and ex["rest_s"] >= 0):
+                        err(w4, f"{name}: rest_s must be an integer >= 0")
+                    check_rule_list(w4, ex.get("rule_ids"), False)
+                    for bad in excluded:
+                        if bad and bad in name.lower():
+                            err(w4, f"{name}: contains excluded movement {bad!r}")
+
+    if weeks_total:
+        expected = list(range(1, weeks_total + 1))
+        if sorted(covered) != expected:
+            missing = sorted(set(expected) - set(covered))
+            dupes = sorted({w for w in covered if covered.count(w) > 1})
+            extra = sorted(set(covered) - set(expected))
+            err("microcycles", f"weeks must cover 1..{weeks_total} once each; missing {missing}, repeated {dupes}, extra {extra}")
+
+    deload_weeks = set()
+    for micro in plan.get("microcycles") or []:
+        span = micro.get("weeks")
+        if micro.get("deload") is True and isinstance(span, list) and len(span) == 2:
+            deload_weeks.update(range(span[0], span[1] + 1))
+    run = 0
+    for week in range(1, (weeks_total or 0) + 1):
+        run = 0 if week in deload_weeks else run + 1
+        if run > MAX_WEEKS_WITHOUT_DELOAD and week < weeks_total:
+            err("microcycles", f"more than {MAX_WEEKS_WITHOUT_DELOAD} consecutive weeks without a deload (week {week})")
+            break
+    if weeks_total and not deload_weeks:
+        err("microcycles", "no deload microcycle")
+
+    if not plan.get("tests"):
+        err("plan", "missing `tests`")
+    if not plan.get("references"):
+        err("plan", "missing `references`")
+    if known_sources is not None:
+        for i, ref in enumerate(plan.get("references") or []):
+            sid = ref.split()[0] if isinstance(ref, str) and ref.strip() else ""
+            if sid not in known_sources:
+                err(f"references[{i}]", f"must start with a source ID from evidence.md, got {str(ref)[:40]!r}")
+    if not plan.get("red_flags"):
+        err("plan", "missing `red_flags`")
+    if exercise_count == 0:
+        err("plan", "no exercises")
+
+    return {"ok": not errors, "errors": errors, "warnings": warnings, "exercises": exercise_count,
+            "weeks_covered": sorted(set(covered))}
+
+
+def main(argv):
+    if len(argv) != 4:
+        sys.exit(__doc__)
+    with open(argv[1], encoding="utf-8") as fh:
+        plan = json.load(fh)
+    with open(argv[2], encoding="utf-8") as fh:
+        profile = json.load(fh)
+    with open(argv[3], encoding="utf-8") as fh:
+        known_rules = rule_ids_in(fh.read())
+    if not known_rules:
+        sys.exit(f"no rule ids found in {argv[3]}")
+    evidence = os.path.join(os.path.dirname(os.path.abspath(argv[3])), "evidence.md")
+    known_sources = None
+    if os.path.exists(evidence):
+        with open(evidence, encoding="utf-8") as fh:
+            known_sources = source_ids_in(fh.read())
+    report = check(plan, profile, known_rules, known_sources)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0 if report["ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

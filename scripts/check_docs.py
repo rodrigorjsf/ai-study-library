@@ -14,6 +14,8 @@ SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 CODE_SPAN = re.compile(r"(`+).+?\1")
 HASH = re.compile(r"\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{8,40}\b")
+# URLs and DOIs carry hex runs (e.g. "JSC.0b013e31806010e0") that are not commit hashes.
+URL_OR_DOI = re.compile(r"[a-z][a-z0-9+.-]*://\S+|\b10\.\d{4,9}/\S+", re.I)
 HTML_ID = re.compile(r"<[a-z][a-z0-9]*\b[^>]*?\s(?:id|name)=[\"']([^\"']+)[\"']", re.I)
 
 
@@ -125,7 +127,7 @@ def problems(diff_args, snapshot):
             elif anchor and resolved.endswith(".md") and anchor not in anchors(snapshot.text(resolved)):
                 yield f"{path}:{number}: missing anchor: {target}"
         reported = set()
-        for token in dict.fromkeys(HASH.findall(text)):
+        for token in dict.fromkeys(HASH.findall(URL_OR_DOI.sub(" ", text))):
             conflicts = sorted((other, where) for other, where in snapshot.hashes(token[:7]).items()
                                if not other.startswith(token) and not token.startswith(other)
                                and frozenset((token, other)) not in reported)

@@ -115,6 +115,13 @@ def test_hash_that_conflicts_with_a_known_hash_fails():
     assert result.stdout == "a.md:1: hash 0a1b2c30 conflicts with 0a1b2c38 (b.md)\n", result.stdout
 
 
+def test_hex_runs_inside_urls_and_dois_are_not_hashes():
+    repo = repo_with({"b.md": "https://doi.org/10.1097/JSC.0b013e31806010e0\n"},
+                     {"a.md": "https://doi.org/10.1097/JSC.0b013e3181c8656f and doi: 10.1519/JSC.0b013e3182948110\n"})
+    result = run(repo)
+    assert result.returncode == 0, result.stdout
+
+
 def test_range_mode_checks_lines_added_by_commits():
     repo = repo_with({"b.md": "# Top\n"}, {"a.md": "[gone](gone.md) [t](b.md#top)\n"})
     commit(repo, "add a")
