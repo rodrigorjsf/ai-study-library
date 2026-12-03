@@ -15,6 +15,14 @@ MODALITIES = {"gym", "calisthenics", "circuit", "mixed"}
 KINDS = {"swim", "dryland", "hydrox", "crossfit", "other", "rest"}
 MIN_WEEKS = 12
 MAX_WEEKS_WITHOUT_DELOAD = 6
+MAX_LOAD_STEP = 0.10      # LOAD-4: load target rises at most 10% between consecutive non-deload microcycles
+PLATE_KG = 2.5            # a step of one small plate is always allowed
+WORK_S = 20               # floor of work time per set, for the block-minutes floor
+KNEE_HISTORY = ("knee", "joelho", "patel", "cartil", "menisc", "acl", "lca")
+KNEE_LOADING = ("squat", "agach", "lunge", "afundo", "avanço", "leg press", "step-up", "step up", "subida no",
+                "split", "búlgar", "bulgarian", "thruster", "wall ball", "burpee", "jump", "salto", "sled", "trenó",
+                "knee extension", "extensora", "extensão de joelho", "remo ergômetro", "remo no ergômetro",
+                "rowing", "rower", "row erg", "pistol", "box", "caixa")
 
 
 def rule_ids_in(rules_md):
@@ -27,6 +35,41 @@ def source_ids_in(evidence_md):
 
 def nonempty_str(value):
     return isinstance(value, str) and value.strip() != ""
+
+
+def minutes_in(lines):
+    """Sum of the `N min` mentions in warm-up or cool-down lines."""
+    return sum(int(n) for line in lines or [] for n in re.findall(r"(\d+)\s*min\b", str(line)))
+
+
+def kg_in(text):
+    """The first kg value an intensity string names (the prescribed load), or None."""
+    match = re.search(r"(\d+(?:[.,]\d+)?)\s*kg\b", str(text or ""), flags=re.I)
+    return float(match.group(1).replace(",", ".")) if match else None
+
+
+def block_floor_min(block):
+    """Minutes a block needs at least: work and rest it prescribes, without changeovers."""
+    exercises = block.get("exercises") or []
+    sets = [ex.get("sets") if isinstance(ex.get("sets"), int) else 1 for ex in exercises]
+    rests = [ex.get("rest_s") if isinstance(ex.get("rest_s"), int) else 0 for ex in exercises]
+    rounds = block.get("rounds") if isinstance(block.get("rounds"), int) else 1
+    fmt = block.get("format")
+    if fmt == "straight":
+        seconds = sum(s * (r + WORK_S) for s, r in zip(sets, rests))
+    elif fmt == "superset":
+        seconds = max(sets or [0]) * (WORK_S * len(exercises) + max(rests or [0]))
+    elif fmt == "emom":
+        seconds = rounds * 60
+    else:
+        seconds = rounds * WORK_S * len(exercises)
+    return seconds / 60
+
+
+def knee_case(profile):
+    text = json.dumps([profile.get("screening"), profile.get("excluded_movements"), profile.get("limits")],
+                      ensure_ascii=False).lower()
+    return any(term in text for term in KNEE_HISTORY)
 
 
 def check(plan, profile, known_rules, known_sources=None):
@@ -91,6 +134,8 @@ def check(plan, profile, known_rules, known_sources=None):
 
     covered = []
     exercise_count = 0
+    knee = knee_case(profile)
+    loads = []
     for i, micro in enumerate(plan.get("microcycles") or []):
         where = f"microcycles[{i}]"
         span = micro.get("weeks")
@@ -118,6 +163,20 @@ def check(plan, profile, known_rules, known_sources=None):
             blocks = ms.get("blocks") or []
             if not blocks:
                 err(w2, "has no blocks")
+            session_def = sessions.get(ms.get("session")) or {}
+            total = minutes_in(session_def.get("warmup")) + minutes_in(session_def.get("cooldown"))
+            for k, block in enumerate(blocks):
+                minutes = block.get("minutes")
+                if not (isinstance(minutes, int) and minutes >= 1):
+                    err(f"{w2}.blocks[{k}]", "minutes must be an integer >= 1 (the block's planned duration)")
+                    continue
+                total += minutes
+                floor = block_floor_min(block)
+                if minutes + 0.5 < floor:
+                    err(f"{w2}.blocks[{k}]", f"minutes {minutes} is below the floor of its sets, work and rest ({floor:.1f} min)")
+            dur = session_def.get("duration_min")
+            if isinstance(dur, int) and total > dur:
+                err(w2, f"warm-up + blocks + cool-down = {total} min exceeds the session's duration_min {dur}")
             for k, block in enumerate(blocks):
                 w3 = f"{w2}.blocks[{k}]"
                 fmt = block.get("format")
@@ -147,6 +206,13 @@ def check(plan, profile, known_rules, known_sources=None):
                     for bad in excluded:
                         if bad and bad in name.lower():
                             err(w4, f"{name}: contains excluded movement {bad!r}")
+                    if knee and any(term in name.lower() for term in KNEE_LOADING):
+                        noted = any(term in str(ex.get("notes") or "").lower() for term in KNEE_HISTORY)
+                        if not noted and "INJ-1" not in (ex.get("rule_ids") or []):
+                            err(w4, f"{name}: knee-loading exercise for an athlete with a knee history needs a knee note or INJ-1")
+                    if isinstance(span, list) and len(span) == 2:
+                        loads.append((span[0], micro.get("deload") is True, tuple(span), ms.get("session"), name,
+                                      kg_in(ex.get("intensity")), w4))
 
     if weeks_total:
         expected = list(range(1, weeks_total + 1))
@@ -169,6 +235,31 @@ def check(plan, profile, known_rules, known_sources=None):
             break
     if weeks_total and not deload_weeks:
         err("microcycles", "no deload microcycle")
+
+    test_weeks = set()
+    for i, test in enumerate(plan.get("tests") or []):
+        weeks = test.get("weeks")
+        if not (isinstance(weeks, list) and weeks and all(isinstance(w, int) for w in weeks)):
+            err(f"tests[{i}]", "weeks must be a non-empty list of integers")
+            continue
+        test_weeks.update(weeks)
+        if 1 not in weeks:
+            err(f"tests[{i}]", "must be scheduled in week 1 (baseline)")
+        outside = [w for w in weeks if not 1 <= w <= (weeks_total or 0)]
+        if outside:
+            err(f"tests[{i}]", f"weeks {outside} fall outside the plan's 1..{weeks_total}")
+
+    last = {}
+    for first, deload, span, session, name, kg, where in sorted(loads, key=lambda row: row[0]):
+        if deload or kg is None:
+            continue
+        key = (session, name)
+        if key in last:
+            prev_kg, prev_span = last[key]
+            after_test = any(prev_span[0] <= w < first for w in test_weeks)
+            if prev_span != span and not after_test and kg - prev_kg > PLATE_KG and kg > prev_kg * (1 + MAX_LOAD_STEP):
+                err(where, f"{name}: load {prev_kg:g} -> {kg:g} kg is +{(kg / prev_kg - 1) * 100:.1f}%, above the {MAX_LOAD_STEP:.0%} step of LOAD-4")
+        last[key] = (kg, span)
 
     if not plan.get("tests"):
         err("plan", "missing `tests`")

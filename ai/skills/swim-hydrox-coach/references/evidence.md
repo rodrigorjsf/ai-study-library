@@ -1,6 +1,6 @@
 # Evidence base
 
-Distilled on 2026-12-03 from the primary-source research in this kit's `docs/research/` and from an earlier companion study that is not shipped with the kit; it was the source of S01-S07, S43, S48-S55 and S80-S87. Every `Sources` URL was checked against the DOI or PMID recorded in that research. Each finding carries its strength tag and its source ID (`S##`). The **Sources** list at the end is the only allowed source of a plan's `references`: copy the whole line, ID first.
+Distilled on 2026-12-03 from the primary-source research in this kit's `docs/research/` and from an earlier companion study that is not shipped with the kit; it was the source of S01-S07, S26, S43, S48-S55, S68, S80-S87 and S91. Every `Sources` URL was checked against the DOI or PMID recorded in that research. Each finding carries its strength tag and its source ID (`S##`). The **Sources** list at the end is the only allowed source of a plan's `references`: copy the whole line, ID first.
 
 Tags: **[MA]** meta-analysis; **[RS]** systematic review; **[RCT]**; **[Obs]** observational, cross-sectional or modelling; **[Pos]** position stand, guideline or official rulebook; **[Rev]** narrative review; **[Org]** organiser material; **[Inf]** inference, no study behind it. "abstract" means only the abstract was read.
 

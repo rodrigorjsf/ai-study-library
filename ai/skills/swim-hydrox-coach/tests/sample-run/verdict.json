@@ -1,268 +1,48 @@
 {
   "verdict": "PASS",
-  "plan_sha256": "83340ece330baa085f745236bb29e5041c5902f6392a56059928d94ab0db1517",
+  "plan_sha256": "452dd2731335b2feae38e394950d9ff616c93841c10572744fd51bc90f8c57da",
   "check_plan_ok": true,
   "rules": [
-    {
-      "id": "SAF-1",
-      "status": "PASS",
-      "where": "red_flags; substitutions",
-      "note": "Patellofemoral flag appears in red_flags[4] and substitutions[0..3,10,11]; all four mandated red flags present (red_flags[0..3]). No cardiovascular flag."
-    },
-    {
-      "id": "SAF-2",
-      "status": "PASS",
-      "where": "substitutions[2]; how_to_use[6]; knee-loading exercise notes",
-      "note": "Physio restriction 'no repeated jumping' is substitutions[2]; no jump or landing anywhere in microcycles; every knee-loading exercise carries the 'valide com seu fisioterapeuta' note (checked programmatically, 0 missing)."
-    },
-    {
-      "id": "ADP-1",
-      "status": "PASS",
-      "where": "microcycles[0..1]",
-      "note": "18 months off -> applies. Weeks 1-2 main lifts at RPE 6-7 / RIR 3-4, 10-12 reps; week-1 test sets are 5 reps at RIR 3 (upper) / RIR 4 (lower); no set to failure before week 3; first true RM test in week 6."
-    },
-    {
-      "id": "LOAD-1",
-      "status": "PASS",
-      "where": "how_to_use[2]; schedule",
-      "note": "Hard days per week: Mon (heavy/sprints + pool race-pace), Wed (circuit or tests + pool race-pace), Sat HYDROX (alternate weeks) = max 3; Fri kept light; never 3 in a row (Mon/Wed/Sat)."
-    },
-    {
-      "id": "LOAD-2",
-      "status": "PASS",
-      "where": "schedule; how_to_use[0]",
-      "note": "Pool 06:30-07:30, dry-land >= 17:30 (10 h, meets min_gap_h 10). Heavy lower-body Mon PM is ~37 h before Wed AM swim and 5 days before Sat HYDROX; Wed PM sled/circuit is ~37 h before Fri technical swim and >= 59 h before Sat. Tightest interval: Fri PM lower-body work is < 24 h before Sat HYDROX, but it is RIR 4 / RPE 6 (leg press 2x12, DB RDL 3x10), so not 'heavy'. Power-then-circuit within session B follows PWR-1/END-1 ordering."
-    },
-    {
-      "id": "LOAD-3",
-      "status": "PASS",
-      "where": "sessions.*.duration_min; all microcycles",
-      "note": "3 sessions/week on Seg/Qua/Sex, duration_min 60/45 <= 60. Tally (work at 3 s/rep or tempo sum, SkiErg 150 m ~38 s, sled 25-35 s, listed rest_s, no trailing rest, 60 s changeover per block, warm-up/cool-down minutes): heaviest sessions A wk4-5 51.7 min, C wk4-6 51.9 min, A wk8-9 51.0 min, BT wk11 37.9/45 min."
-    },
-    {
-      "id": "LOAD-4",
-      "status": "PASS",
-      "where": "microcycles[2..6].focus",
-      "note": "Load steps wk3->4: trap-bar 73->80% (+9.6%), leg press 70->77% (+10%), bench 60->65 kg (+8.3%), row 55->60 kg (+9.1%), all explained in focus; hinge hard sets 6->7. Station-circuit introduction in week 4 is a declared phase change (microcycles[3].focus). Week 6 -> weeks 8-9 jumps 51 -> 76 sets (pull 10->17, push 4->12) because week 6 is a reduced test week; microcycles[4].focus ('Volume abaixo das semanas 4-5') and microcycles[6].focus ('sem aumentar o volume total') state this as a return to the weeks 4-5 baseline, which satisfies the 'planned jump explained in focus' clause."
-    },
-    {
-      "id": "STR-1",
-      "status": "PASS",
-      "where": "sessions A and C, microcycles[3]",
-      "note": "Sessions A and C each train hinge, leg press, horizontal pull, vertical pull and push. Main lifts 3-4 sets in P2. >= 80% or RPE 8: trap-bar 80%, bench ~80% RIR 2, row ~79% RIR 2, pull-up RIR 2; leg press peaks at 77% RIR 3 in wk4-5 but reaches ~81% RIR 2 in the wk6 test and 82.5% RIR 2 in wk8-9."
-    },
-    {
-      "id": "STR-2",
-      "status": "PASS",
-      "where": "all microcycles",
-      "note": "Weekly pulling sets >= pushing sets every week (e.g. wk4-5 17 vs 12; wk12 8 vs 4). Vertical pull (pull-up or pulldown) every week."
-    },
-    {
-      "id": "STR-3",
-      "status": "PASS",
-      "where": "A: Rotação externa; C (BT in wk11-12): Y-T-W, Face pull",
-      "note": "Every week has 2 sets each of external rotation, Y-T-W and face pull; 3 shoulder exercises total; light RPE 6."
-    },
-    {
-      "id": "STR-4",
-      "status": "PASS",
-      "where": "every session",
-      "note": "Anti-extension in every session (rollout in A/AT, hollow hold in B/BT, dead bug in C); Pallof press (anti-rotation) and side plank (lateral) every week; no loaded spinal extension; core framed as support, not proven time-gain (how_to_use[11])."
-    },
-    {
-      "id": "PWR-1",
-      "status": "PASS",
-      "where": "microcycles[3..9].sessions[1].blocks[0]",
-      "note": "From week 4 every week has a power block first in session B: speed trap-bar 3-4 x 2-3 at 50-65% 1RM, 120 s rest, plus kneeling med-ball throw; no-jump options labelled untested in swimmers."
-    },
-    {
-      "id": "END-1",
-      "status": "PASS",
-      "where": "microcycles[3,6].sessions[1].blocks[1]",
-      "note": "Station circuit: burpee 18-20, lunge 22-24, thruster 22-24 at bodyweight/event-style load, 20 s rest, in its own block after the power block; does not displace STR-1 work."
-    },
-    {
-      "id": "CAL-1",
-      "status": "PASS",
-      "where": "push-up, pull-up, hollow hold, rollout notes",
-      "note": "Push-ups progress by tempo/pause/feet-elevated at fixed 10 reps with >12 reps at RIR 2 switch rule; pull-ups band -> bodyweight -> tempo -> pause; hollow and rollout by leverage/range. Lunge reps rise for HYD-2 event specificity but stay <= 12/leg (< 15). No claim that bodyweight lower-body work builds maximal strength."
-    },
-    {
-      "id": "CON-1",
-      "status": "PASS",
-      "where": "sessions A blocks 'Tiros de remo'",
-      "note": "100 m main event: 20-30 s efforts at 1:4 (wk3, 4-5, 8-9); 50 m: 10 s maximal efforts (wk8-12). Conditioning in 2 sessions/week (Mon sprints, Wed stations). The HYDROX station circuit is authorised by HYD-3. Rest after 10 s maximal efforts (90 s) is short-ish but the rule gives no number: see minor finding."
-    },
-    {
-      "id": "CON-2",
-      "status": "NA",
-      "where": "profile",
-      "note": "Profile records no consent to or device for respiratory muscle training; plan does not use it."
-    },
-    {
-      "id": "STK-1",
-      "status": "PASS",
-      "where": "STK-1-tagged exercises",
-      "note": "Fly emphasis: lats (pull-up, pulldown, rows, overhead med-ball throw), pecs (bench), triceps (close-grip push-up), hip extension (trap-bar, RDL, KB swing), anti-extension trunk; fast knee flexion via leg curl, fast hip extension via swing/speed trap-bar; labelled mechanism-based."
-    },
-    {
-      "id": "STK-2",
-      "status": "NA",
-      "where": "profile.swim.strokes",
-      "note": "Athlete swims butterfly and freestyle; no breaststroke or IM."
-    },
-    {
-      "id": "HYD-1",
-      "status": "PASS",
-      "where": "sessions B and C, all 4-week spans",
-      "note": "Every 4-week span (1-4, 5-8, 9-12) trains SkiErg and rowing, sled push and pull, farmer's carry, step-out burpee, reverse lunge to platform, box-depth thruster."
-    },
-    {
-      "id": "HYD-2",
-      "status": "PASS",
-      "where": "microcycles[6].sessions[1].blocks[1]; how_to_use[16]",
-      "note": "Lunge/thruster/burpee get the largest share of event reps (48-50% in wk8-9) vs SkiErg/sled 30-33%; ceiling below event volume is explained by INJ-1 fatigue limits (S75)."
-    },
-    {
-      "id": "HYD-3",
-      "status": "PASS",
-      "where": "microcycles[3,6].sessions[1].blocks[1]",
-      "note": "One erg-plus-station circuit per week from P2, none in deload week 7, Wednesday evening is >= 48 h before Saturday HYDROX."
-    },
-    {
-      "id": "HYD-4",
-      "status": "PASS",
-      "where": "EMOM and circuit blocks",
-      "note": "EMOM used for technique/pacing (wk1-3, 7) with rounds stated; for-time circuit (wk4-5, 8-9) counted as a hard day; rounds and work stated."
-    },
-    {
-      "id": "HYD-5",
-      "status": "PASS",
-      "where": "how_to_use[8]; sled and farmer notes",
-      "note": "HYDROX loads unknown: HYROX Open/Pro ladder used as labelled placeholder with instruction to confirm with organiser; thruster has no reference and is RPE-based."
-    },
-    {
-      "id": "INJ-1",
-      "status": "PASS",
-      "where": "leg press, lunge, thruster, burpee, power notes",
-      "note": "Leg press 0-50 deg; knee extension only 90-45 deg (substitutions[1]); lunge replaced by short-step reverse lunge to padded platform, capped 12/leg per round with stop rule; box-depth thruster; step-out burpee; no jumps; every knee-loading exercise noted as a starting point for the physio; exercise framed as treatment. See minor finding on the ~60 deg lunge ceiling."
-    },
-    {
-      "id": "INJ-2",
-      "status": "NA",
-      "where": "profile.screening",
-      "note": "No shoulder pain history recorded."
-    },
-    {
-      "id": "INJ-3",
-      "status": "NA",
-      "where": "profile.screening",
-      "note": "No low-back pain history recorded."
-    },
-    {
-      "id": "PER-1",
-      "status": "PASS",
-      "where": "phases",
-      "note": "4 phases: P1 1-3, P2 4-7, P3 8-10 (each >= 3 weeks), P4 taper 11-12."
-    },
-    {
-      "id": "PER-2",
-      "status": "PASS",
-      "where": "sessions A/B/C",
-      "note": "Training age 3 years. Mon heavy, Wed speed/power, Fri lighter (RIR 4) in every loading week."
-    },
-    {
-      "id": "PRG-1",
-      "status": "PASS",
-      "where": "microcycles[*].focus",
-      "note": "Every focus states the change from the previous microcycle. Main lifts (trap-bar, leg press, bench, row, pull-up) are never identical across more than 2 consecutive non-deload microcycles. Accessories static for 7 microcycles: see minor finding."
-    },
-    {
-      "id": "PRG-2",
-      "status": "PASS",
-      "where": "main-lift intensity strings",
-      "note": "kg from stated RM (bench 82, row 76 est.) or %1RM from week-1/6/10 tests, plus RIR; estimates from <= 8-rep sets. On main lifts, lower-body RIR is 1 more conservative than upper-body in every training microcycle (e.g. wk4-5 trap-bar/leg press RIR 3 vs bench/row RIR 2). Accessories (leg curl, hip abduction) are not held to the offset. True-RM re-tests in wk6/10 for trap-bar are a TST-1 requirement, not a PRG-2 breach."
-    },
-    {
-      "id": "LD-1",
-      "status": "PASS",
-      "where": "microcycles[5]",
-      "note": "Week 7 deload: deload true, sets 76 -> 44 (-42%), same 3 sessions and exercises, RPE <= 7, no week off; post-race deload advised in how_to_use[17]."
-    },
-    {
-      "id": "LD-2",
-      "status": "PASS",
-      "where": "microcycles[8..9]; phases[3]",
-      "note": "Race 2027-03-27 (week 12 Sat). Weeks 11-12 sets 41 and 36 vs 76 (-46%, -53%), 2 sessions of 45 min, intensity kept; last heavy lower-body Mon 15/03 (12 days out); last slow-eccentric work wk10 Fri; no exercise first appears after week 8; weeks 6-12 never exceed the wk4-5 set count."
-    },
-    {
-      "id": "TST-1",
-      "status": "PASS",
-      "where": "tests[0..3]",
-      "note": "Strength tests for all main lifts in weeks 1, 6, 10 (week 10 = last week before taper); week 1 submaximal with RIR added per ADP-1; pool 50 free + 100 fly trials; pull-up max reps at RIR 1; SkiErg 1000 m HYDROX benchmark. Leg press re-test stops at RIR 2 as an explained knee departure. See minor finding on SkiErg benchmark comparability."
-    },
-    {
-      "id": "TST-2",
-      "status": "PASS",
-      "where": "references; how_to_use[10..15]; notes",
-      "note": "All 65 references match evidence.md source lines exactly. Effect claims (S01/S03 dry-land, S05/S06 core, S08 tests, S12 eccentric, S23 shoulder, S69 SkiErg, S75 lunge fatigue, S90 BFR, S91 PFP consensus) are stated at or below their evidence strength; thin evidence for adults, HYDROX and injured knees is flagged."
-    }
+    {"id": "SAF-1", "status": "PASS", "where": "red_flags[0-4], substitutions[0], substitutions[2]", "note": "The one screening flag (left-knee patellofemoral pain, cleared, no repeated jumping) appears in red_flags[4] and in substitutions[0] and [2]. All four mandatory red flags are present. No cardiovascular flag."},
+    {"id": "SAF-2", "status": "PASS", "where": "substitutions[2], how_to_use[6], knee notes on every knee-loading exercise", "note": "The physio's no-repeated-jumping restriction is a substitutions entry. No plan exercise jumps: burpees are step-out, power comes from speed trap-bar and kneeling medicine-ball throws. Every knee-loading exercise carries 'valide com seu fisioterapeuta'."},
+    {"id": "ADP-1", "status": "PASS", "where": "microcycles[0], microcycles[1]", "note": "Applies: 18 months off. Weeks 1-2: main lifts at RPE 6-7 (RIR 3-4) for 8-12 reps. The week-1 test sets are 5 reps at RIR 3 (upper body) and RIR 4 (lower body); the pull-up test stops at RIR 3. No set goes to failure before week 3."},
+    {"id": "LOAD-1", "status": "PASS", "where": "how_to_use[2], schedule", "note": "Hard days are Mon (heavy plus pool race-pace), Wed (circuit for time plus pool race-pace) and Sat (HYDROX, every other week): at most 3, never 3 in a row. Fri is held light, with technique or aerobic swimming."},
+    {"id": "LOAD-2", "status": "PASS", "where": "how_to_use[0], schedule", "note": "Swim at 06:30, dry-land from 17:30: a gap of at least 10 h, meeting both min_gap_h 10 and the 3 h rule. Heavy lower body on Mon evening comes about 36 h before the Wed swim. The Wed circuit comes about 60 h before Sat HYDROX. Fri lower body is light (RIR 4)."},
+    {"id": "LOAD-3", "status": "PASS", "where": "sessions, microcycles[*].sessions", "note": "3 sessions/week on Seg/Qua/Sex. duration_min is 60 (45 in the taper), within the 60 min cap. check_plan.py passed the minute sums, and spot-checks (A weeks 4-5 = 59 min, B weeks 8-9 = 58, C = 58) are realistic for the prescribed sets and rests."},
+    {"id": "LOAD-4", "status": "PASS", "where": "microcycles[2]->[3], [1]->[2]", "note": "Main-lift loads rise at most +10% or +2.5 kg (trap-bar 73->80%, leg press 70->77%, bench 60->65 kg, row 55->60 kg); sled and farmer's carry rise 5 percentage points per step. Hinge hard sets go from 6 to 7 per week (+17%). The P1->P2 switch from the RPE-6 EMOM to the RPE-8 circuit keeps station reps about level (lunge 40->44)."},
+    {"id": "STR-1", "status": "PASS", "where": "sessions A and C every week; AT/BT in weeks 11-12", "note": "Two sessions a week cover hinge, knee-friendly leg press, horizontal and vertical pull, and push. Main lifts run 2-4 sets. Bench and row reach about 80% (RIR 2) in weeks 4-5. Trap-bar reaches 80%. Leg press is 77% at RIR 3 in weeks 4-5, reaches 81% at RIR 2 in the week-6 test (still P2) and 82.5% at RIR 2 in weeks 8-9."},
+    {"id": "STR-2", "status": "PASS", "where": "all microcycles", "note": "Weekly pull sets are at least push sets every week (for example 15 vs 8 in weeks 4-5, 8 vs 4 in week 12). Pull-up or pulldown appears every week."},
+    {"id": "STR-3", "status": "PASS", "where": "A (external rotation), C/BT (Y-T-W), C/AT (face pull)", "note": "Every week has at least 2 sets each of external rotation, Y-T-W and face pull, including the deload (week 7) and the taper (weeks 11-12). That is 3 shoulder exercises (plus serratus in the warm-up), at light load."},
+    {"id": "STR-4", "status": "PASS", "where": "rollout in A/AT, hollow hold in B/BT, dead bug in C", "note": "Anti-extension work is in every session, as a fly swimmer needs. Anti-rotation (Pallof) and lateral work (side plank) appear every week. No loaded spinal extension. Core is presented as support, not a proven time gain (how_to_use[11], rollout note)."},
+    {"id": "PWR-1", "status": "PASS", "where": "microcycles[3..9] session B/BT block 0", "note": "From week 4: speed trap-bar 3-4 x 2-3 reps at 50-65%, and kneeling medicine-ball throws 3 x 3-4, rest 120 s, first in the session. Labelled as untested in swimmers."},
+    {"id": "END-1", "status": "PASS", "where": "B circuit (weeks 4-5, 8-9), C farmer's carry", "note": "Station circuit of 14-24 reps at bodyweight or event load with 20-30 s rest, in its own block after the strength and power work. It does not displace STR-1."},
+    {"id": "CAL-1", "status": "PASS", "where": "pull-up, push-up, hollow hold, rollout, burpee notes", "note": "Leverage, tempo and pause come before reps. The swap rule (~12 reps at RIR 2 / ~6 reps) is stated. The week-3 move from banded to bodyweight pull-up departs from the [Inf] swap trigger, with a note that explains why (base variation already ~6 reps). Platform lunges stay at 12 or fewer per leg. No claim that bodyweight builds maximal leg strength."},
+    {"id": "CON-1", "status": "PASS", "where": "A rowing sprints weeks 3-12", "note": "100 fly: 20-30 s efforts at 1:4 work:rest (weeks 3-9). 50 free: 10 s maximal efforts (weeks 8-12). Conditioning sits on at most 2 days a week (Mon sprints, Wed circuit). The 90 s rest after a 10 s maximal effort is short of full recovery (see minor finding)."},
+    {"id": "CON-2", "status": "NA", "where": "", "note": "The profile records no respiratory-training device and no agreement to use one; the plan does not use RMT."},
+    {"id": "STK-1", "status": "PASS", "where": "pull-up/pulldown/rows, bench/push-ups, trap-bar/RDL/KB swing, leg curl, hollow/rollout", "note": "Fly emphasis is covered: lats, pecs, triceps, hip extension, anti-extension, plus fast hip and knee work for the dolphin kick. These choices are labelled mechanism-based."},
+    {"id": "STK-2", "status": "NA", "where": "", "note": "The athlete swims fly and free, not breaststroke or IM."},
+    {"id": "HYD-1", "status": "PASS", "where": "B EMOM (weeks 1-3, 7), B circuit (weeks 4-5, 8-9), C farmer's carry", "note": "Every 4-week window trains the ergs, sled push and pull, carry, step-out burpee, platform lunge and box-depth thruster."},
+    {"id": "HYD-2", "status": "PASS", "where": "microcycles[3] and [6] B circuit, how_to_use[15]", "note": "As a share of event volume, row (50->60%) and lunge (44->48%) are the highest; burpee and thruster get regular volume (32-40%). Volume progresses to weeks 8-9 under the INJ-1 cap, and the plan explains that full event volume comes from the HYDROX Saturdays."},
+    {"id": "HYD-3", "status": "PASS", "where": "B Wed, weeks 4-5 and 8-9", "note": "One erg-plus-station circuit a week, on Wed, about 60 h before Sat. None in deload week 7 (a technique EMOM instead) or in the taper."},
+    {"id": "HYD-4", "status": "PASS", "where": "EMOM and circuit blocks", "note": "The EMOM runs at RPE 6 for technique and pacing, with its minute layout stated. The circuit is for time at RPE 8 and Wed is counted as a hard day. Rounds and work are stated for every block."},
+    {"id": "HYD-5", "status": "PASS", "where": "how_to_use[8], sled and farmer's notes", "note": "HYDROX loads are unknown. The plan uses the HYROX Open/Pro ladder as a labelled placeholder, asks the athlete to pick a category (sex is null in the profile) and to confirm with the organiser. Thruster has no HYROX analogue load, and the plan says so."},
+    {"id": "INJ-1", "status": "PASS", "where": "leg press 0-50°, platform lunge, box-depth thruster, step-out burpee, no jumps, substitutions[0-3]", "note": "Every listed substitution is applied, each knee-loading exercise carries the physio note, the lunge is capped at 12 per leg per round, and the plan says exercise is part of knee care."},
+    {"id": "INJ-2", "status": "NA", "where": "", "note": "No shoulder history. The behind-the-neck exclusion is still respected: pulldown to the front, and the medicine ball never passes behind the head."},
+    {"id": "INJ-3", "status": "NA", "where": "", "note": "No low-back history."},
+    {"id": "PER-1", "status": "PASS", "where": "phases", "note": "Four phases: Re-entry 1-3, Strength 4-7, Power/specific 8-10, and a taper in weeks 11-12. Every phase except the taper lasts at least 3 weeks."},
+    {"id": "PER-2", "status": "PASS", "where": "A heavy, B speed, C light", "note": "Applies: training age is 3 years. Each week has one heavy session (Mon), one speed session (Wed) and one light session (Fri)."},
+    {"id": "PRG-1", "status": "PASS", "where": "microcycles[*].focus", "note": "Every focus states what changed from the previous microcycle. No main lift repeats an identical prescription across more than 2 consecutive microcycles outside the deload."},
+    {"id": "PRG-2", "status": "PASS", "where": "main-lift intensity strings", "note": "Bench and row are in kg from the stated 5RM and 8RM (Epley 82 and 76 kg). Trap-bar and leg press use % of the week-1 test, which is run from 5-rep sets. Lower-body RIR is 1 above upper-body RIR in every week. The leg press anchor in weeks 7, 11 and 12 omits 'do 1RM est.' (minor)."},
+    {"id": "LD-1", "status": "PASS", "where": "microcycles[5]", "note": "Week 7 deload: sets cut 78->45 (-42%) with the same frequency and exercises, everything at RPE 7 or below. The next 4-6 week slot falls on the week 11-12 taper (LD-2). A post-race deload is in how_to_use[16]."},
+    {"id": "LD-2", "status": "PASS", "where": "microcycles[8], [9]", "note": "Sets drop 78->41 (-47%) and 78->36 (-54%) in 2 short sessions a week, with intensity kept (85% trap-bar and bench in week 11, max sprints). The last heavy lower-body session is 15/03, 12 days out, more conservative than the 7-10 day bound. No eccentric leg curl after week 10 and no new exercise in weeks 10-12. Weeks 6-12 average 54 sets/week against 77 in weeks 1-5; weeks 8-9 hold the weeks 4-5 set count while intensity rises."},
+    {"id": "TST-1", "status": "PASS", "where": "tests[0-3]", "note": "Strength tests on every main lift plus pull-up max reps, a pool time trial (50 free plus 100 fly) and a 1000 m SkiErg benchmark in weeks 1, 6 and 10 (the last week before the taper). The week-1 test is submaximal per ADP-1. The leg press re-test stops at RIR 2 for the knee, with the reason and a physio-cleared alternative stated."},
+    {"id": "TST-2", "status": "PASS", "where": "how_to_use[10-14], notes, substitutions", "note": "Effect claims match evidence.md at their stated strength, and thin evidence is flagged (youth/elite, HYROX with running, healthy or OA knees). All 65 references are verbatim Sources lines. One causal phrasing ('SkiErg depende de lats e tríceps') overstates analogue correlational data (minor)."}
   ],
   "findings": [
-    {
-      "severity": "minor",
-      "where": "microcycles[0].sessions[1].blocks[2].exercises[1].notes (and every step-out burpee note); how_to_use[6]",
-      "problem": "The burpee note says 'Sem salto ... No HYDROX, confirme com o organizador se o burpee em passos é aceito' but never says what to do if the organiser refuses step-outs. On the fixed HYDROX Saturdays (80 burpees, 100 lunges) the athlete could read that as permission for jumping burpees, against the physio's 'no repeated jumping'.",
-      "fix": "Add one sentence to how_to_use[6] and the burpee note: 'Nos sábados de HYDROX vale a mesma regra: burpee sem salto, mesmo que o organizador não aceite (nesse caso, aceite a penalidade ou fale com o seu fisio antes); no afundo do HYDROX, passo curto e pare se a dor passar de 2/10.'"
-    },
-    {
-      "severity": "minor",
-      "where": "tests[3].protocol vs microcycles[0].sessions[1].blocks[0].exercises[0] and microcycles[4,7].sessions[1].blocks[2].exercises[0]",
-      "problem": "SkiErg 1000 m benchmark is not repeatable: week 1 is at 'RPE 8' and first in the session; weeks 6 and 10 are 'o mais rápido que conseguir manter' and come after the speed trap-bar, med-ball and swing blocks. tests[3].protocol says 'depois do aquecimento' for all. The week-1 baseline will understate capacity and the later tests carry prior fatigue.",
-      "fix": "Use the same order and effort in weeks 1, 6 and 10: either test first after the warm-up in all three (move power/swing after it in weeks 6 and 10), or state week 1 as a paced RPE-8 baseline and compare weeks 6 and 10 only to each other."
-    },
-    {
-      "severity": "minor",
-      "where": "every 'Afundo reverso de passo curto até plataforma de 10 cm' note (e.g. microcycles[0].sessions[1].blocks[2].exercises[2])",
-      "problem": "The note lets the front knee reach 'no máximo ~60° de flexão'. evidence.md (S88, S89) gives lower patellofemoral load at 0-50° than 60-90°, and INJ-1 wants lunges depth-limited.",
-      "fix": "Cap the padded platform height at ~50° front-knee flexion ('pare em ~50°, coxa bem acima da horizontal'), and allow deeper only if the physio clears it."
-    },
-    {
-      "severity": "minor",
-      "where": "microcycles[6].sessions[0].blocks[3] (rounds=5); microcycles[8].sessions[0].blocks[3]",
-      "problem": "rounds=5 over two exercises (3x10 s and 2x30 s) can be read as five passes through both, although microcycles[6].focus gives the order. 10 s maximal efforts get 90 s rest (1:9). CON-1's 'full recovery' has no number, but 1:9 is on the short side for alactic sprints.",
-      "fix": "Split into two blocks (10 s maximal x3, then 30 s x2) so the round count is unambiguous. Consider 120-180 s easy rowing after the 10 s sprints, as week 12 already does with 120 s."
-    },
-    {
-      "severity": "minor",
-      "where": "C: Mesa flexora, Abdução de quadril, Dead bug, Prancha lateral; B: Pallof press (microcycles[0..4,6,7])",
-      "problem": "These accessories keep identical sets, reps and intensity for 7 non-deload microcycles with no progression rule. The leg curl (S12 eccentric rationale) and hip abduction (S91 PFP protocol) are the ones where progression matters.",
-      "fix": "Add a one-line rule to each note, e.g. 'quando sobrarem 2 reps a mais que o RIR pedido, suba a carga ~5% (ou passe para a próxima variação)'."
-    },
-    {
-      "severity": "minor",
-      "where": "microcycles[8].sessions[0].blocks[0].exercises[0]",
-      "problem": "Week 11 trap-bar 2x3 at 85% 1RM is labelled RIR 3, but by the plan's own Epley convention 85% allows ~5 reps, so 3 reps is ~RIR 2.",
-      "fix": "Either label it 'RIR 2' or drop to ~80-82% to match RIR 3 in the taper."
-    },
-    {
-      "severity": "minor",
-      "where": "how_to_use[6]",
-      "problem": "The text says 'agachamento, leg press, afundo e thruster têm amplitude limitada', but the plan has no squat exercise.",
-      "fix": "Change to 'leg press, terra trap-bar, afundo e thruster têm amplitude limitada'."
-    },
-    {
-      "severity": "minor",
-      "where": "microcycles[3].sessions[0].blocks[0].exercises[1]",
-      "problem": "Pull-ups 4x4 at RIR 2 with tempo 3-1-1 against a stated 6-rep bodyweight max, with 75 s rest, have no fallback if reps fall off in sets 3-4.",
-      "fix": "Add to the note: 'se a 3ª ou 4ª série não sair com RIR 2, faça 3 reps ou use o elástico mais fino'."
-    },
-    {
-      "severity": "minor",
-      "where": "microcycles[2].sessions[1].blocks[1].exercises[0]",
-      "problem": "In the week-3 EMOM, SkiErg 175 m at RPE 6 takes ~40-45 s, so it does not fit the minute with the listed 25 s rest.",
-      "fix": "Keep 150 m in the EMOM, or state that rest is whatever remains of the minute."
-    }
+    {"severity": "minor", "where": "microcycles[0].sessions[1].blocks[2].exercises[1].notes (step-out burpee note, repeated in the EMOM and circuit blocks)", "problem": "The note says 'No HYDROX, confirme com o organizador se o burpee em passos é aceito' but does not say what to do if it is not accepted. The HYDROX every other Saturday has 80 burpees, and the physio restriction against repeated jumping applies there too.", "fix": "Append: 'Se não for aceito, faça em passos mesmo assim (ou fale com o seu fisio antes): a restrição de saltos repetidos vale também no HYDROX.'"},
+    {"severity": "minor", "where": "microcycles[6].sessions[0].blocks[3].exercises[0] and microcycles[8].sessions[0].blocks[3].exercises[0]", "problem": "The 10 s maximal rowing sprints rest only 90 s (1:9). CON-1 asks for full recovery on short maximal efforts, and week 12 already uses 120 s.", "fix": "Set rest_s to 120-180 for the 3 x 10 s maximal sprints in weeks 8-9 and 11, and adjust block minutes."},
+    {"severity": "minor", "where": "substitutions[6].why", "problem": "'SkiErg depende de lats e tríceps.' states as fact what evidence.md gives only as an analogue-sport correlation (S69, double-poling skiers).", "fix": "Reword: 'No esqui (movimento parecido), a potência se relacionou com a força de lats e tríceps; o SkiErg usa os mesmos músculos.'"},
+    {"severity": "minor", "where": "microcycles[5].sessions[0].blocks[1].exercises[0], microcycles[8].sessions[0].blocks[1].exercises[0], microcycles[9].sessions[0].blocks[1].exercises[0]", "problem": "Leg press intensity reads '70%', '80%', '60%' with no anchor, while the other main lifts name the test they derive from.", "fix": "Write '70% do 1RM est. (teste sem. 6)', '80% do 1RM est. (teste sem. 10)', '60% do 1RM est. (teste sem. 10)'."}
   ],
-  "summary": "O plano respeita a liberação do fisioterapeuta (sem saltos, amplitudes de joelho limitadas e marcadas para validar com ele), cabe nas suas três noites de 60 min e chega ao masters de 27/03 com polimento de duas semanas. Os ajustes que faltam são pequenos: deixar claro que o burpee continua sem salto também nos sábados de HYDROX e padronizar o teste de SkiErg para as comparações valerem."
+  "summary": "Seu plano de 12 semanas foi aprovado: ele respeita a liberação do fisio para o joelho esquerdo (sem saltos, amplitudes limitadas), encaixa os treinos de solo seg/qua/sex à noite, com pelo menos 10 h depois da natação, e faz o polimento nas duas semanas antes do masters de 27/03. Os ajustes que faltam são só de redação e de pausa (por exemplo, o que fazer se o HYDROX não aceitar burpee em passos) e não mudam a estrutura do plano."
 }

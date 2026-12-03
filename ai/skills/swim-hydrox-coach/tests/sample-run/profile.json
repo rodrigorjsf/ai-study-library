@@ -106,6 +106,12 @@
   ],
   "limits": "Sleeps about 6.5 h on weekdays.",
   "screening": {
+    "answers": {
+      "cardio": "no",
+      "conditions": "no",
+      "joint_injury": "Patellofemoral pain in the left knee 2 years ago, resolved after physio; physio cleared full training but advised avoiding repeated jumping",
+      "surgery_pregnancy": "no"
+    },
     "flags": [
       "Patellofemoral pain in the left knee 2 years ago, resolved after physio; physio cleared full training but advised avoiding repeated jumping"
     ],

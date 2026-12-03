@@ -42,3 +42,11 @@ jobs:
           else
             echo "run-spec kit untouched; skipped"
           fi
+
+      - name: swim-hydrox-coach kit tests
+        run: |
+          if grep -q '^ai/skills/swim-hydrox-coach' "$RUNNER_TEMP/changed.txt"; then
+            python3 -I ai/skills/swim-hydrox-coach/tests/test_kit.py
+          else
+            echo "swim-hydrox-coach kit untouched; skipped"
+          fi
