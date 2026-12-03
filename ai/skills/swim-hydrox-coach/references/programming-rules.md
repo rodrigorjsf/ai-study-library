@@ -50,11 +50,11 @@ Where a rule is `[Inf]`, its bound is a conservative default. A plan may depart 
   - every session falls on a day in `dryland_days`;
   - `duration_min` ≤ `session_minutes_max`;
   - each session's warm-up, blocks and cool-down fit `duration_min`, counting work, rest and changeovers.
-- Basis: profile; checked partly by `check_plan.py`.
+- Basis: profile; checked by `check_plan.py` from each block's `minutes`.
 
 ### LOAD-4 Weekly progression cap
 - Applies when: always.
-- Rule: between consecutive non-deload weeks, the weekly hard-set count per movement pattern rises by no more than about 20%, and the load target by no more than 2-10%. A planned jump is explained in `focus`.
+- Rule: between consecutive non-deload weeks, the weekly hard-set count per movement pattern rises by no more than about 20%, and the load target by no more than 2-10% (or one 2.5 kg step). Only a test week between them allows a larger reset of loads; `check_plan.py` enforces the load cap.
 - Basis: S28; [Inf].
 
 ## Strength, power, endurance

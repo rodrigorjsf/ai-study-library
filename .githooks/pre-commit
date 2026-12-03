@@ -7,6 +7,9 @@ for v in $(env | sed -n 's/^\(GIT_[A-Za-z_]*\)=.*/\1/p'); do unset "$v"; done
 if printf '%s\n' "$staged" | grep -q '^scripts/'; then
   python3 -I "$root/scripts/test_check_docs.py" > /dev/null
 fi
+if printf '%s\n' "$staged" | grep -q '^ai/skills/swim-hydrox-coach'; then
+  python3 -I "$root/ai/skills/swim-hydrox-coach/tests/test_kit.py" > /dev/null
+fi
 if printf '%s\n' "$staged" | grep -q '^ai/skills/run-spec'; then
   for f in "$root"/ai/skills/run-spec/test_*.py; do
     python3 -I "$f" > /dev/null

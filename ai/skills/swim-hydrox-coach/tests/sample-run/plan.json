@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "language": "pt-BR",
   "title": "Plano de força e condicionamento — 100 m borboleta + 50 m livre + HYDROX",
   "athlete_summary": "29 anos · 72 kg · ex-borboletista estadual, 18 meses parado, 6 semanas de volta · natação seg/qua/sex 06:30 · HYDROX sábado sim, sábado não · joelho E: dor patelofemoral antiga, liberado, sem saltos repetidos",
@@ -23,7 +23,7 @@
     "HYDROX: os estudos são do HYROX com corrida e com amostras pequenas; a transferência para a versão na água não foi testada.",
     "Sem tempo (< 35 min): faça só os blocos Principal 1 e 2 e o core; corte tiros, circuito e acessórios.",
     "Joelho: as faixas de amplitude vêm de estudos com joelhos saudáveis ou com artrose. Nos estudos citados, nenhum testou trenó, burpee, afundo ou step-up em joelhos com lesão ou dor: são hipóteses para o seu fisioterapeuta validar.",
-    "Estações: no circuito, burpee, afundo e thruster são as estações com mais volume — cerca de 45% das repetições da prova nas semanas 4-5 e 48-50% nas semanas 8-9 —, enquanto SkiErg e trenó ficam em 30-33% da distância da prova. Não passa disso de propósito: a prioridade é a natação e o joelho (afundo limitado a 12 por perna por volta, porque afundo cansado aumenta a carga na patela); o volume completo de prova vem dos próprios sábados de HYDROX.",
+    "Estações: no circuito, remo e afundo são as estações com mais volume (remo 50% da distância da prova nas semanas 4-5 e 60% nas 8-9; afundo 44% e 48% das repetições). Motivo: em dados de prova do HYROX de elite, remo e afundo foram as estações que mais explicaram o tempo total; é HYROX com corrida, e a transferência para o HYDROX é suposição. Burpee e thruster têm volume regular (32-40%), SkiErg e trenó 30-33%. Não passa disso de propósito: a prioridade é a natação e o joelho (afundo limitado a 12 por perna por volta; num estudo de modelo com jogadoras recreativas de badminton, o afundo feito cansado aumentou a pressão estimada na patela). O volume completo de prova vem dos próprios sábados de HYDROX.",
     "Depois da prova (fora destas 12 semanas): faça uma semana de descarga, com os mesmos exercícios, metade das séries e RPE ≤ 7, antes de recomeçar."
   ],
   "intensity_scale": [
@@ -187,7 +187,8 @@
         "PWR-1",
         "PER-2",
         "LD-1",
-        "HYD-3"
+        "HYD-3",
+        "HYD-2"
       ]
     },
     {
@@ -197,7 +198,7 @@
         8,
         10
       ],
-      "focus": "Mais intensidade sem aumentar o volume: potência, tiros de 10 e 30 s, circuito com mais reps nas estações de alavanca; retestes na semana 10.",
+      "focus": "Mais intensidade sem aumentar o volume: potência, tiros de 10 e 30 s, circuito com mais volume no remo e no afundo; retestes na semana 10.",
       "rule_ids": [
         "PWR-1",
         "CON-1",
@@ -310,6 +311,7 @@
               "name": "Principal 1",
               "format": "superset",
               "rounds": null,
+              "minutes": 13,
               "exercises": [
                 {
                   "name": "Levantamento terra com barra hexagonal (trap-bar), pegadas altas",
@@ -359,6 +361,7 @@
               "name": "Principal 2",
               "format": "superset",
               "rounds": null,
+              "minutes": 14,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -393,6 +396,7 @@
               "name": "Remada + ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Remada curvada com barra",
@@ -427,7 +431,7 @@
                   "intensity": "RIR 3 — rolagem curta: só até onde a lombar fica neutra",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8.",
+                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8. Regra de troca: a variação mais difícil (rollout em pé) só quando passar de ~12 reps com RIR 2 na atual e conseguir ~6 reps em pé; até lá, amplitude e pausa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -445,6 +449,7 @@
               "name": "Teste de estação",
               "format": "straight",
               "rounds": null,
+              "minutes": 8,
               "exercises": [
                 {
                   "name": "SkiErg",
@@ -464,6 +469,7 @@
               "name": "Técnica de potência (carga leve)",
               "format": "straight",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Kettlebell swing (balanço russo até a altura do peito)",
@@ -495,17 +501,20 @@
               "name": "EMOM de estações HYDROX (técnica e ritmo)",
               "format": "emom",
               "rounds": 3,
+              "minutes": 15,
               "exercises": [
                 {
-                  "name": "SkiErg",
+                  "name": "Remo ergômetro",
                   "sets": 3,
-                  "reps": "150 m",
-                  "intensity": "RPE 6 — técnica: quadril e lats",
-                  "rest_s": 25,
+                  "reps": "125 m",
+                  "intensity": "RPE 6 — técnica: pernas, depois tronco, depois braços",
+                  "rest_s": 30,
                   "tempo": null,
-                  "notes": null,
+                  "notes": "EMOM: cada estação começa no início de um minuto; faça a tarefa e descanse o resto do minuto. Uma volta = um minuto por estação, na ordem do bloco. O trenó entra só nas voltas indicadas: nas outras, pule esses minutos. Estação do HYDROX com mais volume, junto com o afundo. Remo: o joelho dobra bastante na pegada. Se a frente do joelho esquerdo incomodar, encurte a chegada (canela sem passar da vertical); se a dor passar de 2/10, troque pelo SkiErg na mesma distância (substituições). Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
                   "rule_ids": [
                     "HYD-1",
+                    "HYD-2",
+                    "INJ-1",
                     "HYD-4"
                   ]
                 },
@@ -516,45 +525,18 @@
                   "intensity": "RPE 6",
                   "rest_s": 35,
                   "tempo": null,
-                  "notes": "Sem salto (orientação do fisio). No HYDROX, confirme com o organizador se o burpee em passos é aceito. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
+                  "notes": "Sem salto (orientação do fisio). No HYDROX, confirme com o organizador se o burpee em passos é aceito. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10. Calistenia: a variação mais difícil (com salto) está fora por orientação do fisio, então o burpee progride por repetições.",
                   "rule_ids": [
                     "INJ-1",
                     "HYD-1",
-                    "HYD-4"
-                  ]
-                },
-                {
-                  "name": "Afundo reverso de passo curto até plataforma de 10 cm",
-                  "sets": 3,
-                  "reps": "8 (4/perna)",
-                  "intensity": "peso corporal, RPE 6",
-                  "rest_s": 30,
-                  "tempo": null,
-                  "notes": "Como fazer: passo curto para trás e desça devagar até o joelho de trás tocar de leve um apoio macio: a plataforma de 10 cm com colchonetes por cima, na altura em que o joelho da frente para em no máximo ~60° de flexão (coxa da frente bem acima da horizontal; comece mais alto, perto de 50°). Só a plataforma, sem os colchonetes, deixaria você descer fundo demais. Tronco em pé, joelho da frente na direção do pé. Passo curto, sem passada longa; séries limitadas para a técnica se manter (afundo cansado aumenta a carga na patela). Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
-                  "rule_ids": [
-                    "INJ-1",
-                    "HYD-1",
-                    "HYD-4"
-                  ]
-                },
-                {
-                  "name": "Thruster com halteres, descendo até sentar no banco alto",
-                  "sets": 3,
-                  "reps": "8",
-                  "intensity": "halteres 2 × 7,5 kg, RPE 6",
-                  "rest_s": 30,
-                  "tempo": null,
-                  "notes": "O HYROX não tem thruster (tem wall ball), então não existe carga de referência. A carga fica fixa em 2 × 7,5 kg no plano todo; a progressão é só em repetições. Banco alto = joelho até ~50° de flexão. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
-                  "rule_ids": [
-                    "INJ-1",
-                    "HYD-1",
-                    "HYD-4"
+                    "HYD-4",
+                    "HYD-2"
                   ]
                 },
                 {
                   "name": "Empurrar trenó (sled push)",
-                  "sets": 3,
-                  "reps": "12,5 m",
+                  "sets": 1,
+                  "reps": "12,5 m (só na 1ª volta)",
                   "intensity": "50% da carga de referência, RPE 6",
                   "rest_s": 35,
                   "tempo": null,
@@ -567,8 +549,8 @@
                 },
                 {
                   "name": "Puxar trenó com corda (sled pull)",
-                  "sets": 3,
-                  "reps": "12,5 m",
+                  "sets": 1,
+                  "reps": "12,5 m (só na 1ª volta)",
                   "intensity": "50% da carga de referência, RPE 6",
                   "rest_s": 35,
                   "tempo": null,
@@ -577,6 +559,36 @@
                     "HYD-1",
                     "HYD-5"
                   ]
+                },
+                {
+                  "name": "Afundo à frente com o pé da frente numa plataforma de 10 cm",
+                  "sets": 3,
+                  "reps": "12 (6/perna)",
+                  "intensity": "peso corporal, RPE 6",
+                  "rest_s": 30,
+                  "tempo": null,
+                  "notes": "Como fazer: uma plataforma firme de ~10 cm (step baixo ou anilhas empilhadas) à sua frente. Dê um passo à frente de comprimento normal (não encurte o passo) e apoie o pé da frente inteiro na plataforma. Desça devagar só até o joelho da frente dobrar ~50° (coxa da frente bem acima da horizontal; o joelho de trás fica longe do chão) e volte empurrando com o pé da frente. Alterne as pernas. Tronco em pé, joelho da frente na direção do pé. Por que assim: em joelhos saudáveis, o afundo com o pé numa plataforma de 10 cm diminuiu a carga na patela, e o passo curto sem plataforma aumentou. Não é o padrão de prova (joelho de trás no chão): quanto descer no HYDROX é uma decisão sua com o fisio. Séries limitadas para a técnica se manter: num estudo de modelo com jogadoras recreativas de badminton, o afundo feito cansado aumentou a pressão estimada na cartilagem da patela. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
+                  "rule_ids": [
+                    "INJ-1",
+                    "HYD-1",
+                    "HYD-4",
+                    "HYD-2"
+                  ]
+                },
+                {
+                  "name": "Thruster com halteres, descendo até sentar no banco alto",
+                  "sets": 3,
+                  "reps": "6",
+                  "intensity": "halteres 2 × 7,5 kg, RPE 6",
+                  "rest_s": 30,
+                  "tempo": null,
+                  "notes": "O HYROX não tem thruster (tem wall ball), então não existe carga de referência. A carga fica fixa em 2 × 7,5 kg no plano todo; a progressão é só em repetições. Banco alto = joelho até ~50° de flexão. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
+                  "rule_ids": [
+                    "INJ-1",
+                    "HYD-1",
+                    "HYD-4",
+                    "HYD-2"
+                  ]
                 }
               ]
             },
@@ -584,6 +596,7 @@
               "name": "Core",
               "format": "superset",
               "rounds": null,
+              "minutes": 6,
               "exercises": [
                 {
                   "name": "Hollow hold (canoa)",
@@ -592,7 +605,7 @@
                   "intensity": "RPE 7 — joelhos dobrados (versão grupada), lombar colada no chão",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Se a lombar sair do chão, volte uma etapa.",
+                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Troque de alavanca quando a atual sobrar com folga (aguentaria ~10 s a mais) e você segurar ~10 s na próxima com a lombar colada; senão, fique na atual. É a mesma regra das repetições (~12 com RIR 2 na atual, ~6 na mais difícil) adaptada para tempo, por convenção. Se a lombar sair do chão, volte uma etapa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -622,6 +635,7 @@
               "name": "Puxar + empurrar",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Puxada na polia alta pela frente, pegada neutra",
@@ -642,7 +656,7 @@
                   "intensity": "RIR 3",
                   "rest_s": 60,
                   "tempo": null,
-                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Progressão por cadência, pausa e pés elevados; as reps ficam em 10. Se fizer mais de 12 com RIR 2 na variação atual, passe para a próxima. Fica difícil demais? Apoie as mãos num banco.",
+                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Progressão por cadência e pausa nas mesmas 10 reps. Regra de troca: passe para a variação mais difícil (pés elevados) só quando a atual passar de ~12 reps com RIR 2 e você conseguir ~6 reps na mais difícil; acrescente reps só se nenhuma variação mais difícil chegar a ~6. Ficou difícil demais? Apoie as mãos num banco.",
                   "rule_ids": [
                     "CAL-1"
                   ]
@@ -653,6 +667,7 @@
               "name": "Remada + quadril",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Remada unilateral com halter, apoio no banco",
@@ -685,6 +700,7 @@
               "name": "Joelho e quadril (protocolo patelofemoral)",
               "format": "superset",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -729,6 +745,7 @@
               "name": "Ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Y-T-W deitado em banco inclinado, anilhas leves",
@@ -785,11 +802,12 @@
               "name": "Carregamento",
               "format": "straight",
               "rounds": null,
+              "minutes": 5,
               "exercises": [
                 {
                   "name": "Farmer's carry com kettlebells",
                   "sets": 2,
-                  "reps": "40 m",
+                  "reps": "30 m",
                   "intensity": "50% da referência, RPE 6",
                   "rest_s": 60,
                   "tempo": null,
@@ -812,7 +830,7 @@
       ],
       "phase": "P1",
       "deload": false,
-      "focus": "Semana 2: mesma estrutura; +2,5 kg no supino e na remada; terra e leg press passam a usar % do 1RM estimado no teste da semana 1 (68% e 65%); elástico mais fino; EMOM passa de 3 para 4 voltas. Ainda RPE ≤ 7.",
+      "focus": "Semana 2: mesma estrutura; +2,5 kg no supino e na remada; terra e leg press passam a usar % do 1RM estimado no teste da semana 1 (68% e 65%); barra com o mesmo elástico, agora descendo em 3 s (cadência antes de elástico mais fino); EMOM passa de 3 para 4 voltas, com o trenó em 2 delas (era 1) e o afundo em 4 × 10 (era 3 × 12). Ainda RPE ≤ 7.",
       "rule_ids": [
         "ADP-1",
         "PRG-1",
@@ -828,6 +846,7 @@
               "name": "Principal 1",
               "format": "superset",
               "rounds": null,
+              "minutes": 14,
               "exercises": [
                 {
                   "name": "Levantamento terra com barra hexagonal (trap-bar), pegadas altas",
@@ -847,10 +866,10 @@
                   "name": "Barra fixa com elástico de assistência",
                   "sets": 3,
                   "reps": "8",
-                  "intensity": "elástico um nível mais fino · RIR 3",
+                  "intensity": "mesmo elástico da semana 1 · descida em 3 s · RIR 3",
                   "rest_s": 90,
-                  "tempo": null,
-                  "notes": null,
+                  "tempo": "3-0-1",
+                  "notes": "Progressão por cadência (regra de calistenia): mesmo elástico, agora descendo em 3 s. Elástico mais fino só quando passar de ~12 reps com RIR 2 com o atual. Se a descida lenta deixar menos de 3 reps na reserva, use um elástico mais grosso.",
                   "rule_ids": [
                     "ADP-1",
                     "CAL-1",
@@ -863,6 +882,7 @@
               "name": "Principal 2",
               "format": "superset",
               "rounds": null,
+              "minutes": 14,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -897,6 +917,7 @@
               "name": "Remada + ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Remada curvada com barra",
@@ -931,7 +952,7 @@
                   "intensity": "RIR 3 — rolagem curta: só até onde a lombar fica neutra",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8.",
+                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8. Regra de troca: a variação mais difícil (rollout em pé) só quando passar de ~12 reps com RIR 2 na atual e conseguir ~6 reps em pé; até lá, amplitude e pausa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -949,6 +970,7 @@
               "name": "Técnica de potência (carga leve)",
               "format": "straight",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Kettlebell swing (balanço russo até a altura do peito)",
@@ -980,17 +1002,20 @@
               "name": "EMOM de estações HYDROX (técnica e ritmo)",
               "format": "emom",
               "rounds": 4,
+              "minutes": 21,
               "exercises": [
                 {
-                  "name": "SkiErg",
+                  "name": "Remo ergômetro",
                   "sets": 4,
-                  "reps": "150 m",
-                  "intensity": "RPE 6 — técnica: quadril e lats",
-                  "rest_s": 25,
+                  "reps": "125 m",
+                  "intensity": "RPE 6 — técnica: pernas, depois tronco, depois braços",
+                  "rest_s": 30,
                   "tempo": null,
-                  "notes": null,
+                  "notes": "EMOM: cada estação começa no início de um minuto; faça a tarefa e descanse o resto do minuto. Uma volta = um minuto por estação, na ordem do bloco. O trenó entra só nas voltas indicadas: nas outras, pule esses minutos. Estação do HYDROX com mais volume, junto com o afundo. Remo: o joelho dobra bastante na pegada. Se a frente do joelho esquerdo incomodar, encurte a chegada (canela sem passar da vertical); se a dor passar de 2/10, troque pelo SkiErg na mesma distância (substituições). Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
                   "rule_ids": [
                     "HYD-1",
+                    "HYD-2",
+                    "INJ-1",
                     "HYD-4"
                   ]
                 },
@@ -1001,45 +1026,18 @@
                   "intensity": "RPE 6",
                   "rest_s": 35,
                   "tempo": null,
-                  "notes": "Sem salto (orientação do fisio). No HYDROX, confirme com o organizador se o burpee em passos é aceito. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
+                  "notes": "Sem salto (orientação do fisio). No HYDROX, confirme com o organizador se o burpee em passos é aceito. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10. Calistenia: a variação mais difícil (com salto) está fora por orientação do fisio, então o burpee progride por repetições.",
                   "rule_ids": [
                     "INJ-1",
                     "HYD-1",
-                    "HYD-4"
-                  ]
-                },
-                {
-                  "name": "Afundo reverso de passo curto até plataforma de 10 cm",
-                  "sets": 4,
-                  "reps": "8 (4/perna)",
-                  "intensity": "peso corporal, RPE 6",
-                  "rest_s": 30,
-                  "tempo": null,
-                  "notes": "Como fazer: passo curto para trás e desça devagar até o joelho de trás tocar de leve um apoio macio: a plataforma de 10 cm com colchonetes por cima, na altura em que o joelho da frente para em no máximo ~60° de flexão (coxa da frente bem acima da horizontal; comece mais alto, perto de 50°). Só a plataforma, sem os colchonetes, deixaria você descer fundo demais. Tronco em pé, joelho da frente na direção do pé. Passo curto, sem passada longa; séries limitadas para a técnica se manter (afundo cansado aumenta a carga na patela). Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
-                  "rule_ids": [
-                    "INJ-1",
-                    "HYD-1",
-                    "HYD-4"
-                  ]
-                },
-                {
-                  "name": "Thruster com halteres, descendo até sentar no banco alto",
-                  "sets": 4,
-                  "reps": "8",
-                  "intensity": "halteres 2 × 7,5 kg, RPE 6",
-                  "rest_s": 30,
-                  "tempo": null,
-                  "notes": "O HYROX não tem thruster (tem wall ball), então não existe carga de referência. A carga fica fixa em 2 × 7,5 kg no plano todo; a progressão é só em repetições. Banco alto = joelho até ~50° de flexão. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
-                  "rule_ids": [
-                    "INJ-1",
-                    "HYD-1",
-                    "HYD-4"
+                    "HYD-4",
+                    "HYD-2"
                   ]
                 },
                 {
                   "name": "Empurrar trenó (sled push)",
-                  "sets": 4,
-                  "reps": "12,5 m",
+                  "sets": 2,
+                  "reps": "12,5 m (voltas 1 e 3)",
                   "intensity": "50% da carga de referência, RPE 6",
                   "rest_s": 35,
                   "tempo": null,
@@ -1052,8 +1050,8 @@
                 },
                 {
                   "name": "Puxar trenó com corda (sled pull)",
-                  "sets": 4,
-                  "reps": "12,5 m",
+                  "sets": 2,
+                  "reps": "12,5 m (voltas 1 e 3)",
                   "intensity": "50% da carga de referência, RPE 6",
                   "rest_s": 35,
                   "tempo": null,
@@ -1062,6 +1060,36 @@
                     "HYD-1",
                     "HYD-5"
                   ]
+                },
+                {
+                  "name": "Afundo à frente com o pé da frente numa plataforma de 10 cm",
+                  "sets": 4,
+                  "reps": "10 (5/perna)",
+                  "intensity": "peso corporal, RPE 6",
+                  "rest_s": 30,
+                  "tempo": null,
+                  "notes": "Como fazer: uma plataforma firme de ~10 cm (step baixo ou anilhas empilhadas) à sua frente. Dê um passo à frente de comprimento normal (não encurte o passo) e apoie o pé da frente inteiro na plataforma. Desça devagar só até o joelho da frente dobrar ~50° (coxa da frente bem acima da horizontal; o joelho de trás fica longe do chão) e volte empurrando com o pé da frente. Alterne as pernas. Tronco em pé, joelho da frente na direção do pé. Por que assim: em joelhos saudáveis, o afundo com o pé numa plataforma de 10 cm diminuiu a carga na patela, e o passo curto sem plataforma aumentou. Não é o padrão de prova (joelho de trás no chão): quanto descer no HYDROX é uma decisão sua com o fisio. Séries limitadas para a técnica se manter: num estudo de modelo com jogadoras recreativas de badminton, o afundo feito cansado aumentou a pressão estimada na cartilagem da patela. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
+                  "rule_ids": [
+                    "INJ-1",
+                    "HYD-1",
+                    "HYD-4",
+                    "HYD-2"
+                  ]
+                },
+                {
+                  "name": "Thruster com halteres, descendo até sentar no banco alto",
+                  "sets": 4,
+                  "reps": "6",
+                  "intensity": "halteres 2 × 7,5 kg, RPE 6",
+                  "rest_s": 30,
+                  "tempo": null,
+                  "notes": "O HYROX não tem thruster (tem wall ball), então não existe carga de referência. A carga fica fixa em 2 × 7,5 kg no plano todo; a progressão é só em repetições. Banco alto = joelho até ~50° de flexão. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
+                  "rule_ids": [
+                    "INJ-1",
+                    "HYD-1",
+                    "HYD-4",
+                    "HYD-2"
+                  ]
                 }
               ]
             },
@@ -1069,6 +1097,7 @@
               "name": "Core",
               "format": "superset",
               "rounds": null,
+              "minutes": 6,
               "exercises": [
                 {
                   "name": "Hollow hold (canoa)",
@@ -1077,7 +1106,7 @@
                   "intensity": "RPE 7 — joelhos dobrados (versão grupada), lombar colada no chão",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Se a lombar sair do chão, volte uma etapa.",
+                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Troque de alavanca quando a atual sobrar com folga (aguentaria ~10 s a mais) e você segurar ~10 s na próxima com a lombar colada; senão, fique na atual. É a mesma regra das repetições (~12 com RIR 2 na atual, ~6 na mais difícil) adaptada para tempo, por convenção. Se a lombar sair do chão, volte uma etapa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -1107,6 +1136,7 @@
               "name": "Puxar + empurrar",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Puxada na polia alta pela frente, pegada neutra",
@@ -1127,7 +1157,7 @@
                   "intensity": "RIR 3",
                   "rest_s": 60,
                   "tempo": null,
-                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Progressão por cadência, pausa e pés elevados; as reps ficam em 10. Se fizer mais de 12 com RIR 2 na variação atual, passe para a próxima. Fica difícil demais? Apoie as mãos num banco.",
+                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Progressão por cadência e pausa nas mesmas 10 reps. Regra de troca: passe para a variação mais difícil (pés elevados) só quando a atual passar de ~12 reps com RIR 2 e você conseguir ~6 reps na mais difícil; acrescente reps só se nenhuma variação mais difícil chegar a ~6. Ficou difícil demais? Apoie as mãos num banco.",
                   "rule_ids": [
                     "CAL-1"
                   ]
@@ -1138,6 +1168,7 @@
               "name": "Remada + quadril",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Remada unilateral com halter, apoio no banco",
@@ -1170,6 +1201,7 @@
               "name": "Joelho e quadril (protocolo patelofemoral)",
               "format": "superset",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -1214,6 +1246,7 @@
               "name": "Ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Y-T-W deitado em banco inclinado, anilhas leves",
@@ -1270,11 +1303,12 @@
               "name": "Carregamento",
               "format": "straight",
               "rounds": null,
+              "minutes": 5,
               "exercises": [
                 {
                   "name": "Farmer's carry com kettlebells",
                   "sets": 2,
-                  "reps": "40 m",
+                  "reps": "30 m",
                   "intensity": "50% da referência, RPE 6",
                   "rest_s": 60,
                   "tempo": null,
@@ -1297,7 +1331,7 @@
       ],
       "phase": "P1",
       "deload": false,
-      "focus": "Semana 3: primeira semana em RPE 8 nos superiores (RIR 2) e RIR 3 nos inferiores; reps caem de 10-12 para 8 com +4-8% de carga (terra 68 → 73%, leg press 65 → 70%, supino 57,5 → 60 kg, remada 52,5 → 55 kg); barra fixa sem elástico; entram os tiros curtos de remo (CON-1). Trenó e farmer's sobem de 50% para 55% da referência (+10%), só se o joelho ficar ≤ 2/10 e a técnica se mantiver; thruster continua 2 × 7,5 kg, com 2 reps a mais. Peso corporal progride por variação, não por reps: flexão com descida em 3 s (mesmas 10 reps), hollow hold com pernas estendidas (mesmos 20 s), rollout com 3 séries de 8 (mesma amplitude).",
+      "focus": "Semana 3: primeira semana em RPE 8 nos superiores (RIR 2) e RIR 3 nos inferiores; reps caem de 10-12 para 8 com +4-8% de carga (terra 68 → 73%, leg press 65 → 70%, supino 57,5 → 60 kg, remada 52,5 → 55 kg); barra fixa sem elástico; entram os tiros curtos de remo (CON-1). Trenó e farmer's sobem de 50% para 55% da referência (+10%), só se o joelho ficar ≤ 2/10 e a técnica se mantiver; thruster continua 2 × 7,5 kg, com 2 reps a mais (6 → 8). EMOM: burpee 6 → 7; remo (125 m) e afundo iguais. Peso corporal progride por variação, não por reps: flexão com descida em 3 s (mesmas 10 reps), hollow hold com pernas estendidas (mesmos 20 s), rollout com 3 séries de 8 (mesma amplitude).",
       "rule_ids": [
         "PRG-1",
         "PRG-2",
@@ -1314,6 +1348,7 @@
               "name": "Principal 1",
               "format": "superset",
               "rounds": null,
+              "minutes": 12,
               "exercises": [
                 {
                   "name": "Levantamento terra com barra hexagonal (trap-bar), pegadas altas",
@@ -1334,7 +1369,7 @@
                   "intensity": "peso corporal · RIR 2",
                   "rest_s": 90,
                   "tempo": null,
-                  "notes": null,
+                  "notes": "Sua variação de base é o peso corporal: você já faz ~6 reps sem elástico (perfil e série-teste da semana 1), então a variação mais difícil chega às ~6 reps da regra. O elástico foi só para a faixa de 8-12 reps da reentrada, não um degrau da escada; por isso a troca vem antes das ~12 reps com RIR 2 que a regra pede para trocar de variação. Se a série-teste da semana 1 deu menos de 3 reps com RIR 3, fique com o elástico mais uma semana. Braço estendido embaixo, queixo acima da barra.",
                   "rule_ids": [
                     "CAL-1",
                     "STR-2"
@@ -1346,6 +1381,7 @@
               "name": "Principal 2",
               "format": "superset",
               "rounds": null,
+              "minutes": 13,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -1378,6 +1414,7 @@
               "name": "Remada + ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Remada curvada com barra",
@@ -1410,7 +1447,7 @@
                   "intensity": "RIR 3 — rolagem curta: só até onde a lombar fica neutra",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8.",
+                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8. Regra de troca: a variação mais difícil (rollout em pé) só quando passar de ~12 reps com RIR 2 na atual e conseguir ~6 reps em pé; até lá, amplitude e pausa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -1422,6 +1459,7 @@
               "name": "Tiros de remo (100 m borboleta)",
               "format": "intervals",
               "rounds": 4,
+              "minutes": 8,
               "exercises": [
                 {
                   "name": "Remo ergômetro",
@@ -1448,6 +1486,7 @@
               "name": "Técnica de potência (carga leve)",
               "format": "straight",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Kettlebell swing (balanço russo até a altura do peito)",
@@ -1479,17 +1518,20 @@
               "name": "EMOM de estações HYDROX (técnica e ritmo)",
               "format": "emom",
               "rounds": 4,
+              "minutes": 21,
               "exercises": [
                 {
-                  "name": "SkiErg",
+                  "name": "Remo ergômetro",
                   "sets": 4,
-                  "reps": "175 m",
-                  "intensity": "RPE 6 — técnica: quadril e lats",
-                  "rest_s": 25,
+                  "reps": "125 m",
+                  "intensity": "RPE 6 — técnica: pernas, depois tronco, depois braços",
+                  "rest_s": 30,
                   "tempo": null,
-                  "notes": null,
+                  "notes": "EMOM: cada estação começa no início de um minuto; faça a tarefa e descanse o resto do minuto. Uma volta = um minuto por estação, na ordem do bloco. O trenó entra só nas voltas indicadas: nas outras, pule esses minutos. Estação do HYDROX com mais volume, junto com o afundo. Remo: o joelho dobra bastante na pegada. Se a frente do joelho esquerdo incomodar, encurte a chegada (canela sem passar da vertical); se a dor passar de 2/10, troque pelo SkiErg na mesma distância (substituições). Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
                   "rule_ids": [
                     "HYD-1",
+                    "HYD-2",
+                    "INJ-1",
                     "HYD-4"
                   ]
                 },
@@ -1500,45 +1542,18 @@
                   "intensity": "RPE 6",
                   "rest_s": 35,
                   "tempo": null,
-                  "notes": "Sem salto (orientação do fisio). No HYDROX, confirme com o organizador se o burpee em passos é aceito. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
+                  "notes": "Sem salto (orientação do fisio). No HYDROX, confirme com o organizador se o burpee em passos é aceito. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10. Calistenia: a variação mais difícil (com salto) está fora por orientação do fisio, então o burpee progride por repetições.",
                   "rule_ids": [
                     "INJ-1",
                     "HYD-1",
-                    "HYD-4"
-                  ]
-                },
-                {
-                  "name": "Afundo reverso de passo curto até plataforma de 10 cm",
-                  "sets": 4,
-                  "reps": "10 (5/perna)",
-                  "intensity": "peso corporal, RPE 6",
-                  "rest_s": 30,
-                  "tempo": null,
-                  "notes": "Como fazer: passo curto para trás e desça devagar até o joelho de trás tocar de leve um apoio macio: a plataforma de 10 cm com colchonetes por cima, na altura em que o joelho da frente para em no máximo ~60° de flexão (coxa da frente bem acima da horizontal; comece mais alto, perto de 50°). Só a plataforma, sem os colchonetes, deixaria você descer fundo demais. Tronco em pé, joelho da frente na direção do pé. Passo curto, sem passada longa; séries limitadas para a técnica se manter (afundo cansado aumenta a carga na patela). Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
-                  "rule_ids": [
-                    "INJ-1",
-                    "HYD-1",
-                    "HYD-4"
-                  ]
-                },
-                {
-                  "name": "Thruster com halteres, descendo até sentar no banco alto",
-                  "sets": 4,
-                  "reps": "10",
-                  "intensity": "halteres 2 × 7,5 kg, RPE 6-7",
-                  "rest_s": 30,
-                  "tempo": null,
-                  "notes": "O HYROX não tem thruster (tem wall ball), então não existe carga de referência. A carga fica fixa em 2 × 7,5 kg no plano todo; a progressão é só em repetições. Banco alto = joelho até ~50° de flexão. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
-                  "rule_ids": [
-                    "INJ-1",
-                    "HYD-1",
-                    "HYD-4"
+                    "HYD-4",
+                    "HYD-2"
                   ]
                 },
                 {
                   "name": "Empurrar trenó (sled push)",
-                  "sets": 4,
-                  "reps": "12,5 m",
+                  "sets": 2,
+                  "reps": "12,5 m (voltas 1 e 3)",
                   "intensity": "55% da carga de referência, RPE 6",
                   "rest_s": 35,
                   "tempo": null,
@@ -1551,8 +1566,8 @@
                 },
                 {
                   "name": "Puxar trenó com corda (sled pull)",
-                  "sets": 4,
-                  "reps": "12,5 m",
+                  "sets": 2,
+                  "reps": "12,5 m (voltas 1 e 3)",
                   "intensity": "55% da carga de referência, RPE 6",
                   "rest_s": 35,
                   "tempo": null,
@@ -1561,6 +1576,36 @@
                     "HYD-1",
                     "HYD-5"
                   ]
+                },
+                {
+                  "name": "Afundo à frente com o pé da frente numa plataforma de 10 cm",
+                  "sets": 4,
+                  "reps": "10 (5/perna)",
+                  "intensity": "peso corporal, RPE 6",
+                  "rest_s": 30,
+                  "tempo": null,
+                  "notes": "Como fazer: uma plataforma firme de ~10 cm (step baixo ou anilhas empilhadas) à sua frente. Dê um passo à frente de comprimento normal (não encurte o passo) e apoie o pé da frente inteiro na plataforma. Desça devagar só até o joelho da frente dobrar ~50° (coxa da frente bem acima da horizontal; o joelho de trás fica longe do chão) e volte empurrando com o pé da frente. Alterne as pernas. Tronco em pé, joelho da frente na direção do pé. Por que assim: em joelhos saudáveis, o afundo com o pé numa plataforma de 10 cm diminuiu a carga na patela, e o passo curto sem plataforma aumentou. Não é o padrão de prova (joelho de trás no chão): quanto descer no HYDROX é uma decisão sua com o fisio. Séries limitadas para a técnica se manter: num estudo de modelo com jogadoras recreativas de badminton, o afundo feito cansado aumentou a pressão estimada na cartilagem da patela. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
+                  "rule_ids": [
+                    "INJ-1",
+                    "HYD-1",
+                    "HYD-4",
+                    "HYD-2"
+                  ]
+                },
+                {
+                  "name": "Thruster com halteres, descendo até sentar no banco alto",
+                  "sets": 4,
+                  "reps": "8",
+                  "intensity": "halteres 2 × 7,5 kg, RPE 6-7",
+                  "rest_s": 30,
+                  "tempo": null,
+                  "notes": "O HYROX não tem thruster (tem wall ball), então não existe carga de referência. A carga fica fixa em 2 × 7,5 kg no plano todo; a progressão é só em repetições. Banco alto = joelho até ~50° de flexão. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
+                  "rule_ids": [
+                    "INJ-1",
+                    "HYD-1",
+                    "HYD-4",
+                    "HYD-2"
+                  ]
                 }
               ]
             },
@@ -1568,6 +1613,7 @@
               "name": "Core",
               "format": "superset",
               "rounds": null,
+              "minutes": 6,
               "exercises": [
                 {
                   "name": "Hollow hold (canoa)",
@@ -1576,7 +1622,7 @@
                   "intensity": "RPE 7 — pernas estendidas, braços ao lado do corpo, lombar colada no chão",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Se a lombar sair do chão, volte uma etapa.",
+                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Troque de alavanca quando a atual sobrar com folga (aguentaria ~10 s a mais) e você segurar ~10 s na próxima com a lombar colada; senão, fique na atual. É a mesma regra das repetições (~12 com RIR 2 na atual, ~6 na mais difícil) adaptada para tempo, por convenção. Se a lombar sair do chão, volte uma etapa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -1606,6 +1652,7 @@
               "name": "Puxar + empurrar",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Puxada na polia alta pela frente, pegada neutra",
@@ -1626,7 +1673,7 @@
                   "intensity": "RIR 3 · descida em 3 s",
                   "rest_s": 60,
                   "tempo": "3-0-1",
-                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Progressão por cadência, pausa e pés elevados; as reps ficam em 10. Se fizer mais de 12 com RIR 2 na variação atual, passe para a próxima. Fica difícil demais? Apoie as mãos num banco.",
+                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Progressão por cadência e pausa nas mesmas 10 reps. Regra de troca: passe para a variação mais difícil (pés elevados) só quando a atual passar de ~12 reps com RIR 2 e você conseguir ~6 reps na mais difícil; acrescente reps só se nenhuma variação mais difícil chegar a ~6. Ficou difícil demais? Apoie as mãos num banco.",
                   "rule_ids": [
                     "CAL-1"
                   ]
@@ -1637,6 +1684,7 @@
               "name": "Remada + quadril",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Remada unilateral com halter, apoio no banco",
@@ -1669,6 +1717,7 @@
               "name": "Joelho e quadril (protocolo patelofemoral)",
               "format": "superset",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -1713,6 +1762,7 @@
               "name": "Ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Y-T-W deitado em banco inclinado, anilhas leves",
@@ -1769,11 +1819,12 @@
               "name": "Carregamento",
               "format": "straight",
               "rounds": null,
+              "minutes": 5,
               "exercises": [
                 {
                   "name": "Farmer's carry com kettlebells",
                   "sets": 2,
-                  "reps": "40 m",
+                  "reps": "30 m",
                   "intensity": "55% da referência, RPE 6-7",
                   "rest_s": 60,
                   "tempo": null,
@@ -1796,7 +1847,7 @@
       ],
       "phase": "P2",
       "deload": false,
-      "focus": "Semanas 4-5: força. Terra 73 → 80% do 1RM est. (+10%) e leg press 70 → 77% (+10%), no limite do salto permitido porque as reps caem (8 → 4 e 8 → 6) e o RIR fica igual; Terra trap-bar sobe de 3 para 4 séries (+1 série no padrão dobradiça: 6 → 7 séries/semana, +17%); barra fixa passa a 4 × 4 com descida de 3 s. Supino 65 kg (+8%), remada 60 kg (+9%). Entra o bloco de potência na quarta e o circuito de estações por tempo (dia forte): 2 voltas, com burpee, afundo e thruster como as estações de maior volume. Trenó e farmer's sobem de 55% para 60% da referência (+9%), só se o joelho ficar ≤ 2/10 e a técnica se mantiver. Sexta: puxada +2,5 kg e remada com halter +2 kg. Tiros de remo: de 4 × 20 s com 80 s de pausa (RPE 8) para 4 × 25 s com 100 s de pausa (RPE 8-9), mesma relação 1:4. Peso corporal por variação: flexão com 1 s parado embaixo (10 reps), rollout com rolagem mais longa e 2 séries de 8 (era 3; a série sai para a sessão caber em 60 min com as aproximações), hollow hold com braços acima da cabeça (20 s).",
+      "focus": "Semanas 4-5: força. Terra 73 → 80% do 1RM est. (+10%) e leg press 70 → 77% (+10%), no limite do salto permitido porque as reps caem (8 → 4 e 8 → 6) e o RIR fica igual; Terra trap-bar sobe de 3 para 4 séries (+1 série no padrão dobradiça: 6 → 7 séries/semana, +17%); barra fixa passa a 4 × 4 com descida de 3 s. Supino 65 kg (+8%), remada 60 kg (+9%). Entra o bloco de potência na quarta e o circuito de estações por tempo (dia forte): 2 voltas, com remo e afundo como as estações de maior volume (remo 2 × 250 m = 50% da prova; afundo 2 × 22 = 44%) e burpee (2 × 14) e thruster (2 × 16) em volume regular. Trenó e farmer's sobem de 55% para 60% da referência (+9%), só se o joelho ficar ≤ 2/10 e a técnica se mantiver. Sexta: puxada +2,5 kg e remada com halter +2 kg. Tiros de remo: de 4 × 20 s com 80 s de pausa (RPE 8) para 4 × 25 s com 100 s de pausa (RPE 8-9), mesma relação 1:4. Peso corporal por variação: flexão com 1 s parado embaixo (10 reps), rollout com rolagem mais longa e 2 séries de 8 (era 3; a série sai para a sessão caber em 60 min com as aproximações), hollow hold com braços acima da cabeça (20 s).",
       "rule_ids": [
         "STR-1",
         "PWR-1",
@@ -1815,6 +1866,7 @@
               "name": "Principal 1",
               "format": "superset",
               "rounds": null,
+              "minutes": 14,
               "exercises": [
                 {
                   "name": "Levantamento terra com barra hexagonal (trap-bar), pegadas altas",
@@ -1836,7 +1888,7 @@
                   "intensity": "peso corporal · RIR 2 · descida em 3 s + 1 s parado embaixo",
                   "rest_s": 75,
                   "tempo": "3-1-1",
-                  "notes": null,
+                  "notes": "Progressão por cadência e pausa (regra de calistenia), não por reps: a variação com carga num cinto só vem quando você passar de ~12 reps com RIR 2 com peso corporal e fizer ~6 com +2,5 kg.",
                   "rule_ids": [
                     "STR-2",
                     "CAL-1"
@@ -1848,6 +1900,7 @@
               "name": "Principal 2",
               "format": "superset",
               "rounds": null,
+              "minutes": 12,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -1882,6 +1935,7 @@
               "name": "Remada + ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 9,
               "exercises": [
                 {
                   "name": "Remada curvada com barra",
@@ -1914,7 +1968,7 @@
                   "intensity": "RIR 3 — rolagem mais longa (a roda vai ~1 palmo mais à frente que na semana 3), lombar neutra",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8.",
+                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8. Regra de troca: a variação mais difícil (rollout em pé) só quando passar de ~12 reps com RIR 2 na atual e conseguir ~6 reps em pé; até lá, amplitude e pausa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -1926,6 +1980,7 @@
               "name": "Tiros de remo",
               "format": "intervals",
               "rounds": 4,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Remo ergômetro",
@@ -1952,6 +2007,7 @@
               "name": "Bloco de potência (antes de qualquer fadiga)",
               "format": "straight",
               "rounds": null,
+              "minutes": 17,
               "exercises": [
                 {
                   "name": "Levantamento terra trap-bar, pegadas altas — velocidade (partida parada)",
@@ -1985,6 +2041,7 @@
               "name": "Circuito de estações (erg + estação, por tempo)",
               "format": "circuit",
               "rounds": 2,
+              "minutes": 21,
               "exercises": [
                 {
                   "name": "SkiErg",
@@ -1997,6 +2054,35 @@
                   "rule_ids": [
                     "HYD-1",
                     "HYD-3"
+                  ]
+                },
+                {
+                  "name": "Remo ergômetro",
+                  "sets": 2,
+                  "reps": "250 m",
+                  "intensity": "ritmo de prova, RPE 8",
+                  "rest_s": 20,
+                  "tempo": null,
+                  "notes": "Estação do HYDROX com mais volume, junto com o afundo. Remo: o joelho dobra bastante na pegada. Se a frente do joelho esquerdo incomodar, encurte a chegada (canela sem passar da vertical); se a dor passar de 2/10, troque pelo SkiErg na mesma distância (substituições). Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
+                  "rule_ids": [
+                    "HYD-1",
+                    "HYD-2",
+                    "INJ-1",
+                    "HYD-3"
+                  ]
+                },
+                {
+                  "name": "Burpee com saída e volta em passos (step-out)",
+                  "sets": 2,
+                  "reps": "14",
+                  "intensity": "ritmo de prova, RPE 8",
+                  "rest_s": 20,
+                  "tempo": null,
+                  "notes": "Sem salto (orientação do fisio). No HYDROX, confirme com o organizador se o burpee em passos é aceito. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10. Calistenia: a variação mais difícil (com salto) está fora por orientação do fisio, então o burpee progride por repetições.",
+                  "rule_ids": [
+                    "INJ-1",
+                    "HYD-1",
+                    "HYD-2"
                   ]
                 },
                 {
@@ -2027,27 +2113,13 @@
                   ]
                 },
                 {
-                  "name": "Burpee com saída e volta em passos (step-out)",
-                  "sets": 2,
-                  "reps": "18",
-                  "intensity": "ritmo de prova, RPE 8",
-                  "rest_s": 20,
-                  "tempo": null,
-                  "notes": "Sem salto (orientação do fisio). No HYDROX, confirme com o organizador se o burpee em passos é aceito. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
-                  "rule_ids": [
-                    "INJ-1",
-                    "HYD-1",
-                    "HYD-2"
-                  ]
-                },
-                {
-                  "name": "Afundo reverso de passo curto até plataforma de 10 cm",
+                  "name": "Afundo à frente com o pé da frente numa plataforma de 10 cm",
                   "sets": 2,
                   "reps": "22 (11/perna)",
                   "intensity": "peso corporal, RPE 8",
                   "rest_s": 20,
                   "tempo": null,
-                  "notes": "Como fazer: passo curto para trás e desça devagar até o joelho de trás tocar de leve um apoio macio: a plataforma de 10 cm com colchonetes por cima, na altura em que o joelho da frente para em no máximo ~60° de flexão (coxa da frente bem acima da horizontal; comece mais alto, perto de 50°). Só a plataforma, sem os colchonetes, deixaria você descer fundo demais. Tronco em pé, joelho da frente na direção do pé. Passo curto, sem passada longa; séries limitadas para a técnica se manter (afundo cansado aumenta a carga na patela). Limite: 12 por perna por volta. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
+                  "notes": "Como fazer: uma plataforma firme de ~10 cm (step baixo ou anilhas empilhadas) à sua frente. Dê um passo à frente de comprimento normal (não encurte o passo) e apoie o pé da frente inteiro na plataforma. Desça devagar só até o joelho da frente dobrar ~50° (coxa da frente bem acima da horizontal; o joelho de trás fica longe do chão) e volte empurrando com o pé da frente. Alterne as pernas. Tronco em pé, joelho da frente na direção do pé. Por que assim: em joelhos saudáveis, o afundo com o pé numa plataforma de 10 cm diminuiu a carga na patela, e o passo curto sem plataforma aumentou. Não é o padrão de prova (joelho de trás no chão): quanto descer no HYDROX é uma decisão sua com o fisio. Séries limitadas para a técnica se manter: num estudo de modelo com jogadoras recreativas de badminton, o afundo feito cansado aumentou a pressão estimada na cartilagem da patela. Limite: 12 por perna por volta. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
                   "rule_ids": [
                     "INJ-1",
                     "HYD-1",
@@ -2057,7 +2129,7 @@
                 {
                   "name": "Thruster com halteres, descendo até sentar no banco alto",
                   "sets": 2,
-                  "reps": "22",
+                  "reps": "16",
                   "intensity": "halteres 2 × 7,5 kg, RPE 8",
                   "rest_s": 120,
                   "tempo": null,
@@ -2074,6 +2146,7 @@
               "name": "Core",
               "format": "superset",
               "rounds": null,
+              "minutes": 6,
               "exercises": [
                 {
                   "name": "Hollow hold (canoa)",
@@ -2082,7 +2155,7 @@
                   "intensity": "RPE 7 — pernas estendidas e braços estendidos acima da cabeça, lombar colada no chão",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Se a lombar sair do chão, volte uma etapa.",
+                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Troque de alavanca quando a atual sobrar com folga (aguentaria ~10 s a mais) e você segurar ~10 s na próxima com a lombar colada; senão, fique na atual. É a mesma regra das repetições (~12 com RIR 2 na atual, ~6 na mais difícil) adaptada para tempo, por convenção. Se a lombar sair do chão, volte uma etapa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -2112,6 +2185,7 @@
               "name": "Puxar + empurrar",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Puxada na polia alta pela frente, pegada neutra",
@@ -2132,7 +2206,7 @@
                   "intensity": "RIR 3 · descida em 3 s + 1 s parado embaixo",
                   "rest_s": 60,
                   "tempo": "3-1-1",
-                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Progressão por cadência, pausa e pés elevados; as reps ficam em 10. Se fizer mais de 12 com RIR 2 na variação atual, passe para a próxima. Fica difícil demais? Apoie as mãos num banco.",
+                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Progressão por cadência e pausa nas mesmas 10 reps. Regra de troca: passe para a variação mais difícil (pés elevados) só quando a atual passar de ~12 reps com RIR 2 e você conseguir ~6 reps na mais difícil; acrescente reps só se nenhuma variação mais difícil chegar a ~6. Ficou difícil demais? Apoie as mãos num banco.",
                   "rule_ids": [
                     "CAL-1"
                   ]
@@ -2143,6 +2217,7 @@
               "name": "Remada + quadril",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Remada unilateral com halter, apoio no banco",
@@ -2175,6 +2250,7 @@
               "name": "Joelho e quadril (protocolo patelofemoral)",
               "format": "superset",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -2219,6 +2295,7 @@
               "name": "Ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Y-T-W deitado em banco inclinado, anilhas leves",
@@ -2275,11 +2352,12 @@
               "name": "Carregamento",
               "format": "straight",
               "rounds": null,
+              "minutes": 5,
               "exercises": [
                 {
                   "name": "Farmer's carry com kettlebells",
                   "sets": 2,
-                  "reps": "40 m",
+                  "reps": "30 m",
                   "intensity": "60% da referência, RPE 7",
                   "rest_s": 60,
                   "tempo": null,
@@ -2302,7 +2380,7 @@
       ],
       "phase": "P2",
       "deload": false,
-      "focus": "Semana 6: retestes. Segunda, um exercício por vez, com aproximações de 5 reps a ~50% e 3 reps a ~75% e 3 min antes da série-teste, sem séries extras. Terra trap-bar, supino e remada: teste de verdade (3-8RM), até a última repetição limpa, começando em ~86% do 1RM est. (uma única série: terra 80 → 86%, +7,5%; supino 65 → ~70,5 kg e remada 60 → ~65 kg, +8,5%). Leg press curto: 5 reps com RIR 2 a ~81% (exceção pelo joelho). Máximo de barras com RIR 1. Tomada de tempo na piscina (quarta de manhã) e SkiErg 1000 m no lugar do circuito; sem tiros na segunda. Flexão, rollout e hollow hold na mesma variação das semanas 4-5. Volume abaixo das semanas 4-5 (não sobe nas 7 semanas finais).",
+      "focus": "Semana 6: retestes. Segunda, um exercício por vez, com aproximações de 5 reps a ~50% e 3 reps a ~75% e 3 min antes da série-teste, sem séries extras. Terra trap-bar, supino e remada: teste de verdade (3-8RM), até a última repetição limpa, começando em ~86% do 1RM est. (uma única série: terra 80 → 86%, +7,5%; supino 65 → ~70,5 kg e remada 60 → ~65 kg, +8,5%). Leg press curto: 5 reps com RIR 2 a ~81% (exceção pelo joelho). Máximo de barras com RIR 1. Tomada de tempo na piscina (quarta de manhã) e SkiErg 1000 m no lugar do circuito; sem tiros na segunda. Flexão, rollout e hollow hold na mesma variação das semanas 4-5. Volume abaixo das semanas 4-5 (não sobe nas 7 semanas finais). Farmer's: mesma carga das semanas 4-5 (60%), distância de 2 × 30 m para 2 × 40 m (um passo por vez: distância agora, carga nas semanas 8-9).",
       "rule_ids": [
         "TST-1",
         "LD-2",
@@ -2318,6 +2396,7 @@
               "name": "Teste — terra trap-bar",
               "format": "straight",
               "rounds": null,
+              "minutes": 8,
               "exercises": [
                 {
                   "name": "Levantamento terra com barra hexagonal (trap-bar), pegadas altas",
@@ -2367,6 +2446,7 @@
               "name": "Teste — leg press curto",
               "format": "straight",
               "rounds": null,
+              "minutes": 8,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -2416,6 +2496,7 @@
               "name": "Teste — supino",
               "format": "straight",
               "rounds": null,
+              "minutes": 8,
               "exercises": [
                 {
                   "name": "Supino reto com barra",
@@ -2462,6 +2543,7 @@
               "name": "Teste — remada curvada",
               "format": "straight",
               "rounds": null,
+              "minutes": 8,
               "exercises": [
                 {
                   "name": "Remada curvada com barra",
@@ -2511,6 +2593,7 @@
               "name": "Teste — barra fixa",
               "format": "straight",
               "rounds": null,
+              "minutes": 6,
               "exercises": [
                 {
                   "name": "Barra fixa pronada (pull-up)",
@@ -2544,6 +2627,7 @@
               "name": "Ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 5,
               "exercises": [
                 {
                   "name": "Rotação externa de ombro no cabo ou elástico, cotovelo junto ao corpo",
@@ -2564,7 +2648,7 @@
                   "intensity": "RIR 3 — rolagem mais longa (a das semanas 4-5), lombar neutra",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8.",
+                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8. Regra de troca: a variação mais difícil (rollout em pé) só quando passar de ~12 reps com RIR 2 na atual e conseguir ~6 reps em pé; até lá, amplitude e pausa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -2582,6 +2666,7 @@
               "name": "Bloco de potência (antes de qualquer fadiga)",
               "format": "straight",
               "rounds": null,
+              "minutes": 17,
               "exercises": [
                 {
                   "name": "Levantamento terra trap-bar, pegadas altas — velocidade (partida parada)",
@@ -2615,6 +2700,7 @@
               "name": "Quadril rápido",
               "format": "straight",
               "rounds": null,
+              "minutes": 4,
               "exercises": [
                 {
                   "name": "Kettlebell swing (balanço russo até a altura do peito)",
@@ -2634,6 +2720,7 @@
               "name": "Teste de estação",
               "format": "straight",
               "rounds": null,
+              "minutes": 5,
               "exercises": [
                 {
                   "name": "SkiErg",
@@ -2653,6 +2740,7 @@
               "name": "Core",
               "format": "superset",
               "rounds": null,
+              "minutes": 6,
               "exercises": [
                 {
                   "name": "Hollow hold (canoa)",
@@ -2661,7 +2749,7 @@
                   "intensity": "RPE 7 — pernas estendidas e braços estendidos acima da cabeça, lombar colada no chão",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Se a lombar sair do chão, volte uma etapa.",
+                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Troque de alavanca quando a atual sobrar com folga (aguentaria ~10 s a mais) e você segurar ~10 s na próxima com a lombar colada; senão, fique na atual. É a mesma regra das repetições (~12 com RIR 2 na atual, ~6 na mais difícil) adaptada para tempo, por convenção. Se a lombar sair do chão, volte uma etapa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -2691,6 +2779,7 @@
               "name": "Puxar + empurrar",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Puxada na polia alta pela frente, pegada neutra",
@@ -2711,7 +2800,7 @@
                   "intensity": "RIR 3 · descida em 3 s + 1 s parado embaixo",
                   "rest_s": 60,
                   "tempo": "3-1-1",
-                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Progressão por cadência, pausa e pés elevados; as reps ficam em 10. Se fizer mais de 12 com RIR 2 na variação atual, passe para a próxima. Fica difícil demais? Apoie as mãos num banco.",
+                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Progressão por cadência e pausa nas mesmas 10 reps. Regra de troca: passe para a variação mais difícil (pés elevados) só quando a atual passar de ~12 reps com RIR 2 e você conseguir ~6 reps na mais difícil; acrescente reps só se nenhuma variação mais difícil chegar a ~6. Ficou difícil demais? Apoie as mãos num banco. Teste para as semanas 8-10: na última série desta semana, vá até RIR 2 (não RIR 3) e conte as reps. Depois, faça 1 série curta com pés elevados para ver se sai ~6.",
                   "rule_ids": [
                     "CAL-1"
                   ]
@@ -2722,6 +2811,7 @@
               "name": "Remada + quadril",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Remada unilateral com halter, apoio no banco",
@@ -2754,6 +2844,7 @@
               "name": "Joelho e quadril (protocolo patelofemoral)",
               "format": "superset",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -2798,6 +2889,7 @@
               "name": "Ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Y-T-W deitado em banco inclinado, anilhas leves",
@@ -2854,6 +2946,7 @@
               "name": "Carregamento",
               "format": "straight",
               "rounds": null,
+              "minutes": 5,
               "exercises": [
                 {
                   "name": "Farmer's carry com kettlebells",
@@ -2881,7 +2974,7 @@
       ],
       "phase": "P2",
       "deload": true,
-      "focus": "Semana 7: descarga. Mesmos exercícios das semanas 4-5 e mesma frequência, séries cortadas ~40-50% (de 76 para 44 por semana), tudo em RPE ≤ 7; o bloco de potência mantém 3 séries curtas e leves. O circuito vira EMOM técnico de 1 volta (sem 'brick' em semana de descarga); trenó e farmer's voltam a 50% da referência. Se houver HYDROX no sábado, faça em ritmo leve. Peso corporal volta a uma variação mais fácil: flexão só com descida em 3 s (sem pausa), hollow hold com braços ao lado do corpo, rollout com rolagem curta.",
+      "focus": "Semana 7: descarga. Mesmos exercícios das semanas 4-5 e mesma frequência, séries cortadas ~40-50% (de 78 para 45 por semana), tudo em RPE ≤ 7; o bloco de potência mantém 3 séries curtas e leves. O circuito vira EMOM técnico de 1 volta, com as mesmas estações (o remo de 200 m usa 2 minutos); farmer's 1 × 30 m (sem 'brick' em semana de descarga); trenó e farmer's voltam a 50% da referência. Se houver HYDROX no sábado, faça em ritmo leve. Peso corporal volta a uma variação mais fácil: flexão só com descida em 3 s (sem pausa), hollow hold com braços ao lado do corpo, rollout com rolagem curta.",
       "rule_ids": [
         "LD-1",
         "HYD-3"
@@ -2895,6 +2988,7 @@
               "name": "Principal 1",
               "format": "superset",
               "rounds": null,
+              "minutes": 8,
               "exercises": [
                 {
                   "name": "Levantamento terra com barra hexagonal (trap-bar), pegadas altas",
@@ -2916,7 +3010,7 @@
                   "intensity": "peso corporal · RIR 3 · descida em 3 s + 1 s parado embaixo",
                   "rest_s": 75,
                   "tempo": "3-1-1",
-                  "notes": null,
+                  "notes": "Progressão por cadência e pausa (regra de calistenia), não por reps: a variação com carga num cinto só vem quando você passar de ~12 reps com RIR 2 com peso corporal e fizer ~6 com +2,5 kg.",
                   "rule_ids": [
                     "STR-2",
                     "CAL-1"
@@ -2928,6 +3022,7 @@
               "name": "Principal 2",
               "format": "superset",
               "rounds": null,
+              "minutes": 9,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -2962,6 +3057,7 @@
               "name": "Remada + ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 7,
               "exercises": [
                 {
                   "name": "Remada curvada com barra",
@@ -2994,7 +3090,7 @@
                   "intensity": "RIR 3 — rolagem curta, lombar neutra",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8.",
+                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8. Regra de troca: a variação mais difícil (rollout em pé) só quando passar de ~12 reps com RIR 2 na atual e conseguir ~6 reps em pé; até lá, amplitude e pausa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -3006,6 +3102,7 @@
               "name": "Tiros de remo",
               "format": "intervals",
               "rounds": 1,
+              "minutes": 4,
               "exercises": [
                 {
                   "name": "Remo ergômetro",
@@ -3032,6 +3129,7 @@
               "name": "Bloco de potência (antes de qualquer fadiga)",
               "format": "straight",
               "rounds": null,
+              "minutes": 14,
               "exercises": [
                 {
                   "name": "Levantamento terra trap-bar, pegadas altas — velocidade (partida parada)",
@@ -3065,60 +3163,49 @@
               "name": "EMOM de estações HYDROX (técnica e ritmo)",
               "format": "emom",
               "rounds": 1,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "SkiErg",
                   "sets": 1,
-                  "reps": "150 m",
+                  "reps": "100 m",
                   "intensity": "RPE 6 — técnica: quadril e lats",
                   "rest_s": 25,
                   "tempo": null,
-                  "notes": null,
+                  "notes": "EMOM: cada estação começa no início de um minuto; faça a tarefa e descanse o resto do minuto. Uma volta = um minuto por estação, na ordem do bloco. O trenó entra só nas voltas indicadas: nas outras, pule esses minutos. Técnica: quadril e lats.",
                   "rule_ids": [
                     "HYD-1",
+                    "HYD-4"
+                  ]
+                },
+                {
+                  "name": "Remo ergômetro",
+                  "sets": 1,
+                  "reps": "200 m (use 2 minutos)",
+                  "intensity": "RPE 6 — técnica: pernas, depois tronco, depois braços",
+                  "rest_s": 30,
+                  "tempo": null,
+                  "notes": "Estação do HYDROX com mais volume, junto com o afundo. Remo: o joelho dobra bastante na pegada. Se a frente do joelho esquerdo incomodar, encurte a chegada (canela sem passar da vertical); se a dor passar de 2/10, troque pelo SkiErg na mesma distância (substituições). Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
+                  "rule_ids": [
+                    "HYD-1",
+                    "HYD-2",
+                    "INJ-1",
                     "HYD-4"
                   ]
                 },
                 {
                   "name": "Burpee com saída e volta em passos (step-out)",
                   "sets": 1,
-                  "reps": "8",
+                  "reps": "6",
                   "intensity": "RPE 6",
                   "rest_s": 35,
                   "tempo": null,
-                  "notes": "Sem salto (orientação do fisio). No HYDROX, confirme com o organizador se o burpee em passos é aceito. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
+                  "notes": "Sem salto (orientação do fisio). No HYDROX, confirme com o organizador se o burpee em passos é aceito. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10. Calistenia: a variação mais difícil (com salto) está fora por orientação do fisio, então o burpee progride por repetições.",
                   "rule_ids": [
                     "INJ-1",
                     "HYD-1",
-                    "HYD-4"
-                  ]
-                },
-                {
-                  "name": "Afundo reverso de passo curto até plataforma de 10 cm",
-                  "sets": 1,
-                  "reps": "12 (6/perna)",
-                  "intensity": "peso corporal, RPE 6",
-                  "rest_s": 30,
-                  "tempo": null,
-                  "notes": "Como fazer: passo curto para trás e desça devagar até o joelho de trás tocar de leve um apoio macio: a plataforma de 10 cm com colchonetes por cima, na altura em que o joelho da frente para em no máximo ~60° de flexão (coxa da frente bem acima da horizontal; comece mais alto, perto de 50°). Só a plataforma, sem os colchonetes, deixaria você descer fundo demais. Tronco em pé, joelho da frente na direção do pé. Passo curto, sem passada longa; séries limitadas para a técnica se manter (afundo cansado aumenta a carga na patela). Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
-                  "rule_ids": [
-                    "INJ-1",
-                    "HYD-1",
-                    "HYD-4"
-                  ]
-                },
-                {
-                  "name": "Thruster com halteres, descendo até sentar no banco alto",
-                  "sets": 1,
-                  "reps": "10",
-                  "intensity": "halteres 2 × 7,5 kg, RPE 6",
-                  "rest_s": 30,
-                  "tempo": null,
-                  "notes": "O HYROX não tem thruster (tem wall ball), então não existe carga de referência. A carga fica fixa em 2 × 7,5 kg no plano todo; a progressão é só em repetições. Banco alto = joelho até ~50° de flexão. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
-                  "rule_ids": [
-                    "INJ-1",
-                    "HYD-1",
-                    "HYD-4"
+                    "HYD-4",
+                    "HYD-2"
                   ]
                 },
                 {
@@ -3147,6 +3234,36 @@
                     "HYD-1",
                     "HYD-5"
                   ]
+                },
+                {
+                  "name": "Afundo à frente com o pé da frente numa plataforma de 10 cm",
+                  "sets": 1,
+                  "reps": "18 (9/perna; use 2 minutos)",
+                  "intensity": "peso corporal, RPE 6",
+                  "rest_s": 30,
+                  "tempo": null,
+                  "notes": "Como fazer: uma plataforma firme de ~10 cm (step baixo ou anilhas empilhadas) à sua frente. Dê um passo à frente de comprimento normal (não encurte o passo) e apoie o pé da frente inteiro na plataforma. Desça devagar só até o joelho da frente dobrar ~50° (coxa da frente bem acima da horizontal; o joelho de trás fica longe do chão) e volte empurrando com o pé da frente. Alterne as pernas. Tronco em pé, joelho da frente na direção do pé. Por que assim: em joelhos saudáveis, o afundo com o pé numa plataforma de 10 cm diminuiu a carga na patela, e o passo curto sem plataforma aumentou. Não é o padrão de prova (joelho de trás no chão): quanto descer no HYDROX é uma decisão sua com o fisio. Séries limitadas para a técnica se manter: num estudo de modelo com jogadoras recreativas de badminton, o afundo feito cansado aumentou a pressão estimada na cartilagem da patela. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
+                  "rule_ids": [
+                    "INJ-1",
+                    "HYD-1",
+                    "HYD-4",
+                    "HYD-2"
+                  ]
+                },
+                {
+                  "name": "Thruster com halteres, descendo até sentar no banco alto",
+                  "sets": 1,
+                  "reps": "8",
+                  "intensity": "halteres 2 × 7,5 kg, RPE 6",
+                  "rest_s": 30,
+                  "tempo": null,
+                  "notes": "O HYROX não tem thruster (tem wall ball), então não existe carga de referência. A carga fica fixa em 2 × 7,5 kg no plano todo; a progressão é só em repetições. Banco alto = joelho até ~50° de flexão. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
+                  "rule_ids": [
+                    "INJ-1",
+                    "HYD-1",
+                    "HYD-4",
+                    "HYD-2"
+                  ]
                 }
               ]
             },
@@ -3154,6 +3271,7 @@
               "name": "Core",
               "format": "superset",
               "rounds": null,
+              "minutes": 4,
               "exercises": [
                 {
                   "name": "Hollow hold (canoa)",
@@ -3162,7 +3280,7 @@
                   "intensity": "RPE 6 — pernas estendidas, braços ao lado do corpo, lombar colada no chão",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Se a lombar sair do chão, volte uma etapa.",
+                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Troque de alavanca quando a atual sobrar com folga (aguentaria ~10 s a mais) e você segurar ~10 s na próxima com a lombar colada; senão, fique na atual. É a mesma regra das repetições (~12 com RIR 2 na atual, ~6 na mais difícil) adaptada para tempo, por convenção. Se a lombar sair do chão, volte uma etapa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -3192,6 +3310,7 @@
               "name": "Puxar + empurrar",
               "format": "superset",
               "rounds": null,
+              "minutes": 6,
               "exercises": [
                 {
                   "name": "Puxada na polia alta pela frente, pegada neutra",
@@ -3212,7 +3331,7 @@
                   "intensity": "RIR 3 · descida em 3 s",
                   "rest_s": 60,
                   "tempo": "3-0-1",
-                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Progressão por cadência, pausa e pés elevados; as reps ficam em 10. Se fizer mais de 12 com RIR 2 na variação atual, passe para a próxima. Fica difícil demais? Apoie as mãos num banco.",
+                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Progressão por cadência e pausa nas mesmas 10 reps. Regra de troca: passe para a variação mais difícil (pés elevados) só quando a atual passar de ~12 reps com RIR 2 e você conseguir ~6 reps na mais difícil; acrescente reps só se nenhuma variação mais difícil chegar a ~6. Ficou difícil demais? Apoie as mãos num banco.",
                   "rule_ids": [
                     "CAL-1"
                   ]
@@ -3223,6 +3342,7 @@
               "name": "Remada + quadril",
               "format": "superset",
               "rounds": null,
+              "minutes": 6,
               "exercises": [
                 {
                   "name": "Remada unilateral com halter, apoio no banco",
@@ -3255,6 +3375,7 @@
               "name": "Joelho e quadril (protocolo patelofemoral)",
               "format": "superset",
               "rounds": null,
+              "minutes": 6,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -3299,6 +3420,7 @@
               "name": "Ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 8,
               "exercises": [
                 {
                   "name": "Y-T-W deitado em banco inclinado, anilhas leves",
@@ -3355,11 +3477,12 @@
               "name": "Carregamento",
               "format": "straight",
               "rounds": null,
+              "minutes": 3,
               "exercises": [
                 {
                   "name": "Farmer's carry com kettlebells",
                   "sets": 1,
-                  "reps": "40 m",
+                  "reps": "30 m",
                   "intensity": "50% da referência, RPE 6",
                   "rest_s": 60,
                   "tempo": null,
@@ -3382,7 +3505,7 @@
       ],
       "phase": "P3",
       "deload": false,
-      "focus": "Semanas 8-9: potência e especificidade. Cargas de força sobem em relação às semanas 4-5, com menos reps (3-4) e sem aumentar o volume total: terra 80 → 85% (+6%), leg press curto 77 → 82,5% (+7%, só se o joelho ficar ≤ 2/10), supino 65 → 70 kg (+8%), remada 60 → 65 kg (+8%). Barra fixa: mesmas 4 × 4 e RIR 2, agora com 2 s parado no alto (antes: 1 s embaixo); sem reps a mais. Tiros: de 4 × 25 s (1:4) para 3 × 10 s máximos com 90 s de pausa (50 m livre) + 2 × 30 s fortes com 120 s (100 m borboleta, 1:4). Peso corporal por variação: flexão com pés elevados (10 reps), rollout com 1 s parado esticado (2 × 8), hollow hold com pernas mais baixas (20 s). Circuito: mesmas 2 voltas, com mais reps nas estações de alavanca (burpee 18 → 20, +11%; afundo 22 → 24, +9%, no limite de 12 por perna; thruster 22 → 24, +9%) e SkiErg e trenó iguais. Trenó e farmer's sobem de 60% para 65% da referência (+8%), só se o joelho ficar ≤ 2/10 e a técnica se mantiver. Sem o kettlebell swing na quarta (o tempo vai para o circuito; quadril rápido segue no terra de velocidade e no terra romeno).",
+      "focus": "Semanas 8-9: potência e especificidade. Cargas de força sobem em relação às semanas 4-5, com menos reps (3-4) e sem aumentar o volume total: terra 80 → 85% (+6%), leg press curto 77 → 82,5% (+7%, só se o joelho ficar ≤ 2/10), supino 65 → 70 kg (+8%), remada 60 → 65 kg (+8%). Barra fixa: mesmas 4 × 4 e RIR 2, agora com 2 s parado no alto (antes: 1 s embaixo); sem reps a mais. Tiros: de 4 × 25 s (1:4) para 3 × 10 s máximos com 90 s de pausa (50 m livre) + 2 × 30 s fortes com 120 s (100 m borboleta, 1:4). Peso corporal por variação: flexão com pés elevados (6-10 reps, só se passar na regra de troca da nota), rollout com 1 s parado esticado (2 × 8), hollow hold com pernas mais baixas (20 s). Circuito: mesmas 2 voltas, com mais volume no remo e no afundo (remo 250 → 300 m, +20%; afundo 22 → 24, +9%, no limite de 12 por perna) e burpee 14 → 16 (+14%) e thruster 16 → 18 (+12,5%); SkiErg e trenó iguais. Trenó e farmer's sobem de 60% para 65% da referência (+8%), só se o joelho ficar ≤ 2/10 e a técnica se mantiver. Sem o kettlebell swing na quarta (o tempo vai para o circuito; quadril rápido segue no terra de velocidade e no terra romeno).",
       "rule_ids": [
         "PWR-1",
         "CON-1",
@@ -3401,6 +3524,7 @@
               "name": "Principal 1",
               "format": "superset",
               "rounds": null,
+              "minutes": 12,
               "exercises": [
                 {
                   "name": "Levantamento terra com barra hexagonal (trap-bar), pegadas altas",
@@ -3422,7 +3546,7 @@
                   "intensity": "peso corporal · RIR 2 · descida em 3 s + 2 s parado com o queixo acima da barra",
                   "rest_s": 75,
                   "tempo": "3-1-1-2",
-                  "notes": "Progressão por cadência e pausa, não por reps: mesmas 4 reps das semanas 4-5, agora com 2 s parado no alto. Quando 4 × 4 nessa cadência ficar com RIR 3, a próxima etapa (depois da prova) é +2,5 kg num cinto.",
+                  "notes": "Progressão por cadência e pausa, não por reps: mesmas 4 reps das semanas 4-5, agora com 2 s parado no alto. A variação com carga num cinto só vem quando você passar de ~12 reps com RIR 2 com peso corporal e fizer ~6 com +2,5 kg; até lá, a próxima etapa (depois da prova) é mais uma série ou cadência mais lenta.",
                   "rule_ids": [
                     "STR-2",
                     "CAL-1"
@@ -3434,6 +3558,7 @@
               "name": "Principal 2",
               "format": "superset",
               "rounds": null,
+              "minutes": 12,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -3468,6 +3593,7 @@
               "name": "Remada + ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 9,
               "exercises": [
                 {
                   "name": "Remada curvada com barra",
@@ -3500,7 +3626,7 @@
                   "intensity": "RIR 3 — rolagem longa + 1 s parado esticado, lombar neutra",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8.",
+                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8. Regra de troca: a variação mais difícil (rollout em pé) só quando passar de ~12 reps com RIR 2 na atual e conseguir ~6 reps em pé; até lá, amplitude e pausa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -3512,6 +3638,7 @@
               "name": "Tiros de remo",
               "format": "intervals",
               "rounds": 5,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Remo ergômetro",
@@ -3551,6 +3678,7 @@
               "name": "Bloco de potência (antes de qualquer fadiga)",
               "format": "straight",
               "rounds": null,
+              "minutes": 17,
               "exercises": [
                 {
                   "name": "Levantamento terra trap-bar, pegadas altas — velocidade (partida parada)",
@@ -3584,6 +3712,7 @@
               "name": "Circuito de estações (erg + estação, por tempo)",
               "format": "circuit",
               "rounds": 2,
+              "minutes": 22,
               "exercises": [
                 {
                   "name": "SkiErg",
@@ -3596,6 +3725,35 @@
                   "rule_ids": [
                     "HYD-1",
                     "HYD-3"
+                  ]
+                },
+                {
+                  "name": "Remo ergômetro",
+                  "sets": 2,
+                  "reps": "300 m",
+                  "intensity": "ritmo de prova, RPE 8",
+                  "rest_s": 20,
+                  "tempo": null,
+                  "notes": "Estação do HYDROX com mais volume, junto com o afundo. Remo: o joelho dobra bastante na pegada. Se a frente do joelho esquerdo incomodar, encurte a chegada (canela sem passar da vertical); se a dor passar de 2/10, troque pelo SkiErg na mesma distância (substituições). Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
+                  "rule_ids": [
+                    "HYD-1",
+                    "HYD-2",
+                    "INJ-1",
+                    "HYD-3"
+                  ]
+                },
+                {
+                  "name": "Burpee com saída e volta em passos (step-out)",
+                  "sets": 2,
+                  "reps": "16",
+                  "intensity": "ritmo de prova, RPE 8",
+                  "rest_s": 20,
+                  "tempo": null,
+                  "notes": "Sem salto (orientação do fisio). No HYDROX, confirme com o organizador se o burpee em passos é aceito. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10. Calistenia: a variação mais difícil (com salto) está fora por orientação do fisio, então o burpee progride por repetições.",
+                  "rule_ids": [
+                    "INJ-1",
+                    "HYD-1",
+                    "HYD-2"
                   ]
                 },
                 {
@@ -3626,27 +3784,13 @@
                   ]
                 },
                 {
-                  "name": "Burpee com saída e volta em passos (step-out)",
-                  "sets": 2,
-                  "reps": "20",
-                  "intensity": "ritmo de prova, RPE 8",
-                  "rest_s": 20,
-                  "tempo": null,
-                  "notes": "Sem salto (orientação do fisio). No HYDROX, confirme com o organizador se o burpee em passos é aceito. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
-                  "rule_ids": [
-                    "INJ-1",
-                    "HYD-1",
-                    "HYD-2"
-                  ]
-                },
-                {
-                  "name": "Afundo reverso de passo curto até plataforma de 10 cm",
+                  "name": "Afundo à frente com o pé da frente numa plataforma de 10 cm",
                   "sets": 2,
                   "reps": "24 (12/perna)",
                   "intensity": "peso corporal, RPE 8",
                   "rest_s": 20,
                   "tempo": null,
-                  "notes": "Como fazer: passo curto para trás e desça devagar até o joelho de trás tocar de leve um apoio macio: a plataforma de 10 cm com colchonetes por cima, na altura em que o joelho da frente para em no máximo ~60° de flexão (coxa da frente bem acima da horizontal; comece mais alto, perto de 50°). Só a plataforma, sem os colchonetes, deixaria você descer fundo demais. Tronco em pé, joelho da frente na direção do pé. Passo curto, sem passada longa; séries limitadas para a técnica se manter (afundo cansado aumenta a carga na patela). Limite: 12 por perna por volta. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
+                  "notes": "Como fazer: uma plataforma firme de ~10 cm (step baixo ou anilhas empilhadas) à sua frente. Dê um passo à frente de comprimento normal (não encurte o passo) e apoie o pé da frente inteiro na plataforma. Desça devagar só até o joelho da frente dobrar ~50° (coxa da frente bem acima da horizontal; o joelho de trás fica longe do chão) e volte empurrando com o pé da frente. Alterne as pernas. Tronco em pé, joelho da frente na direção do pé. Por que assim: em joelhos saudáveis, o afundo com o pé numa plataforma de 10 cm diminuiu a carga na patela, e o passo curto sem plataforma aumentou. Não é o padrão de prova (joelho de trás no chão): quanto descer no HYDROX é uma decisão sua com o fisio. Séries limitadas para a técnica se manter: num estudo de modelo com jogadoras recreativas de badminton, o afundo feito cansado aumentou a pressão estimada na cartilagem da patela. Limite: 12 por perna por volta. Joelho esquerdo (dor patelofemoral prévia): as amplitudes e cargas são pontos de partida para validar com seu fisioterapeuta, não valores liberados. Pare na primeira falha de técnica ou se a dor no joelho passar de 2/10.",
                   "rule_ids": [
                     "INJ-1",
                     "HYD-1",
@@ -3656,7 +3800,7 @@
                 {
                   "name": "Thruster com halteres, descendo até sentar no banco alto",
                   "sets": 2,
-                  "reps": "24",
+                  "reps": "18",
                   "intensity": "halteres 2 × 7,5 kg, RPE 8",
                   "rest_s": 120,
                   "tempo": null,
@@ -3673,6 +3817,7 @@
               "name": "Core",
               "format": "superset",
               "rounds": null,
+              "minutes": 6,
               "exercises": [
                 {
                   "name": "Hollow hold (canoa)",
@@ -3681,7 +3826,7 @@
                   "intensity": "RPE 7 — braços acima da cabeça e pernas mais baixas (~15 cm do chão), lombar colada no chão",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Se a lombar sair do chão, volte uma etapa.",
+                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Troque de alavanca quando a atual sobrar com folga (aguentaria ~10 s a mais) e você segurar ~10 s na próxima com a lombar colada; senão, fique na atual. É a mesma regra das repetições (~12 com RIR 2 na atual, ~6 na mais difícil) adaptada para tempo, por convenção. Se a lombar sair do chão, volte uma etapa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -3711,6 +3856,7 @@
               "name": "Puxar + empurrar",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Puxada na polia alta pela frente, pegada neutra",
@@ -3727,11 +3873,11 @@
                 {
                   "name": "Flexão de braço com mãos próximas",
                   "sets": 3,
-                  "reps": "10",
+                  "reps": "6-10",
                   "intensity": "RIR 3 · pés elevados num banco, descida em 3 s",
                   "rest_s": 60,
                   "tempo": "3-0-1",
-                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Progressão por cadência, pausa e pés elevados; as reps ficam em 10. Se fizer mais de 12 com RIR 2 na variação atual, passe para a próxima. Fica difícil demais? Apoie as mãos num banco.",
+                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Troca de variação (regra de calistenia): use pés elevados só se, na versão com pausa, você já passa de ~12 reps com RIR 2 (confira na última série da semana 6) e faz pelo menos ~6 reps com pés elevados. Comece nas reps que deixam RIR 3 (6-10) e não passe de 10: a próxima etapa é cadência mais lenta, não mais reps. Se não chegar a 6, fique na versão com pausa, 3 × 10.",
                   "rule_ids": [
                     "CAL-1"
                   ]
@@ -3742,6 +3888,7 @@
               "name": "Remada + quadril",
               "format": "superset",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Remada unilateral com halter, apoio no banco",
@@ -3774,6 +3921,7 @@
               "name": "Joelho e quadril (protocolo patelofemoral)",
               "format": "superset",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -3818,6 +3966,7 @@
               "name": "Ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Y-T-W deitado em banco inclinado, anilhas leves",
@@ -3874,6 +4023,7 @@
               "name": "Carregamento",
               "format": "straight",
               "rounds": null,
+              "minutes": 5,
               "exercises": [
                 {
                   "name": "Farmer's carry com kettlebells",
@@ -3917,6 +4067,7 @@
               "name": "Teste — terra trap-bar",
               "format": "straight",
               "rounds": null,
+              "minutes": 8,
               "exercises": [
                 {
                   "name": "Levantamento terra com barra hexagonal (trap-bar), pegadas altas",
@@ -3966,6 +4117,7 @@
               "name": "Teste — leg press curto",
               "format": "straight",
               "rounds": null,
+              "minutes": 8,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -4015,6 +4167,7 @@
               "name": "Teste — supino",
               "format": "straight",
               "rounds": null,
+              "minutes": 8,
               "exercises": [
                 {
                   "name": "Supino reto com barra",
@@ -4061,6 +4214,7 @@
               "name": "Teste — remada curvada",
               "format": "straight",
               "rounds": null,
+              "minutes": 8,
               "exercises": [
                 {
                   "name": "Remada curvada com barra",
@@ -4110,6 +4264,7 @@
               "name": "Teste — barra fixa",
               "format": "straight",
               "rounds": null,
+              "minutes": 6,
               "exercises": [
                 {
                   "name": "Barra fixa pronada (pull-up)",
@@ -4143,6 +4298,7 @@
               "name": "Ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 5,
               "exercises": [
                 {
                   "name": "Rotação externa de ombro no cabo ou elástico, cotovelo junto ao corpo",
@@ -4163,7 +4319,7 @@
                   "intensity": "RIR 3 — rolagem longa + 1 s parado esticado, lombar neutra",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8.",
+                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8. Regra de troca: a variação mais difícil (rollout em pé) só quando passar de ~12 reps com RIR 2 na atual e conseguir ~6 reps em pé; até lá, amplitude e pausa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -4181,6 +4337,7 @@
               "name": "Bloco de potência (antes de qualquer fadiga)",
               "format": "straight",
               "rounds": null,
+              "minutes": 14,
               "exercises": [
                 {
                   "name": "Levantamento terra trap-bar, pegadas altas — velocidade (partida parada)",
@@ -4214,6 +4371,7 @@
               "name": "Quadril rápido",
               "format": "straight",
               "rounds": null,
+              "minutes": 4,
               "exercises": [
                 {
                   "name": "Kettlebell swing (balanço russo até a altura do peito)",
@@ -4233,6 +4391,7 @@
               "name": "Teste de estação",
               "format": "straight",
               "rounds": null,
+              "minutes": 5,
               "exercises": [
                 {
                   "name": "SkiErg",
@@ -4252,6 +4411,7 @@
               "name": "Core",
               "format": "superset",
               "rounds": null,
+              "minutes": 6,
               "exercises": [
                 {
                   "name": "Hollow hold (canoa)",
@@ -4260,7 +4420,7 @@
                   "intensity": "RPE 7 — braços acima da cabeça e pernas mais baixas (~15 cm do chão), lombar colada no chão",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Se a lombar sair do chão, volte uma etapa.",
+                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Troque de alavanca quando a atual sobrar com folga (aguentaria ~10 s a mais) e você segurar ~10 s na próxima com a lombar colada; senão, fique na atual. É a mesma regra das repetições (~12 com RIR 2 na atual, ~6 na mais difícil) adaptada para tempo, por convenção. Se a lombar sair do chão, volte uma etapa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -4290,6 +4450,7 @@
               "name": "Puxar + empurrar",
               "format": "superset",
               "rounds": null,
+              "minutes": 8,
               "exercises": [
                 {
                   "name": "Puxada na polia alta pela frente, pegada neutra",
@@ -4306,11 +4467,11 @@
                 {
                   "name": "Flexão de braço com mãos próximas",
                   "sets": 2,
-                  "reps": "10",
+                  "reps": "6-10",
                   "intensity": "RIR 3 · pés elevados num banco, descida em 3 s",
                   "rest_s": 60,
                   "tempo": "3-0-1",
-                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Progressão por cadência, pausa e pés elevados; as reps ficam em 10. Se fizer mais de 12 com RIR 2 na variação atual, passe para a próxima. Fica difícil demais? Apoie as mãos num banco.",
+                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Troca de variação (regra de calistenia): use pés elevados só se, na versão com pausa, você já passa de ~12 reps com RIR 2 (confira na última série da semana 6) e faz pelo menos ~6 reps com pés elevados. Comece nas reps que deixam RIR 3 (6-10) e não passe de 10: a próxima etapa é cadência mais lenta, não mais reps. Se não chegar a 6, fique na versão com pausa, 3 × 10.",
                   "rule_ids": [
                     "CAL-1"
                   ]
@@ -4321,6 +4482,7 @@
               "name": "Remada + quadril",
               "format": "superset",
               "rounds": null,
+              "minutes": 7,
               "exercises": [
                 {
                   "name": "Remada unilateral com halter, apoio no banco",
@@ -4353,6 +4515,7 @@
               "name": "Joelho e quadril (protocolo patelofemoral)",
               "format": "superset",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -4397,6 +4560,7 @@
               "name": "Ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 11,
               "exercises": [
                 {
                   "name": "Y-T-W deitado em banco inclinado, anilhas leves",
@@ -4453,6 +4617,7 @@
               "name": "Carregamento",
               "format": "straight",
               "rounds": null,
+              "minutes": 5,
               "exercises": [
                 {
                   "name": "Farmer's carry com kettlebells",
@@ -4480,7 +4645,7 @@
       ],
       "phase": "P4",
       "deload": false,
-      "focus": "Semana 11: polimento. Duas sessões curtas (seg e qua), volume ~45-50% menor que nas semanas 8-9 (41 séries contra 76), intensidade mantida. Segunda (15/03, 12 dias antes da prova) é o último treino pesado de perna. Quarta só potência rápida, thruster leve e acessórios; sem circuito de estações. Nenhum exercício novo. Peso corporal mais leve: flexão com pés elevados sem cadência lenta (2 × 8), hollow hold com braços acima da cabeça e pernas na altura normal, rollout como nas semanas 8-9. Sexta livre. Se o seu HYDROX cair em 20/03 (7 dias antes da prova), pule; se for mesmo assim, faça só a natação e SkiErg/remo leves, sem afundo, thruster ou trenó.",
+      "focus": "Semana 11: polimento. Duas sessões curtas (seg e qua), volume ~45-50% menor que nas semanas 8-9 (41 séries contra 78), intensidade mantida. Segunda (15/03, 12 dias antes da prova) é o último treino pesado de perna. Quarta só potência rápida, thruster leve e acessórios; sem circuito de estações. Nenhum exercício novo. Peso corporal mais leve: flexão sem cadência lenta (2 × 6-8), hollow hold com braços acima da cabeça e pernas na altura normal, rollout como nas semanas 8-9. Sexta livre. Se o seu HYDROX cair em 20/03 (7 dias antes da prova), pule; se for mesmo assim, faça só a natação e SkiErg/remo leves, sem afundo, thruster ou trenó.",
       "rule_ids": [
         "LD-2",
         "PWR-1"
@@ -4494,6 +4659,7 @@
               "name": "Principal 1",
               "format": "superset",
               "rounds": null,
+              "minutes": 8,
               "exercises": [
                 {
                   "name": "Levantamento terra com barra hexagonal (trap-bar), pegadas altas",
@@ -4527,6 +4693,7 @@
               "name": "Principal 2",
               "format": "superset",
               "rounds": null,
+              "minutes": 9,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -4559,6 +4726,7 @@
               "name": "Remada + ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Remada curvada com barra",
@@ -4603,7 +4771,7 @@
                   "intensity": "RIR 3 — rolagem longa + 1 s parado esticado, lombar neutra",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8.",
+                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8. Regra de troca: a variação mais difícil (rollout em pé) só quando passar de ~12 reps com RIR 2 na atual e conseguir ~6 reps em pé; até lá, amplitude e pausa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -4615,6 +4783,7 @@
               "name": "Tiros de remo",
               "format": "intervals",
               "rounds": 3,
+              "minutes": 6,
               "exercises": [
                 {
                   "name": "Remo ergômetro",
@@ -4641,6 +4810,7 @@
               "name": "Potência",
               "format": "straight",
               "rounds": null,
+              "minutes": 14,
               "exercises": [
                 {
                   "name": "Levantamento terra trap-bar, pegadas altas — velocidade (partida parada)",
@@ -4674,6 +4844,7 @@
               "name": "Agachar + empurrar leve",
               "format": "straight",
               "rounds": null,
+              "minutes": 4,
               "exercises": [
                 {
                   "name": "Thruster com halteres, descendo até sentar no banco alto",
@@ -4694,6 +4865,7 @@
               "name": "Puxar + empurrar",
               "format": "superset",
               "rounds": null,
+              "minutes": 9,
               "exercises": [
                 {
                   "name": "Puxada na polia alta pela frente, pegada neutra",
@@ -4722,11 +4894,11 @@
                 {
                   "name": "Flexão de braço com mãos próximas",
                   "sets": 2,
-                  "reps": "8",
+                  "reps": "6-8",
                   "intensity": "RIR 3 · pés elevados num banco",
                   "rest_s": 45,
                   "tempo": null,
-                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Polimento: menos reps de propósito, na mesma variação das semanas 8-10 (pés elevados), sem cadência lenta.",
+                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Polimento: menos reps de propósito, na mesma variação das semanas 8-10 (pés elevados, ou a versão com pausa se você ficou nela), sem cadência lenta.",
                   "rule_ids": [
                     "CAL-1"
                   ]
@@ -4737,6 +4909,7 @@
               "name": "Ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Y-T-W deitado em banco inclinado, anilhas leves",
@@ -4757,7 +4930,7 @@
                   "intensity": "RPE 6 — pernas estendidas e braços acima da cabeça",
                   "rest_s": 20,
                   "tempo": null,
-                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Se a lombar sair do chão, volte uma etapa.",
+                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Troque de alavanca quando a atual sobrar com folga (aguentaria ~10 s a mais) e você segurar ~10 s na próxima com a lombar colada; senão, fique na atual. É a mesma regra das repetições (~12 com RIR 2 na atual, ~6 na mais difícil) adaptada para tempo, por convenção. Se a lombar sair do chão, volte uma etapa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -4800,7 +4973,7 @@
       ],
       "phase": "P4",
       "deload": false,
-      "focus": "Semana 12: semana da prova (sábado 27/03). Volume ~50-55% menor que nas semanas 8-9 (36 séries contra 76), intensidade mantida em séries curtas e rápidas; nada pesado de perna (só velocidade a 50-60%). Quarta (24/03) é ativação. Sexta (véspera) sem treino de solo. Sábado é a prova; se a sua escala de HYDROX cair nesse dia, escolha a prova.",
+      "focus": "Semana 12: semana da prova (sábado 27/03). Volume ~50-55% menor que nas semanas 8-9 (36 séries contra 78), intensidade mantida em séries curtas e rápidas; nada pesado de perna (só velocidade a 50-60%). Quarta (24/03) é ativação. Sexta (véspera) sem treino de solo. Sábado é a prova; se a sua escala de HYDROX cair nesse dia, escolha a prova.",
       "rule_ids": [
         "LD-2"
       ],
@@ -4813,6 +4986,7 @@
               "name": "Principal 1",
               "format": "superset",
               "rounds": null,
+              "minutes": 9,
               "exercises": [
                 {
                   "name": "Levantamento terra trap-bar, pegadas altas — velocidade (partida parada)",
@@ -4847,6 +5021,7 @@
               "name": "Principal 2",
               "format": "superset",
               "rounds": null,
+              "minutes": 9,
               "exercises": [
                 {
                   "name": "Leg press 45° em amplitude curta (joelho 0-50°)",
@@ -4879,6 +5054,7 @@
               "name": "Remada + ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Remada curvada com barra",
@@ -4923,7 +5099,7 @@
                   "intensity": "RIR 3 — rolagem longa + 1 s parado esticado, lombar neutra",
                   "rest_s": 30,
                   "tempo": null,
-                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8.",
+                  "notes": "Antiextensão: ajuda a controlar a lombar na ondulação do borboleta (raciocínio de mecanismo, sem estudo de prevenção). Core é suporte, não ganho de tempo comprovado em adultos. Progressão por amplitude e pausa; as reps ficam em 8. Regra de troca: a variação mais difícil (rollout em pé) só quando passar de ~12 reps com RIR 2 na atual e conseguir ~6 reps em pé; até lá, amplitude e pausa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -4935,6 +5111,7 @@
               "name": "Tiros de remo",
               "format": "intervals",
               "rounds": 2,
+              "minutes": 6,
               "exercises": [
                 {
                   "name": "Remo ergômetro",
@@ -4961,6 +5138,7 @@
               "name": "Potência",
               "format": "straight",
               "rounds": null,
+              "minutes": 14,
               "exercises": [
                 {
                   "name": "Levantamento terra trap-bar, pegadas altas — velocidade (partida parada)",
@@ -4994,6 +5172,7 @@
               "name": "Agachar + empurrar leve",
               "format": "straight",
               "rounds": null,
+              "minutes": 3,
               "exercises": [
                 {
                   "name": "Thruster com halteres, descendo até sentar no banco alto",
@@ -5014,6 +5193,7 @@
               "name": "Puxar + empurrar",
               "format": "superset",
               "rounds": null,
+              "minutes": 5,
               "exercises": [
                 {
                   "name": "Puxada na polia alta pela frente, pegada neutra",
@@ -5042,11 +5222,11 @@
                 {
                   "name": "Flexão de braço com mãos próximas",
                   "sets": 1,
-                  "reps": "8",
+                  "reps": "6-8",
                   "intensity": "RIR 3 · pés elevados num banco",
                   "rest_s": 45,
                   "tempo": null,
-                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Polimento: menos reps de propósito, na mesma variação das semanas 8-10 (pés elevados), sem cadência lenta.",
+                  "notes": "Tríceps: suporte à recuperação da braçada (mecanismo). Polimento: menos reps de propósito, na mesma variação das semanas 8-10 (pés elevados, ou a versão com pausa se você ficou nela), sem cadência lenta.",
                   "rule_ids": [
                     "CAL-1"
                   ]
@@ -5057,6 +5237,7 @@
               "name": "Ombro + core",
               "format": "superset",
               "rounds": null,
+              "minutes": 10,
               "exercises": [
                 {
                   "name": "Y-T-W deitado em banco inclinado, anilhas leves",
@@ -5077,7 +5258,7 @@
                   "intensity": "RPE 6 — pernas estendidas e braços acima da cabeça",
                   "rest_s": 20,
                   "tempo": null,
-                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Se a lombar sair do chão, volte uma etapa.",
+                  "notes": "Progressão por alavanca: joelhos dobrados → pernas estendidas → braços acima da cabeça → pernas mais baixas. O tempo fica em 20 s. Troque de alavanca quando a atual sobrar com folga (aguentaria ~10 s a mais) e você segurar ~10 s na próxima com a lombar colada; senão, fique na atual. É a mesma regra das repetições (~12 com RIR 2 na atual, ~6 na mais difícil) adaptada para tempo, por convenção. Se a lombar sair do chão, volte uma etapa.",
                   "rule_ids": [
                     "STR-4",
                     "CAL-1"
@@ -5159,9 +5340,9 @@
   "substitutions": [
     {
       "if": "Dor na frente do joelho esquerdo > 2/10 em afundo",
-      "replace": "Afundo reverso de passo curto até plataforma de 10 cm",
-      "with": "Subida em step baixo (15-20 cm), devagar",
-      "why": "Histórico de dor patelofemoral (triagem): o step-up baixo mantém o joelho em pouca flexão. Valide com o fisio."
+      "replace": "Afundo à frente com o pé da frente numa plataforma de 10 cm",
+      "with": "Afundo parado, sem passada (split squat), descendo só até ~50° de joelho",
+      "why": "Histórico de dor patelofemoral (triagem). Sem passada, a carga na patela foi menor entre 10° e 50° de flexão (estudo com joelhos saudáveis). Subida em step baixo e afundo reverso não foram testados em estudo: só use com o aval do seu fisio. Valide com o fisio."
     },
     {
       "if": "Dor no joelho no leg press curto ou no terra",
@@ -5220,7 +5401,7 @@
     {
       "if": "Dor na frente do joelho esquerdo > 2/10 no remo ergômetro (tiros ou aquecimento)",
       "replace": "Remo ergômetro",
-      "with": "SkiErg, com os mesmos tiros e as mesmas pausas (no aquecimento, SkiErg leve)",
+      "with": "SkiErg, com os mesmos tiros e as mesmas pausas; no EMOM e no circuito, a mesma distância; no aquecimento, SkiErg leve",
       "why": "Mesmo estímulo de esforço, com menos flexão de joelho sob carga. O remo segue no plano porque é estação do HYDROX: volte a ele quando a dor sumir. Valide com o fisio."
     },
     {
@@ -5284,9 +5465,9 @@
     "S70 Bucher E, et al. Exercise-induced trunk fatigue decreases double poling performance. Eur J Appl Physiol. 2018. https://doi.org/10.1007/s00421-018-3938-4",
     "S71 West DJ, et al. Responses to a backward sled drag training session. J Strength Cond Res. 2014. https://doi.org/10.1519/JSC.0b013e3182948110",
     "S72 Cross MR, et al. Determining friction and effective loading for sled sprinting. J Sports Sci. 2017. https://doi.org/10.1080/02640414.2016.1261178",
-    "S75 Chen et al. Lower limb biomechanics and knee tissue loading under fatigue during the forward lunge. Front Public Health. 2026. https://doi.org/10.3389/fpubh.2026.1936430",
+    "S75 Chen et al. Lower limb biomechanics and knee tissue loading under fatigue during the badminton forward lunge in recreational female players. Front Public Health. 2026. https://doi.org/10.3389/fpubh.2026.1936430",
     "S76 Smith et al. Physiological responses to volume-matched HIFT protocols with varied time domains. Front Physiol. 2024. https://doi.org/10.3389/fphys.2024.1511961",
-    "S77 Barba-Ruiz M, et al. Acute neuromuscular and cardiovascular effects of relative loads in cross-training modalities. Front Physiol. 2025. https://doi.org/10.3389/fphys.2025.1636752",
+    "S77 Barba-Ruiz M, et al. Acute neuromuscular and cardiovascular effects of varying relative loads in cross-training modalities. Front Physiol. 2025. https://doi.org/10.3389/fphys.2025.1636752",
     "S78 Olcina G, et al. Effects of cycling on subsequent running performance in triathletes. Sports. 2019. https://doi.org/10.3390/sports7050115",
     "S80 Bannuru RR, et al. OARSI guidelines for the non-surgical management of knee, hip, and polyarticular osteoarthritis. Osteoarthritis Cartilage. 2019. https://doi.org/10.1016/j.joca.2019.06.011",
     "S84 Escamilla RF, et al. Biomechanics of the knee during closed and open kinetic chain exercises. Med Sci Sports Exerc. 1998;30(4):556-569. https://doi.org/10.1097/00005768-199804000-00014",

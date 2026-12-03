@@ -31,14 +31,14 @@ The orchestration sits in the skill rather than in one subagent for two reasons:
 | `references/programming-rules.md` | yes | Numbered rules (`STR-1`, `LD-2`, …) that the plan cites and the validator grades |
 | `references/evidence.md` | yes | Distilled evidence base with citations; the only allowed source of `plan.references` |
 | `references/plan-schema.md` | yes | `plan.json` schema |
-| `scripts/check_plan.py` | yes | Mechanical checks: ≥ 12 weeks covered, every exercise has sets/reps/intensity/rest, excluded movements absent, deload spacing, rule IDs exist, athlete's days/minutes respected |
+| `scripts/check_plan.py` | yes | Mechanical checks: ≥ 12 weeks covered, every exercise has sets/reps/intensity/rest, excluded movements absent, deload spacing, rule IDs exist, athlete's days respected, session minutes add up, load steps ≤ 10%, knee notes for a knee history, test weeks |
 | `scripts/render_pdf.py` | yes | `plan.json` to HTML to PDF (108 × 192 mm pages, a PDF outline entry per week) through a local headless Chromium; gated on the verdict |
 | `scripts/preview_pdf.py` | yes | Rasterizes the PDF pages for visual inspection (`uvx --with pymupdf`) |
 | `assets/plan.css` | yes | Phone-page design |
 | `agents/swim-hydrox-coach.md` | to `~/.claude/agents/` | Elite coach persona; writes and revises the plan |
 | `agents/training-plan-validator.md` | to `~/.claude/agents/` | Independent grader; writes `verdict.json` |
 | `docs/research/` | no | Primary-source research the evidence base was distilled from |
-| `tests/` | no | Fixtures, the end-to-end test record, and a sample run (synthetic athlete) with its PDF |
+| `tests/` | no | `test_kit.py` (run by the repo's pre-commit hook and CI), fixtures, test recipes, and a sample run (synthetic athlete) with its PDF |
 
 ## Install
 
