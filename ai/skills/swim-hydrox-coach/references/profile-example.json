@@ -1,0 +1,122 @@
+{
+  "language": "pt-BR",
+  "age": 29,
+  "sex": null,
+  "height_cm": 175,
+  "body_mass_kg": 72,
+  "swim": {
+    "background": "Swam competitively from age 10 to 19 (state level); 18 months off; back in the pool for 6 weeks.",
+    "strokes": [
+      "butterfly",
+      "freestyle"
+    ],
+    "main_stroke": "butterfly",
+    "events": [
+      "100 m butterfly",
+      "50 m freestyle"
+    ],
+    "times": {
+      "100 m butterfly": {
+        "current": "1:12",
+        "best": "1:03"
+      },
+      "50 m freestyle": {
+        "current": "28.9",
+        "best": "26.1"
+      }
+    },
+    "sessions": {
+      "per_week": 3,
+      "days": [
+        "Seg",
+        "Qua",
+        "Sex"
+      ],
+      "time": "06:30",
+      "duration_min": 60,
+      "volume_m": 2500
+    }
+  },
+  "hydrox": {
+    "does_it": true,
+    "days": [
+      "Sáb"
+    ],
+    "frequency": "every other week",
+    "goal": "finish under 60 min",
+    "event_date": null,
+    "format": "8 x (150 m swim + station): SkiErg 1000 m, row 1000 m, 80 burpees, sled push 75 m, sled pull 75 m, farmers carry 200 m, 100 lunges, 100 thrusters",
+    "loads": null
+  },
+  "other_training": [],
+  "strength": {
+    "level": "3 years of gym training before the break; 6 weeks back",
+    "known": {
+      "leg press": "5RM 160 kg",
+      "bench press": "5RM 70 kg",
+      "pull-up": "6 reps bodyweight",
+      "barbell row": "8RM 60 kg"
+    }
+  },
+  "equipment": [
+    "full gym",
+    "sled",
+    "SkiErg",
+    "rower",
+    "kettlebells"
+  ],
+  "modality_preference": "mixed",
+  "dryland_sessions_per_week": 3,
+  "dryland_days": [
+    "Seg",
+    "Qua",
+    "Sex"
+  ],
+  "session_minutes_max": 60,
+  "double_days": {
+    "days": [
+      "Seg",
+      "Qua",
+      "Sex"
+    ],
+    "min_gap_h": 10
+  },
+  "goals": {
+    "primary": "100 m butterfly under 1:08 in 12 weeks",
+    "secondary": [
+      "50 m free under 27.5",
+      "HYDROX under 60 min"
+    ]
+  },
+  "competition_dates": [
+    {
+      "event": "Masters meet (100 fly, 50 free)",
+      "date": "2027-03-27"
+    }
+  ],
+  "plan_weeks": 12,
+  "start_date": "2027-01-04",
+  "excluded_movements": [
+    "box jump",
+    "salto na caixa",
+    "depth jump",
+    "salto em profundidade",
+    "behind-the-neck",
+    "atrás da nuca"
+  ],
+  "limits": "Sleeps about 6.5 h on weekdays.",
+  "screening": {
+    "answers": {
+      "cardio": "no",
+      "conditions": "no",
+      "joint_injury": "Patellofemoral pain in the left knee 2 years ago, resolved after physio; physio cleared full training but advised avoiding repeated jumping",
+      "surgery_pregnancy": "no"
+    },
+    "flags": [
+      "Patellofemoral pain in the left knee 2 years ago, resolved after physio; physio cleared full training but advised avoiding repeated jumping"
+    ],
+    "clearance": "physio clearance for full training, no repeated jumping"
+  },
+  "notes": "Example profile (synthetic athlete, not a real person). Copy its key names and value formats exactly.",
+  "summary": "29-year-old former state-level butterflier back after 18 months off: 3 pool sessions (Mon/Wed/Fri 06:30), HYDROX every other Saturday. Goal 100 fly under 1:08 by the masters meet on 2027-03-27. Dry-land Mon/Wed/Fri evenings, 60 min max, full gym. Past left-knee patellofemoral pain, cleared, no repeated jumping."
+}
