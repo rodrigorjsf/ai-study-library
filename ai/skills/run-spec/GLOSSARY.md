@@ -18,6 +18,10 @@ _Avoid_: Verify commands, profile, scripts
 An acceptance criterion that asks for a code comment, docstring, JSDoc or Javadoc to exist, to be rewritten, or to describe what the code does. Code explains itself forbids writing one, so it is met when no stale or misleading comment remains at the site it names.
 _Avoid_: Documentation criterion
 
+**PR-content criterion**:
+An acceptance criterion, or the clause of one, that asks for something to appear in the run's pull request body. Only the body the run publishes can meet it, so review rounds defer that clause and the report checks it.
+_Avoid_: PR criterion, deferred criterion
+
 **Surface**:
 The observable place an acceptance criterion is checked through, named in backticks in the criterion: a command, a route, a file or a screen.
 _Avoid_: Entry point (when meaning the criterion's check), observable
@@ -37,6 +41,10 @@ _Avoid_: Unit tests, affected tests, partial suite
 **Suite gate**:
 The run of the whole test suite over the finished work branch, before a review round or the report, that also fixes what it finds red. It runs again whenever no GREEN whole-suite run covers the current head, for example after tickets merge late. Until it passes on that head, no run has proven the whole suite.
 _Avoid_: Full suite check, final suite, CI run
+
+**Cut-off run**:
+A test run that ended with no pass or fail result because something outside the code stopped it (the host ran out of memory, a time limit), and that printed no failing test. It proves nothing either way and is run again, never read as red.
+_Avoid_: Killed run, flaky run, RED
 
 **Proven finding**:
 A review finding that carries a command whose output shows the defect, or, for a written-rule finding, the line of the rule it breaks. Only proven findings can block.
