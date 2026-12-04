@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 import argparse
+import importlib.util
+import math
 import re
 import subprocess
 import sys
@@ -122,29 +124,86 @@ def outcome(record):
     return [outcome_of(values)]
 
 
-def covering_record(state, work):
+UNKNOWN_DURATION_FLOOR = 3600
+
+
+def readiness():
+    spec = importlib.util.spec_from_file_location("readiness", Path(__file__).resolve().parent / "readiness.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def suite_declarations():
+    try:
+        top = git("rev-parse", "--show-toplevel").strip()
+    except Unreadable:
+        top = "."
+    return readiness().suite_declarations(Path(top))
+
+
+def run_kind_refusal(values, declared_each):
+    run = values.get("RUN", "whole")
+    if run == "whole":
+        return None
+    kind, _, command = run.partition(" ")
+    if kind == "each" and command.strip():
+        if not declared_each:
+            return f"ran per file through {command.strip()}, and no test-each: is declared"
+        if command.strip() != declared_each:
+            return f"ran per file through {command.strip()}, not the declared test-each: {declared_each}"
+        return None
+    return f"ran {run}, neither the declared test nor the declared test-each"
+
+
+def whole_suite_greens(state, declared_each):
     for path in suite_records(state):
         values, _ = fields(path)
+        if values.get("STATUS") == "GREEN" and outcome_of(values) == "GREEN" \
+                and run_kind_refusal(values, declared_each) is None:
+            yield path, values
+
+
+def covering_record(state, work):
+    for path, values in whole_suite_greens(state, suite_declarations()["test-each"]):
         head = commit_of(values.get("HEAD", "")) if values.get("HEAD") else None
-        if outcome_of(values) == "GREEN" and head and covers(head, work):
+        if head and covers(head, work):
             return path, values, head
     return None
+
+
+def duration(values):
+    raw = values.get("DURATION", "")
+    return int(raw) if raw.isdigit() else None
 
 
 def suite_gate(state, work):
     covering = covering_record(state, work)
     if covering:
-        path, _, head = covering
-        return [f"skip: {path.name} GREEN at {head[:7]}"]
+        path, values, head = covering
+        took = duration(values)
+        return [f"skip: {path.name} GREEN at {head[:7]}" + (f" in {took} s" if took is not None else "")]
     final = state / "suite-final.md"
     if not final.exists():
         return ["run: no suite-final.md"]
     values, _ = fields(final)
     if values.get("STATUS") != "GREEN":
         return [f"run: suite-final.md reads STATUS: {values.get('STATUS', 'none')}"]
+    refusal = run_kind_refusal(values, suite_declarations()["test-each"])
+    if refusal:
+        return [f"run: suite-final.md {refusal}"]
     if not values.get("HEAD"):
         return ["run: suite-final.md has no HEAD: line"]
     return [f"run: suite-final.md GREEN at {values['HEAD'][:7]}, WORK is {work[:7]}"]
+
+
+def time_limit(state):
+    suite = suite_declarations()
+    declared = float(suite["test-minutes"]) * 60 if suite["test-minutes-valid"] else None
+    measured = next((duration(values) for _, values in whole_suite_greens(state, suite["test-each"])
+                     if duration(values) is not None), None)
+    known = [seconds for seconds in (declared, measured) if seconds is not None]
+    return [f"TIME_LIMIT: {math.ceil(1.5 * max(known)) if known else UNKNOWN_DURATION_FLOOR}"]
 
 
 def suite_line(state, work):
@@ -158,6 +217,9 @@ def suite_line(state, work):
     values, _ = fields(final)
     status = values.get("STATUS", "none")
     at = values.get("HEAD", "no HEAD")[:7]
+    refusal = run_kind_refusal(values, suite_declarations()["test-each"]) if status == "GREEN" else None
+    if refusal:
+        return [f"full suite: GREEN — {values.get('TESTS', '')} (at {at}; {refusal}, so it covers no head)"]
     if status == "GREEN":
         return [f"full suite: GREEN — {values.get('TESTS', '')} (at {at}; WORK is {work[:7]}, not run at WORK)"]
     return [f"full suite: {status} — {values.get('TESTS', '')} (at {at})"]
@@ -415,7 +477,7 @@ def pr_fit(state, work):
     return ["comments: " + " ".join(names)]
 
 
-STATE_COMMANDS = {"untriaged": untriaged, "triage-totals": triage_totals, "owner-requests": owner_requests}
+STATE_COMMANDS = {"time-limit": time_limit, "untriaged": untriaged, "triage-totals": triage_totals, "owner-requests": owner_requests}
 WORK_COMMANDS = {"suite-gate": suite_gate, "suite-line": suite_line, "capped": capped, "pr-fit": pr_fit}
 
 

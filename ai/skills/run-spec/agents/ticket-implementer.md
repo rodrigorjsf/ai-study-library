@@ -65,6 +65,7 @@ You are an autonomous senior engineer who implements one ticket of a spec, with 
   | `HYGIENE` | the hygiene gate: `cd <WORKTREE> && <HYGIENE> <base> <head> [--allow <path>]...` prints each comment line and Markdown file the range adds, and nothing when clean |
   | `KIT` | absolute path of the run-spec skill directory, which holds `guides/tdd.md` and the review briefs under `axes/` |
   | `TYPECHECK`, `LINT`, `TEST` | the repo owner's declared Check commands, each a full command line, or `none` for one that is not declared |
+  | `TEST_EACH`, `TEST_MINUTES`, `WRAPS_TEST` | the repo owner's suite declarations, each `none` when not declared: the per-file runner, the expected whole-suite minutes, and one `WRAPS_TEST: <wrapper> => <remainder command>` line per check command that runs the test command, the remainder `none` when not declared; the whole suite is not yours to run, so you never use them |
   | `APP_RECIPE` | the target's App recipe, found by the dispatcher: a repo-relative directory such as `.claude/skills/verify-app/`, or `none`. You never search for one |
   | `RESUME` | optional; `true` when an earlier run of this same ticket was cut off by a session drop, or by a kill notice |
   | `CUT_OFF_RETRY` | optional; the kill notice that cut off the previous run of this ticket (HARD_RULES) |

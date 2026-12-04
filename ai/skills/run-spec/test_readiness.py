@@ -10,7 +10,9 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(KIT))
 import test_support as support
 READINESS = KIT / "readiness.py"
-BASE_ENV = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+REAP_VARIABLE = "CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP"
+BASE_ENV = {**{key: value for key, value in os.environ.items() if key not in ("CLAUDECODE", REAP_VARIABLE)},
+            "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
 RUN_SPEC_FILE = "docs/agents/run-spec.md"
 SEARCHED = ".claude/skills/verify*/, .claude/skills/run-*/, .cursor/skills/verify-*/"
 SUGGESTION = "suggestion: run Claude Code's `/run-skill-generator` to create one"
@@ -86,10 +88,18 @@ def app_recipe_line(repo):
     return r.stdout[:-1]
 
 
-def check_section(run_spec_text):
+def full_check_section(run_spec_text, env=ENV):
     with tempfile.TemporaryDirectory() as tmp:
         repo = new_repo(tmp, {} if run_spec_text is None else {RUN_SPEC_FILE: run_spec_text})
-        return report(repo)[1]
+        return sections_of(repo, "#6", env)[1]["Check commands"]
+
+
+def check_section(run_spec_text):
+    return full_check_section(run_spec_text)[:3]
+
+
+def suite_section(run_spec_text, env=ENV):
+    return full_check_section(run_spec_text, env)[3:]
 
 
 def recipe_line_and_section(*skill_dirs, extra=()):
@@ -103,7 +113,8 @@ with tempfile.TemporaryDirectory() as tmp:
     repo = new_repo(tmp, {RUN_SPEC_FILE: "max-parallel: 2\ntypecheck: npm run typecheck\nlint: npm run lint\ntest: npm test\n"})
     summary, check_lines, recipe_lines = report(repo)
     assert check_lines == ["typecheck: declared (npm run typecheck)", "lint: declared (npm run lint)",
-                           "test: declared (npm test)"], check_lines
+                           "test: declared (npm test)", "test-each: missing", "test-minutes: missing",
+                           "wraps-test: missing"], check_lines
     assert summary == "readiness #6: check commands 3 of 3 declared; no app recipe; surface unchecked", summary
     assert recipe_lines == [f"none found in {SEARCHED}", SUGGESTION], recipe_lines
 
@@ -146,26 +157,71 @@ def check_command_lines(repo):
 def report_as_prompt_lines(repo):
     lines = []
     for line in report(repo)[1]:
-        key, command = re.fullmatch(r"(typecheck|lint|test): (?:declared \((.*)\)|missing)", line).groups()
-        lines.append(f"{key.upper()}: {command or 'none'}")
+        key, command = re.fullmatch(r"(typecheck|lint|test|test-each|test-minutes|wraps-test): "
+                                    r"(?:declared \((.*)\)|missing)", line).groups()
+        lines.append(f"{key.upper().replace('-', '_')}: {command or 'none'}")
     return lines
+
+
+NO_SUITE_LINES = ["TEST_EACH: none", "TEST_MINUTES: none", "WRAPS_TEST: none"]
 
 
 with tempfile.TemporaryDirectory() as tmp:
     repo = new_repo(tmp, {RUN_SPEC_FILE: "max-parallel: 2\ntest: pnpm -r test -- --run\n"})
-    assert check_command_lines(repo) == ["TYPECHECK: none", "LINT: none", "TEST: pnpm -r test -- --run"]
+    assert check_command_lines(repo) == ["TYPECHECK: none", "LINT: none", "TEST: pnpm -r test -- --run", *NO_SUITE_LINES]
 
 with tempfile.TemporaryDirectory() as tmp:
-    assert check_command_lines(new_repo(tmp)) == ["TYPECHECK: none", "LINT: none", "TEST: none"], "no file"
+    assert check_command_lines(new_repo(tmp)) == ["TYPECHECK: none", "LINT: none", "TEST: none", *NO_SUITE_LINES], "no file"
 
 for content in ("typecheck: npm run typecheck\nlint: npm run lint\ntest: npm test\n", "test: pytest\n", "",
                 "typecheck:\nlint:  \ntest: x\n", "  test: indented\ntest: real\n", "test: a\ntest: b\n",
                 "typecheck: tsc\r\nlint: eslint .\r\ntest: npm test\r\n", "lint:\teslint .\t\n", "test: a   b   \n",
                 "max-parallel: 3\n# test: commented\ntest: ok\n", "test: a\rb\n", "test: \x0cpytest \x0b\n",
-                "lint: eslint\x0b.\n"):
+                "lint: eslint\x0b.\n", "test-each: npx vitest run\ntest-minutes: 31\n",
+                "wraps-test: npm run check => npm run lint && npm run build\nwraps-test: make ci\n"):
     with tempfile.TemporaryDirectory() as tmp:
         repo = new_repo(tmp, {RUN_SPEC_FILE: content})
         assert check_command_lines(repo) == report_as_prompt_lines(repo), (content, check_command_lines(repo))
+
+SUITE_DECLARED = ("test: npm test\ntest-each: npx vitest run\ntest-minutes: 31\n"
+                  "wraps-test: npm run check => npm run typecheck && npm run build\nwraps-test: make ci\n")
+assert suite_section(SUITE_DECLARED) == [
+    "test-each: declared (npx vitest run)", "test-minutes: declared (31)",
+    "wraps-test: declared (npm run check => npm run typecheck && npm run build)", "wraps-test: declared (make ci => none)",
+], suite_section(SUITE_DECLARED)
+assert suite_section(None) == ["test-each: missing", "test-minutes: missing", "wraps-test: missing"], "no file"
+assert suite_section("test-each:\ntest-minutes:  \nwraps-test:\n") == [
+    "test-each: missing", "test-minutes: missing", "wraps-test: missing"], "empty values"
+assert suite_section("test-each: first\ntest-each: second\n")[0] == "test-each: declared (first)", "first line wins"
+assert suite_section("test-minutes: 7.5\r\n")[1] == "test-minutes: declared (7.5)", "decimal minutes"
+for bad in ("thirty", "0", "-5", "31 min"):
+    assert suite_section(f"test-minutes: {bad}\n")[1] == (
+        f"test-minutes: invalid ({bad}), expected a number of minutes above 0"), bad
+assert suite_section("wraps-test:  a  =>  b  \n")[2] == "wraps-test: declared (a => b)", "spaces trimmed"
+assert suite_section("wraps-test: => b\n")[2] == "wraps-test: missing", "no wrapper"
+
+with tempfile.TemporaryDirectory() as tmp:
+    repo = new_repo(tmp, {RUN_SPEC_FILE: SUITE_DECLARED + "test-minutes: 99\n"})
+    assert check_command_lines(repo) == [
+        "TYPECHECK: none", "LINT: none", "TEST: npm test", "TEST_EACH: npx vitest run", "TEST_MINUTES: 31",
+        "WRAPS_TEST: npm run check => npm run typecheck && npm run build", "WRAPS_TEST: make ci => none"]
+with tempfile.TemporaryDirectory() as tmp:
+    repo = new_repo(tmp, {RUN_SPEC_FILE: "test-minutes: soon\n"})
+    assert check_command_lines(repo)[4] == "TEST_MINUTES: none"
+
+REAPER_WARNING = ("warning: the declared suite takes 31 minutes, longer than one 10-minute foreground chunk, and "
+                  "Claude Code was not started with CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1: its low-memory "
+                  "reaper can cut off a background suite run. Start Claude Code with it in its environment, or "
+                  "declare test-each")
+CLAUDE_ENV = {**ENV, "CLAUDECODE": "1"}
+assert suite_section(SUITE_DECLARED, CLAUDE_ENV)[-1] == REAPER_WARNING, suite_section(SUITE_DECLARED, CLAUDE_ENV)
+assert suite_section(SUITE_DECLARED, {**CLAUDE_ENV, REAP_VARIABLE: ""})[-1] == REAPER_WARNING, "empty counts as unset"
+assert suite_section(SUITE_DECLARED, {**CLAUDE_ENV, REAP_VARIABLE: "0"})[-1] == REAPER_WARNING, "0 counts as unset"
+for env, why in (({**CLAUDE_ENV, REAP_VARIABLE: "1"}, "reaper disabled"), (ENV, "not Claude Code"),
+                 ({**ENV, "CURSOR_AGENT": "1"}, "Cursor")):
+    assert not any(line.startswith("warning:") for line in suite_section(SUITE_DECLARED, env)), why
+for short in ("test-minutes: 10\n", "test-minutes: 4\n", "test-each: x\n", "", "test-minutes: lots\n"):
+    assert not any(line.startswith("warning:") for line in suite_section(short, CLAUDE_ENV)), short
 
 for layout, extra, found in (
         ((".claude/skills/verify-app",), (), ".claude/skills/verify-app/"),
@@ -239,7 +295,7 @@ with tempfile.TemporaryDirectory() as tmp:
 with tempfile.TemporaryDirectory() as tmp:
     repo = new_repo(tmp)
     (repo / "docs/agents/run-spec.md").mkdir(parents=True)
-    assert report(repo)[1] == everything_missing, "run-spec.md is a directory"
+    assert report(repo)[1][:3] == everything_missing, "run-spec.md is a directory"
     (repo / ".claude").write_text("a file where a directory belongs")
     assert report(repo)[2][0].startswith("none found"), ".claude is a file"
 

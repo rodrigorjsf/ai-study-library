@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import argparse
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -20,23 +21,86 @@ COMMENT_CONFLICT = ("asks for a code comment, which Code explains itself forbids
                     "comment remains there, unless the owner decides otherwise")
 
 
-def declared_commands(repo):
+FOREGROUND_MINUTES = 10
+REAP_VARIABLE = "CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP"
+MINUTES = re.compile(r"\d+(?:\.\d+)?")
+
+
+def run_spec_lines(repo):
     try:
         text = (repo / RUN_SPEC_FILE).read_bytes().decode("utf-8", errors="replace")
     except OSError:
-        return {}
-    lines = text.replace("\r", "").split("\n")
+        return []
+    return text.replace("\r", "").split("\n")
+
+
+def values_of(lines, key):
+    return [line[len(key) + 1:].strip(" \t\v\f") for line in lines if line.startswith(f"{key}:")]
+
+
+def first_value(lines, key):
+    return next(iter(values_of(lines, key)), "")
+
+
+def declared_commands(repo):
+    lines = run_spec_lines(repo)
     commands = {}
     for key in CHECK_KEYS:
-        line = next((line for line in lines if line.startswith(f"{key}:")), None)
-        command = line[len(key) + 1:].strip(" \t\v\f") if line is not None else ""
+        command = first_value(lines, key)
         if command:
             commands[key] = command
     return commands
 
 
-def check_command_lines(commands):
-    return "\n".join(f"{key.upper()}: {commands.get(key, 'none')}" for key in CHECK_KEYS)
+def suite_declarations(repo):
+    lines = run_spec_lines(repo)
+    minutes = first_value(lines, "test-minutes")
+    wraps = []
+    for value in values_of(lines, "wraps-test"):
+        wrapper, _, remainder = value.partition("=>")
+        wrapper, remainder = wrapper.strip(" \t\v\f"), remainder.strip(" \t\v\f")
+        if wrapper:
+            wraps.append((wrapper, remainder or "none"))
+    return {
+        "test-each": first_value(lines, "test-each"),
+        "test-minutes": minutes,
+        "test-minutes-valid": bool(MINUTES.fullmatch(minutes)) and float(minutes) > 0,
+        "wraps-test": wraps,
+    }
+
+
+def suite_value_lines(suite):
+    each = suite["test-each"] or None
+    minutes = suite["test-minutes"] if suite["test-minutes-valid"] else None
+    wraps = [f"{wrapper} => {remainder}" for wrapper, remainder in suite["wraps-test"]]
+    return each, minutes, wraps
+
+
+def check_command_lines(commands, suite):
+    each, minutes, wraps = suite_value_lines(suite)
+    lines = [f"{key.upper()}: {commands.get(key, 'none')}" for key in CHECK_KEYS]
+    lines += [f"TEST_EACH: {each or 'none'}", f"TEST_MINUTES: {minutes or 'none'}"]
+    lines += [f"WRAPS_TEST: {wrap}" for wrap in wraps] or ["WRAPS_TEST: none"]
+    return "\n".join(lines)
+
+
+def suite_report_lines(suite, environ):
+    each, minutes, wraps = suite_value_lines(suite)
+    lines = [f"test-each: declared ({each})" if each else "test-each: missing"]
+    if minutes:
+        lines.append(f"test-minutes: declared ({minutes})")
+    elif suite["test-minutes"]:
+        lines.append(f"test-minutes: invalid ({suite['test-minutes']}), expected a number of minutes above 0")
+    else:
+        lines.append("test-minutes: missing")
+    lines += [f"wraps-test: declared ({wrap})" for wrap in wraps] or ["wraps-test: missing"]
+    reaper_disabled = environ.get(REAP_VARIABLE, "") not in ("", "0")
+    if environ.get("CLAUDECODE") == "1" and minutes and float(minutes) > FOREGROUND_MINUTES and not reaper_disabled:
+        lines.append(f"warning: the declared suite takes {minutes} minutes, longer than one {FOREGROUND_MINUTES}-minute "
+                     f"foreground chunk, and Claude Code was not started with {REAP_VARIABLE}=1: its low-memory reaper "
+                     "can cut off a background suite run. Start Claude Code with it in its environment, or declare "
+                     "test-each")
+    return lines
 
 
 def find_recipe(repo):
@@ -87,7 +151,7 @@ def surface_report(tickets, error):
     return "ok", [f"every criterion names a surface (tickets: {len(scoped)}, criteria: {count})"]
 
 
-def render(spec, commands, recipe, surface):
+def render(spec, commands, suite, recipe, surface):
     missing = [key for key in CHECK_KEYS if key not in commands]
     summary = f"readiness {spec}: check commands {len(commands)} of {len(CHECK_KEYS)} declared"
     if missing:
@@ -97,6 +161,7 @@ def render(spec, commands, recipe, surface):
     summary += f"; surface {surface_state}"
     lines = [summary, "### Check commands"]
     lines += [f"- {key}: declared ({commands[key]})" if key in commands else f"- {key}: missing" for key in CHECK_KEYS]
+    lines += [f"- {line}" for line in suite_report_lines(suite, os.environ)]
     lines.append("### App recipe")
     if recipe:
         lines.append(f"- found: {recipe}")
@@ -114,7 +179,8 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--spec")
     mode.add_argument("--check-commands", action="store_true",
-                      help="print only the TYPECHECK, LINT and TEST prompt lines, none for a key not declared")
+                      help="print only the Check commands prompt lines (TYPECHECK, LINT, TEST, TEST_EACH, TEST_MINUTES, "
+                           "WRAPS_TEST), none for a key not declared")
     mode.add_argument("--app-recipe", action="store_true",
                       help="print only the APP_RECIPE prompt line: the recipe path, or none")
     args = parser.parse_args()
@@ -123,12 +189,12 @@ def main():
     if not args.repo.is_dir():
         parser.error(f"--repo {args.repo} is not a directory")
     if args.check_commands:
-        print(check_command_lines(declared_commands(args.repo)))
+        print(check_command_lines(declared_commands(args.repo), suite_declarations(args.repo)))
         return
     if args.app_recipe:
         print(app_recipe_line(find_recipe(args.repo)))
         return
-    print(render(args.spec, declared_commands(args.repo), find_recipe(args.repo), surface_report(*read_tickets(args.repo, args.spec))))
+    print(render(args.spec, declared_commands(args.repo), suite_declarations(args.repo), find_recipe(args.repo), surface_report(*read_tickets(args.repo, args.spec))))
 
 
 if __name__ == "__main__":

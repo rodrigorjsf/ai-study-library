@@ -170,6 +170,72 @@ with tempfile.TemporaryDirectory() as tmp:
     suite_final(state, "CUT_OFF", head)
     assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == ["run: suite-final.md reads STATUS: CUT_OFF"]
 
+def declare(repo, text):
+    (repo / "docs" / "agents").mkdir(parents=True, exist_ok=True)
+    (repo / "docs" / "agents" / "run-spec.md").write_text(text)
+
+
+def whole_suite(state, name, status, head, extra=""):
+    (state / name).write_text(f"STATUS: {status}\nWAVE: final\nMERGED: none\nTESTS: 400 passed\nHEAD: {head}\n{extra}")
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    repo, state = fresh(tmp, "green-only")
+    head = commit(repo, "a", "Ticket: #1")
+    whole_suite(state, "suite-final.md", "DONE", head)
+    assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == ["run: suite-final.md reads STATUS: DONE"]
+    whole_suite(state, "review-1-fix.md", "DONE", head)
+    assert lines(ledger(repo, "suite-gate", str(state), "HEAD"))[0].startswith("run: "), "a DONE fix block never covers"
+
+with tempfile.TemporaryDirectory() as tmp:
+    repo, state = fresh(tmp, "duration")
+    head = commit(repo, "a", "Ticket: #1")
+    whole_suite(state, "suite-final.md", "GREEN", head, "RUN: whole\nDURATION: 1860\n")
+    assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == [f"skip: suite-final.md GREEN at {head[:7]} in 1860 s"]
+    whole_suite(state, "suite-final.md", "GREEN", head, "DURATION: about half an hour\n")
+    assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == [f"skip: suite-final.md GREEN at {head[:7]}"]
+
+with tempfile.TemporaryDirectory() as tmp:
+    repo, state = fresh(tmp, "test-each")
+    head = commit(repo, "a", "Ticket: #1")
+    skip = [f"skip: suite-final.md GREEN at {head[:7]}"]
+    whole_suite(state, "suite-final.md", "GREEN", head, "RUN: each npx vitest run\n")
+    assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == [
+        "run: suite-final.md ran per file through npx vitest run, and no test-each: is declared"]
+    declare(repo, "test: npm test\ntest-each:   npx vitest run  \n")
+    assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == skip, "the declared test-each covers"
+    whole_suite(state, "suite-final.md", "GREEN", head, "RUN: each npx jest\n")
+    assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == [
+        "run: suite-final.md ran per file through npx jest, not the declared test-each: npx vitest run"]
+    whole_suite(state, "suite-final.md", "GREEN", head, "RUN: split\n")
+    assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == [
+        "run: suite-final.md ran split, neither the declared test nor the declared test-each"]
+    whole_suite(state, "review-1-fix.md", "GREEN", head, "RUN: split\n")
+    assert lines(ledger(repo, "suite-gate", str(state), "HEAD"))[0].startswith("run: "), "a split fix block never covers"
+    assert lines(ledger(repo, "suite-line", str(state), "HEAD")) == [
+        f"full suite: GREEN — 400 passed (at {head[:7]}; ran split, neither the declared test nor the declared "
+        "test-each, so it covers no head)"], "an improvised split never covers"
+    for kind in ("RUN: whole\n", ""):
+        whole_suite(state, "suite-final.md", "GREEN", head, kind)
+        assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == skip, kind
+
+with tempfile.TemporaryDirectory() as tmp:
+    repo, state = fresh(tmp, "time-limit")
+    head = commit(repo, "a", "Ticket: #1")
+    assert lines(ledger(repo, "time-limit", str(state))) == ["TIME_LIMIT: 3600"], "neither declared nor measured"
+    declare(repo, "test-minutes: 31\n")
+    assert lines(ledger(repo, "time-limit", str(state))) == ["TIME_LIMIT: 2790"], "1.5 x 31 min"
+    whole_suite(state, "suite-final.md", "GREEN", head, "DURATION: 2400\n")
+    assert lines(ledger(repo, "time-limit", str(state))) == ["TIME_LIMIT: 3600"], "1.5 x the measured 2400 s"
+    whole_suite(state, "review-1-fix.md", "GREEN", "0" * 40, "DURATION: 600\n")
+    assert lines(ledger(repo, "time-limit", str(state))) == ["TIME_LIMIT: 2790"], "the newest record, any head"
+    whole_suite(state, "review-2-fix.md", "CUT_OFF", head, "DURATION: 9000\n")
+    whole_suite(state, "review-3-fix.md", "GREEN", head, "RUN: split\nDURATION: 9000\n")
+    assert lines(ledger(repo, "time-limit", str(state))) == ["TIME_LIMIT: 2790"], "only a covering kind of record"
+    declare(repo, "test-minutes: soon\n")
+    assert lines(ledger(repo, "time-limit", str(state))) == ["TIME_LIMIT: 900"], "invalid minutes count as none"
+
+
 STATUS_FIELDS = {
     "wave-integrator.md": "STATUS: GREEN | RED | CUT_OFF",
     "review-fixer.md": "STATUS: GREEN | RED | CUT_OFF",
@@ -208,6 +274,14 @@ ledger_row = next(row for row in readme_text.splitlines() if row.startswith("| [
 assert "`outcome <record>`" in ledger_row
 cut_off_row = next(row for row in readme_text.splitlines() if row.startswith("| Cut-off runs |"))
 assert "Claude Code-only" in cut_off_row and "critically low on memory" in cut_off_row
+
+check_commands = readme_text.split("\n#### Check commands\n")[1].split("\n### ")[0]
+for key in ("test-each: ", "test-minutes: ", "wraps-test: "):
+    assert key in check_commands, key
+assert "CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP" in check_commands and "Cursor" in check_commands
+assert "`time-limit`" in ledger_row and "`DURATION:`" in ledger_row and "`RUN:`" in ledger_row
+suite_row = next(row for row in readme_text.splitlines() if row.startswith("| Suite declarations |"))
+assert "CLAUDECODE" in suite_row and "CURSOR_AGENT" in suite_row
 
 
 def review(state, round_number, head_file=None, acceptance_head=None):
@@ -438,5 +512,24 @@ with tempfile.TemporaryDirectory() as tmp:
     (state / "pr-body.md").unlink()
     result = ledger(repo, "pr-fit", str(state), "HEAD")
     assert result.returncode == 2 and result.stdout == "", result
+
+FLOOR_RULE = ("at least `TIME_LIMIT` seconds: 1.5 × the larger of the declared `TEST_MINUTES` and the measured "
+              "`DURATION:` of the newest whole-suite record, or 3600 s when neither exists")
+SUITE_KEYS_ROW = "| `TEST_EACH`, `TEST_MINUTES`, `WRAPS_TEST` |"
+for agent in ("wave-integrator.md", "review-fixer.md", "acceptance-verifier.md"):
+    agent_text = (KIT / "agents" / agent).read_text()
+    assert "**Time-limit floor.**" in agent_text and FLOOR_RULE in agent_text, agent
+    assert SUITE_KEYS_ROW in agent_text and "| `TIME_LIMIT` |" in agent_text, agent
+assert SUITE_KEYS_ROW in (KIT / "agents/ticket-implementer.md").read_text()
+for agent in ("wave-integrator.md", "review-fixer.md"):
+    agent_text = (KIT / "agents" / agent).read_text()
+    assert "**Per file only through `TEST_EACH`.**" in agent_text, agent
+    assert "DURATION: <" in agent_text and "RUN: <" in agent_text, agent
+    assert "the declared per-file runner" not in agent_text, agent
+assert "the declared `TEST` exactly as given and unfiltered, or one file per chunk through `TEST_EACH`" in (
+    KIT / "agents/wave-integrator.md").read_text()
+step_one = skill_text.split("\n## 1. ")[1].split("\n## 2. ")[0]
+assert "`TEST_EACH`, `TEST_MINUTES` and `WRAPS_TEST`" in step_one and "LEDGER time-limit $STATE" in step_one
+assert "`LEDGER time-limit $STATE` prints `TIME_LIMIT: <seconds>`" in contract
 
 print("ok")
