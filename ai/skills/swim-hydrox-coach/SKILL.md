@@ -52,7 +52,7 @@ Done when `plan.json` exists and `python3 SKILL_DIR/scripts/check_plan.py RUN_DI
 
 Dispatch a **fresh** `training-plan-validator` with `RUN_DIR` and `SKILL_DIR`. If that agent type is unavailable, use the same `general-purpose` fallback with `~/.claude/agents/training-plan-validator.md`. Then act on the verdict:
 
-- **FAIL:** copy `verdict.json` to `verdict-round<n>.json`, dispatch the coach again with `ROUND: <n+1>` and `FINDINGS: RUN_DIR/verdict-round<n>.json`, then validate again with a fresh validator.
+- **FAIL:** copy `verdict.json` to `verdict-round<n>.json` and `plan.json` to `plan-round<n>.json`, dispatch the coach again with `ROUND: <n+1>` and `FINDINGS: RUN_DIR/verdict-round<n>.json`, then validate again with a fresh validator. When you tell the coach a round changes wording only, prove it afterwards: `python3 SKILL_DIR/scripts/plan_diff.py RUN_DIR/plan-round<n>.json RUN_DIR/plan.json` exits 0 (pass `--allow <location>` for each number a finding asked to change).
 - **Still FAIL after round 3:** show the athlete the blocker and major findings. With no blocker left, ask whether to run one more round. Otherwise stop. Either way, no PDF is rendered without a PASS.
 
 Done when `verdict.json` says `PASS` and its `plan_sha256` equals `sha256sum RUN_DIR/plan.json`.

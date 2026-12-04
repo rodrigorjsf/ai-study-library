@@ -109,7 +109,8 @@ ul.clean li { margin-bottom: 1.2mm; }
 
 /* Microcycle */
 .micro-head {
-  break-before: page; break-after: avoid;
+  /* Always at a page top, so it never needs break-after; break-inside keeps the card whole. */
+  break-before: page; break-inside: avoid;
   border-radius: 3mm; padding: 3.5mm; color: #fff; margin-bottom: 3mm;
   background: var(--deep);
 }
@@ -119,22 +120,27 @@ ul.clean li { margin-bottom: 1.2mm; }
 .badge { display: inline-block; font-size: 7.5pt; font-weight: 800; padding: .5mm 2mm; border-radius: 2mm; background: var(--amber); color: #2a1a00; margin-left: 1.5mm; vertical-align: middle; letter-spacing: .06em; }
 
 .session { border: 1px solid var(--line); border-radius: 3mm; margin-bottom: 3.5mm; overflow: hidden; }
-.session-head { background: var(--foam); padding: 2.5mm 3mm; break-after: avoid; }
+.session-head { background: var(--foam); padding: 2.5mm 3mm; break-after: avoid; break-inside: avoid; }
 .session-head .d { font-size: 8pt; font-weight: 800; color: var(--sea); letter-spacing: .1em; text-transform: uppercase; }
 .session-head .n { font-size: 11.5pt; font-weight: 800; color: var(--deep); }
 .session-head .m { font-size: 8pt; color: var(--muted); }
-.warm { padding: 2mm 3mm 0; font-size: 8.5pt; color: var(--muted); }
+.warm { padding: 2mm 3mm 0; font-size: 8.5pt; color: var(--muted); break-after: avoid; }
 .block { padding: 2mm 3mm 1mm; }
-.block-title { font-size: 8.5pt; font-weight: 800; color: var(--sea); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1mm; break-after: avoid; }
+/* Headings chain to the first exercise head; the group itself may break, so a long note never empties a page. */
+.keep { break-inside: auto; }
+.block.cont { padding-top: 0; }
+.block.cont .ex:first-child { border-top: 1px dashed var(--line); }
+.block-title { font-size: 8.5pt; font-weight: 800; color: var(--sea); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1mm; break-after: avoid; break-inside: avoid; }
 .block-title .fmt { color: var(--muted); font-weight: 600; text-transform: none; letter-spacing: 0; }
-.ex { padding: 1.8mm 0; border-top: 1px dashed var(--line); break-inside: avoid; }
+.ex { padding: 1.8mm 0; border-top: 1px dashed var(--line); }
+.ex-head { break-inside: avoid; break-after: avoid; }
 .ex:first-of-type { border-top: 0; }
 .ex .en { font-weight: 700; font-size: 10.5pt; }
 .chips { display: flex; flex-wrap: wrap; gap: 1.3mm; margin-top: .8mm; }
 .chip { font-size: 8.6pt; padding: .5mm 2mm; border-radius: 1.6mm; background: var(--soft); border: 1px solid var(--line); }
 .chip.vol { background: var(--deep); color: #fff; border-color: var(--deep); font-weight: 800; }
 .chip.int { background: #fff4e3; border-color: #f2d6a8; color: #6a4300; font-weight: 700; }
-.ex .note { font-size: 8.3pt; color: var(--muted); margin-top: .8mm; }
+.ex .note { font-size: 8.3pt; color: var(--muted); margin-top: .8mm; orphans: 3; widows: 3; }
 
 /* Tables as stacked cards (phones hate wide tables) */
 .sub { break-inside: avoid; }
@@ -146,3 +152,12 @@ ul.clean li { margin-bottom: 1.2mm; }
 ol.refs { padding-left: 5mm; font-size: 7.8pt; color: var(--muted); }
 ol.refs li { margin-bottom: 1.2mm; word-break: break-word; }
 .footer-note { font-size: 7.5pt; color: var(--muted); margin-top: 4mm; }
+
+/* Glossary ("How to read this plan"): one card per term, kept whole. */
+.card.gl { break-inside: avoid; }
+.gl-term { font-weight: 700; color: var(--ink); font-size: 10.5pt; }
+.gl-name { font-weight: 400; color: var(--muted); font-size: 9pt; }
+.gl-line { margin-top: 1.2mm; font-size: 9pt; line-height: 1.35; }
+
+/* "How to use": one compact card per instruction, never split across pages. */
+.card.how { break-inside: avoid; padding: 2.4mm 3.5mm; margin-bottom: 1.8mm; font-size: 9.5pt; line-height: 1.38; }
