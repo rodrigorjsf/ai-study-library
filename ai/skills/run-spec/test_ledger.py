@@ -105,6 +105,111 @@ with tempfile.TemporaryDirectory() as tmp:
     assert lines(ledger(repo, "suite-line", str(state), "HEAD")) == ["full suite: not run (halted)"]
 
 
+REAPER_NOTICE = ("This is not a failure of the command. Claude Code stopped it because the system was critically low"
+                 " on memory while the session was idle")
+OUTCOME_RECORDS = {
+    "wave-06.md": ("CUT_OFF", (
+        "STATUS: CUT_OFF\nWAVE: 06\nMERGED: #96, #97\nMERGE_FAILED: none\nRENAMED: none\nCLEANED: 2 worktrees, 2 branches\n"
+        "TESTS: scoped — node --test <25 files> → no result: Claude Code killed the run because the system was"
+        " critically low on memory\n"
+        f"CUT_OFF: {REAPER_NOTICE}\nALLOWED: none\nSUMMARY: no test result\n")),
+    "review-1-fix.md": ("CUT_OFF", (
+        "STATUS: CUT_OFF\nROUND: 1\nFINDINGS:\n- A1 fixed — 1a2b3c4\n"
+        "TESTS: node scripts/check.mjs → stopped after 805 top-level ok lines and 0 not ok\n"
+        f"CUT_OFF: {REAPER_NOTICE}\nALLOWED: none\nHEAD: b2b41d29918a83e697ee7974fc65ad6da973e3c6\n")),
+    "review-3-fix.md": ("CUT_OFF", (
+        "STATUS: CUT_OFF\nROUND: 3\nFINDINGS:\n- none\n"
+        "TESTS: node scripts/check.mjs → by then 806 tests had passed and none had failed; tests 806, pass 806, fail 0\n"
+        f"CUT_OFF: {REAPER_NOTICE}\nALLOWED: none\n")),
+    "bash-timeout.md": ("CUT_OFF", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: npm test → no result\nCUT_OFF: Command timed out after 10m 0s\n")),
+    "command-timeout.md": ("CUT_OFF", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: npm test → 120 passed so far\n"
+        "CUT_OFF: timeout: exit 124 after 3600s\n")),
+    "no-commas.md": ("CUT_OFF", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: node --test → tests 806 pass 806 fail 0\n"
+        f"CUT_OFF: {REAPER_NOTICE}\n")),
+    "no-commas-failed.md": ("CUT_OFF", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: node --test → tests 806 passed 806 failed 0\n"
+        f"CUT_OFF: {REAPER_NOTICE}\n")),
+    "two-failed.md": ("RED", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: pytest → 40 passed, 2 failed\n"
+        f"CUT_OFF: {REAPER_NOTICE}\n")),
+    "repair-06-run2.md": ("RED", (
+        "STATUS: CUT_OFF\nWAVE: 06\nTESTS: node --test → tests 1541, pass 1534, fail 2, cancelled 0\n"
+        f"CUT_OFF: {REAPER_NOTICE}\n")),
+    "not-ok.md": ("RED", (
+        "STATUS: CUT_OFF\nWAVE: 06\nTESTS: node --test → not ok 14 - renders the proof\n"
+        f"CUT_OFF: {REAPER_NOTICE}\n")),
+    "no-notice.md": ("RED", "STATUS: CUT_OFF\nWAVE: 06\nTESTS: node --test → no result\n"),
+    "unknown-notice.md": ("RED", (
+        "STATUS: CUT_OFF\nWAVE: 06\nTESTS: node --test → no result\nCUT_OFF: the run looked stuck, so I stopped it\n")),
+    "red.md": ("RED", "STATUS: RED\nWAVE: 06\nTESTS: node --test → tests 10, pass 8, fail 2\n"),
+    "green.md": ("GREEN", "STATUS: GREEN\nWAVE: 06\nTESTS: node --test → tests 10, pass 10, fail 0\n"),
+    "done.md": ("GREEN", "STATUS: DONE\nTICKET: #12\nTESTS: scoped — pytest a.py → 3 passed\n"),
+}
+
+with tempfile.TemporaryDirectory() as tmp:
+    for name, (expected, text) in OUTCOME_RECORDS.items():
+        record = Path(tmp) / name
+        record.write_text(text)
+        assert lines(ledger(tmp, "outcome", str(record))) == [expected], (name, ledger(tmp, "outcome", str(record)))
+    missing = ledger(tmp, "outcome", str(Path(tmp) / "absent.md"))
+    assert missing.returncode == 2 and missing.stdout == "" and missing.stderr.startswith("ledger.py: "), missing
+
+with tempfile.TemporaryDirectory() as tmp:
+    repo, state = fresh(tmp, "cut-off")
+    head = commit(repo, "a", "Ticket: #1")
+    suite_final(state, "GREEN", head)
+    reaped = OUTCOME_RECORDS["review-1-fix.md"][1].replace("b2b41d29918a83e697ee7974fc65ad6da973e3c6", head)
+    (state / "review-1-fix.md").write_text(reaped)
+    assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == [f"skip: suite-final.md GREEN at {head[:7]}"]
+    (state / "suite-final.md").unlink()
+    verdict = lines(ledger(repo, "suite-gate", str(state), "HEAD"))
+    assert verdict == ["run: no suite-final.md"], verdict
+    suite_final(state, "CUT_OFF", head)
+    assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == ["run: suite-final.md reads STATUS: CUT_OFF"]
+
+STATUS_FIELDS = {
+    "wave-integrator.md": "STATUS: GREEN | RED | CUT_OFF",
+    "review-fixer.md": "STATUS: GREEN | RED | CUT_OFF",
+    "ticket-implementer.md": "STATUS: DONE | FAILED | CUT_OFF",
+}
+for agent, status_field in STATUS_FIELDS.items():
+    agent_text = (KIT / "agents" / agent).read_text()
+    assert status_field in agent_text, agent
+    assert "CUT_OFF: <the kill notice, verbatim>" in agent_text, agent
+    assert "**A kill notice is a Cut-off run.**" in agent_text, agent
+    assert "never end without a status block" in agent_text, agent
+    assert "`CUT_OFF_RETRY`" in agent_text and "10-minute foreground limit" in agent_text, agent
+implementer_text = (KIT / "agents/ticket-implementer.md").read_text()
+assert "write no FAILURE_OUT" in implementer_text
+
+skill_text = (KIT / "SKILL.md").read_text()
+contract = skill_text.split("\n## 1. ")[0]
+assert "**Cut-off runs.**" in contract and "LEDGER outcome" in contract
+assert "cut off twice" in contract and "CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1" in contract
+assert "`test-each:`" in contract and "CUT_OFF_RETRY" in contract
+step_three = skill_text.split("\n## 3. ")[1].split("\n## 4. ")[0]
+assert "LEDGER outcome $STATE/wave-NN.md" in step_three and "LEDGER outcome $STATE/repair-NN.md" in step_three
+assert "LEDGER outcome $STATE/suite-final.md" in step_three
+step_five = skill_text.split("\n## 5. ")[1].split("\n## 6. ")[0]
+assert "LEDGER outcome $STATE/status-<id>.md" in step_five and "LEDGER outcome $STATE/wave-<n>.md" in step_five
+assert "does not consume an attempt" in step_five and "`cut off: <notice>`" in step_five
+assert "**Missing or malformed status block**: counts as FAILED." in step_five
+step_six = skill_text.split("\n## 6. ")[1].split("\n## 7. ")[0]
+assert "LEDGER outcome $STATE/suite-final.md" in step_six and "LEDGER outcome $STATE/review-<r>-fix.md" in step_six
+remaining = next(line for line in step_six.splitlines() if line.startswith("The **remaining findings**"))
+assert "a RED status if that fixer returned one" not in remaining
+assert "LEDGER outcome" in remaining and "never a cut-off" in remaining
+
+readme_text = (KIT / "README.md").read_text()
+ledger_row = next(row for row in readme_text.splitlines() if row.startswith("| [`ledger.py`]"))
+assert "`outcome <record>`" in ledger_row
+cut_off_row = next(row for row in readme_text.splitlines() if row.startswith("| Cut-off runs |"))
+assert "Claude Code-only" in cut_off_row and "critically low on memory" in cut_off_row
+
+
 def review(state, round_number, head_file=None, acceptance_head=None):
     acceptance = f"## Acceptance\nHEAD: {acceptance_head}\n" if acceptance_head else "## Acceptance\n"
     (state / f"review-{round_number}.md").write_text(acceptance + "COUNT: 0 blocking, 0 unverified\n")

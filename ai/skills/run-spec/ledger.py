@@ -91,11 +91,42 @@ def suite_records(state):
     return ordered + ([final] if final.exists() else [])
 
 
+CUT_OFF_SIGNATURES = [
+    re.compile(r"critically low on memory"),
+    re.compile(r"Command timed out after"),
+    re.compile(r"\btimed out\b|\bexit(?: code| status)?[ :=]*124\b", re.I),
+]
+FAIL_COUNT = re.compile(r"\bfail(?:s|ed|ures?|ing)?\b[ :=]*(\d+)|(\d+)[ ]+fail(?:ed|ures?|ing)\b(?![ :=]*\d)", re.I)
+NOT_OK = re.compile(r"(?:(\d+)[ ]+)?\bnot ok\b", re.I)
+
+
+def failing(tests):
+    counts = [int(a or b) for a, b in FAIL_COUNT.findall(tests)]
+    not_ok = [count for count in NOT_OK.findall(tests)]
+    return any(counts) or any(count == "" or int(count) > 0 for count in not_ok)
+
+
+def outcome_of(values):
+    status = values.get("STATUS")
+    if status in ("GREEN", "DONE"):
+        return "GREEN"
+    notice = values.get("CUT_OFF", "")
+    if (status == "CUT_OFF" and any(signature.search(notice) for signature in CUT_OFF_SIGNATURES)
+            and not failing(values.get("TESTS", ""))):
+        return "CUT_OFF"
+    return "RED"
+
+
+def outcome(record):
+    values, _ = fields(Path(record))
+    return [outcome_of(values)]
+
+
 def covering_record(state, work):
     for path in suite_records(state):
         values, _ = fields(path)
         head = commit_of(values.get("HEAD", "")) if values.get("HEAD") else None
-        if values.get("STATUS") == "GREEN" and head and covers(head, work):
+        if outcome_of(values) == "GREEN" and head and covers(head, work):
             return path, values, head
     return None
 
@@ -480,12 +511,16 @@ def main():
         command.add_argument("work")
     for name in STATE_COMMANDS:
         sub.add_parser(name).add_argument("state")
+    sub.add_parser("outcome").add_argument("record")
     args = parser.parse_args()
     try:
-        state = state_dir(args.state)
-        if args.command in STATE_COMMANDS:
+        if args.command == "outcome":
+            out = outcome(args.record)
+        elif args.command in STATE_COMMANDS:
+            state = state_dir(args.state)
             out = STATE_COMMANDS[args.command](state)
         else:
+            state = state_dir(args.state)
             work = commit_of(args.work)
             if not work:
                 raise Unreadable(f"{args.work}: not a commit")
