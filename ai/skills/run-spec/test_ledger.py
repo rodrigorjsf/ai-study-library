@@ -586,7 +586,8 @@ for rule in ("**Cite the suite record, never a step you did not run.**",
              "cite the record for the tests step and run the declared remainder",
              "With the remainder `none`, run the whole wrapper under `TIME_LIMIT`",
              "With `SUITE: none`, run the command as declared, under `TIME_LIMIT`",
-             "Never PASS a step you did not run"):
+             "Never PASS a step you did not run",
+             "you never compare `<sha>` with HEAD"):
     assert rule in verifier_text, rule
 
 suite_readme = readme_text.split("\n#### Check commands\n")[1].split("\n### ")[0]
