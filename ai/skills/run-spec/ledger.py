@@ -287,19 +287,37 @@ BODY_BUDGET = 60_000
 OVERFLOW_MARKER = "<!-- run-spec:acceptance-overflow -->"
 OVERFLOW_FILE = re.compile(r"pr-comment-\d+\.md")
 ACCEPTANCE_HEADING = re.compile(r"#{2,} Acceptance")
+ARTIFACTS_START = "<!-- run-spec:criterion-artifacts -->"
+ARTIFACTS_END = "<!-- run-spec:criterion-artifacts-end -->"
+DEFERRED_LINE = re.compile(r"- \[DEFERRED\] (?P<criterion>.+) — deferred-to-step-7: (?P<path>\S+)")
+NOT_VERIFIED = "**Not verified**"
 
 
 def size(text):
     return len(text.encode("utf-8"))
 
 
-def acceptance_passes(lines):
-    start = next((i for i, line in enumerate(lines) if ACCEPTANCE_HEADING.fullmatch(line.strip())), None)
+def artifacts_range(lines):
+    start = next((i for i, line in enumerate(lines) if line.strip() == ARTIFACTS_START), None)
     if start is None:
-        return []
+        return range(0)
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].strip() == ARTIFACTS_END), len(lines) - 1)
+    return range(start - 1 if start and lines[start - 1].startswith("#") else start, end + 1)
+
+
+def acceptance_range(lines):
+    inside = artifacts_range(lines)
+    start = next((i for i, line in enumerate(lines)
+                  if i not in inside and ACCEPTANCE_HEADING.fullmatch(line.strip())), None)
+    if start is None:
+        return range(0)
     end = next((i for i in range(start + 1, len(lines))
                 if lines[i].startswith("COUNT:") or lines[i].startswith("#")), len(lines))
-    return [i for i in range(start + 1, end) if lines[i].startswith("- [PASS]")]
+    return range(start + 1, end)
+
+
+def acceptance_passes(lines):
+    return [i for i in acceptance_range(lines) if lines[i].startswith("- [PASS]")]
 
 
 def pack(moved, work):
@@ -357,6 +375,9 @@ def pr_fit(state, work):
         write(fitted_path, text)
         return []
     lines = text.split("\n")
+    section = size("\n".join(lines[i] for i in artifacts_range(lines)))
+    if section > BODY_BUDGET:
+        raise Unreadable(f"{source}: the Criterion artifacts section alone is over {BODY_BUDGET} bytes")
     passes = acceptance_passes(lines)
     if not passes:
         raise Unreadable(f"{source}: over {BODY_BUDGET} bytes and no Acceptance PASS line to move out")
@@ -384,8 +405,60 @@ def pr_fit(state, work):
     return ["comments: " + " ".join(names)]
 
 
+def normalized(text):
+    return "\n".join(line.rstrip() for line in text.strip("\n").split("\n")).strip()
+
+
+def artifact_text(path, state, work):
+    if Path(path).is_absolute():
+        if not Path(path).resolve().is_relative_to(state.resolve()):
+            return None, "not a path in WORK or under $STATE"
+        try:
+            return Path(path).read_text(encoding="utf-8"), None
+        except (OSError, UnicodeDecodeError):
+            return None, "no such file under $STATE"
+    shown = subprocess.run(["git", "show", f"{work}:{path}"], capture_output=True, text=True, errors="replace")
+    if shown.returncode != 0:
+        return None, "no such file at WORK"
+    return shown.stdout, None
+
+
+def pr_deferred(state, work):
+    source = state / "pr-body.md"
+    lines = read(source).split("\n")
+    deferred = [(i, match) for i in acceptance_range(lines) if (match := DEFERRED_LINE.fullmatch(lines[i].rstrip()))]
+    if not deferred:
+        return []
+    fitted = read(state / "pr-body-fitted.md").split("\n")
+    published = normalized("\n".join(fitted[i] for i in artifacts_range(fitted)))
+    out, missed, dropped = [], [], set()
+    for i, match in deferred:
+        criterion, path = match["criterion"], match["path"]
+        content, reason = artifact_text(path, state, work)
+        if reason is None and (not normalized(content) or normalized(content) not in published):
+            reason = "its content is not in the PR body's Criterion artifacts section"
+        if reason is None:
+            lines[i] = (f"- [PASS] {criterion} — the content of `{path}` is in this body's "
+                        "Criterion artifacts section (step 7)")
+            out.append(f"pass: {path}")
+        else:
+            dropped.add(i)
+            missed.append(f"- {criterion} — PR-content criterion: {path}: {reason}")
+            out.append(f"not verified: {path}: {reason}")
+    if missed:
+        heading = next((i for i, line in enumerate(lines) if line.strip() == NOT_VERIFIED), None)
+        if heading is None:
+            raise Unreadable(f"{source}: no {NOT_VERIFIED} line to list a PR-content criterion under")
+        if heading + 1 < len(lines) and lines[heading + 1].strip() == "- none":
+            dropped.add(heading + 1)
+        lines[heading] = "\n".join([lines[heading], *missed])
+    write(source, "\n".join(line for i, line in enumerate(lines) if i not in dropped))
+    return out
+
+
 STATE_COMMANDS = {"untriaged": untriaged, "triage-totals": triage_totals, "owner-requests": owner_requests}
-WORK_COMMANDS = {"suite-gate": suite_gate, "suite-line": suite_line, "capped": capped, "pr-fit": pr_fit}
+WORK_COMMANDS = {"suite-gate": suite_gate, "suite-line": suite_line, "capped": capped, "pr-fit": pr_fit,
+                 "pr-deferred": pr_deferred}
 
 
 def main():

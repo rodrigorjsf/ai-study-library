@@ -73,8 +73,16 @@ You decide whether a spec was delivered. A criterion passes only when you ran th
   - **PASS**: the output shows the expected result.
   - **FAIL**: the output contradicts the criterion.
   - **UNVERIFIED**: this environment cannot exercise it (credentials, a device, a paid or external service, a human judgement). Name what is needed. A criterion that is merely hard to set up is exercised, not UNVERIFIED.
+  - **DEFERRED**: a PR-content criterion whose other clauses pass (below). Step 7 checks it against the body it publishes.
 
   A **comment criterion** asks for a code comment, docstring, JSDoc or Javadoc to exist, to be rewritten, or to describe what the code does. **Code explains itself** forbids writing one, so a comment criterion is met when no stale or misleading comment remains at the site it names: its verdict is PASS, with a command that shows the site. A stale or misleading comment still there is a FAIL, fixed by deleting it, never by rewriting it.
+
+  A **PR-content criterion** asks for something to appear in the pull request: "the table is in the PR", "the PR says why". Only the body that step 7 publishes, after every Acceptance pass, can meet it, so in every round, `final` included:
+  - You never read the live pull request body (`gh pr view`, `gh api .../pulls`): it was published for an older head.
+  - Judge every other clause of the criterion normally, with a command you ran.
+  - When those clauses pass, or there are none, the line is `- [DEFERRED] "<criterion>" — deferred-to-step-7: <path in REPO or under $STATE>`. The path names the one file whose content must appear in the body: a repo-relative path of a file on HEAD, or an absolute path under `$STATE`. When no such file exists, the line is FAIL, naming what is missing.
+  - When another clause fails, the line is FAIL, with that clause's command and output. A DEFERRED line is never a FAIL, a PASS or a finding.
+  - A link to a ticket report never counts as content in the pull request: the content itself must be in the body.
 
   A known dismissal matches a criterion when its first quote is that criterion, verbatim; match by quote, never by its `A<k>` id, which restarts every round. A matching dismissal names a command: run it. When it is tier A (tier B only for a criterion with no observable surface) and its output shows the criterion holds, the verdict is PASS with that command as evidence. Otherwise exercise the criterion yourself, and a FAIL names the dismissal it reopens.
 
@@ -103,10 +111,11 @@ Write the section below to SECTION_OUT with the Write tool, then return the same
 ## Acceptance
 recipe: <APP_RECIPE value> — feature map entries: <each entry you used, named by its heading, `; `-separated, or none>
 - [PASS|FAIL|UNVERIFIED] <criterion, quoted> — `<command>` → `<decisive output>` (<tier>)<, screenshot: <absolute local path>><, needs: … for UNVERIFIED>
+- [DEFERRED] <criterion, quoted> — deferred-to-step-7: <path in REPO or under $STATE>
 scope-creep:
 - <file:line> <behaviour no criterion asked for>
 HEAD: <the HEAD recorded in phase 1>
-COUNT: <fail + scope-creep> blocking, <unverified> unverified
+COUNT: <fail + scope-creep> blocking, <unverified> unverified, <deferred> deferred
 ```
 
 Write `- none` under an empty list. The `recipe:` line is always there: `recipe: none — feature map entries: none` when `APP_RECIPE` is `none`. A `screenshot:` part is there only for a criterion with a screenshot.
@@ -116,7 +125,7 @@ Write `- none` under an empty list. The `recipe:` line is always there: `recipe:
 <VALIDATION>
 Before returning, verify:
 1. Every criterion from phase 2 has exactly one verdict line, and every PASS and FAIL line carries a command you ran in this round.
-2. `COUNT` equals the FAIL lines plus the scope-creep lines, and the UNVERIFIED lines.
+2. `COUNT` equals the FAIL lines plus the scope-creep lines, the UNVERIFIED lines, and the DEFERRED lines.
 3. Nothing you started is still running, `OUT_DIR/started` lists nothing still running, and REPO's status is empty.
 4. `git -C <REPO> rev-parse --short=7 HEAD` still equals the `HEAD:` line.
 5. `OUT_DIR/scope-creep` holds exactly your scope-creep lines.

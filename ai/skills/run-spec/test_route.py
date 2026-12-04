@@ -104,6 +104,47 @@ with tempfile.TemporaryDirectory() as tmp:
     assert no_argument.returncode == 2 and no_argument.stdout == "", no_argument
 
 
+TABLE_CRITERION = '"per-stretch p90 is no worse than whole-track; the table is in the PR"'
+DEFERRED_LINE = f"- [DEFERRED] {TABLE_CRITERION} — deferred-to-step-7: docs/alignment-table.md"
+
+with tempfile.TemporaryDirectory() as tmp:
+    deferred_round = report(findings={"Acceptance": [
+        "recipe: none — feature map entries: none", DEFERRED_LINE,
+        '- [PASS] "prints ok" — `python3 tool.py` → ok (A)', "scope-creep:", "- none", "HEAD: abc1234"]},
+        Acceptance="COUNT: 0 blocking, 0 unverified, 1 deferred")
+    assert verdict(route(deferred_round, tmp)) == ("0", "0", "clean")
+    report_path = Path(tmp) / "review-1.md"
+    report_path.write_text(deferred_round)
+    import findings as findings_module
+    reported, unreadable = findings_module.reported_findings(report_path)
+    assert unreadable == {} and reported["Acceptance"] == {}, (reported, unreadable)
+
+    deferred_and_fail = report(findings={"Acceptance": [
+        DEFERRED_LINE, '- [FAIL] "clear resets ids" — `python3 todo.py clear` → ids reused (A)']},
+        Acceptance="COUNT: 1 blocking, 0 unverified, 1 deferred")
+    assert verdict(route(deferred_and_fail, tmp)) == ("1", "0", "blocking")
+    report_path.write_text(deferred_and_fail)
+    reported, unreadable = findings_module.reported_findings(report_path)
+    assert unreadable == {} and list(reported["Acceptance"]) == ["A1"], (reported, unreadable)
+    assert reported["Acceptance"]["A1"].text.startswith("[FAIL]"), reported
+
+    failure_free = report(Acceptance="COUNT: 0 blocking, 0 unverified, x deferred")
+    bad = route(failure_free, tmp)
+    assert bad.returncode == 2 and "Acceptance" in bad.stderr, bad
+
+for corpus_report in sorted((KIT / "fixtures/review-corpus").glob("*/review-[0-9].md")):
+    old_shape = run_route(str(corpus_report))
+    assert old_shape.returncode == 0, (corpus_report, old_shape)
+
+verifier_text = (KIT / "agents/acceptance-verifier.md").read_text()
+for rule in ("PR-content criterion", "never read the live pull request body",
+             "deferred-to-step-7: <path in REPO or under $STATE>",
+             "When another clause fails, the line is FAIL",
+             "A link to a ticket report never counts as content in the pull request",
+             "COUNT: <fail + scope-creep> blocking, <unverified> unverified, <deferred> deferred"):
+    assert rule in verifier_text, rule
+
+
 def count_line_of(path):
     lines = [line for line in path.read_text().splitlines() if line.startswith("COUNT: ")]
     assert len(lines) == 1, (path, lines)

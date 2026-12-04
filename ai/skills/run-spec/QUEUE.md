@@ -18,7 +18,7 @@ Then run steps 2–7 for the first spec not marked `done`. Each spec gets its ow
 
 A merge is **held** when any gate below fails. A held merge leaves the PR open, adds `merge held: <reason>` to the report, and stops the queue (next section).
 
-1. **Run gate.** The run has no halt reason (a RED halt, `agent <label> lost`, or `paused by owner`), no skipped tickets, and no stuck ids. The newest Acceptance (step 7) exists and holds no FAIL or UNVERIFIED line, and the last `review-<N>-fix.md`, when one exists, does not read `STATUS: RED`. Otherwise hold: a spec merges only when every criterion passed on a green branch.
+1. **Run gate.** The run has no halt reason (a RED halt, `agent <label> lost`, or `paused by owner`), no skipped tickets, and no stuck ids. The newest Acceptance (step 7) exists and holds no FAIL or UNVERIFIED line, `LEDGER pr-deferred` printed no `not verified:` line, and the last `review-<N>-fix.md`, when one exists, does not read `STATUS: RED`. Otherwise hold: a spec merges only when every criterion passed on a green branch.
 2. **CI gate.** Run this from MAIN with `run_in_background`, then end the turn: its completion notification carries the exit code and the output. A `no checks reported` answer right after the PR opens can mean the checks have not registered yet, so the command retries it every 30 s for up to 2 minutes when `.github/workflows/` exists:
    ```
    timeout 1800 bash -c 'for try in 1 2 3 4 5; do out=$(gh pr checks <n> --watch --interval 30 2>&1); code=$?; case $out in *"no checks reported"*) if [ -d .github/workflows ] && [ $try -lt 5 ]; then sleep 30; continue; fi; echo "no checks"; exit 0;; esac; printf "%s\n" "$out" | tail -n 5; exit $code; done'
