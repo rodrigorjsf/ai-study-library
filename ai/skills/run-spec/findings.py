@@ -22,6 +22,7 @@ USER_FIX_FILE = re.compile(r"user-([0-9]+)-fix\.md")
 ROUND = re.compile(r"[0-9]+|user-[0-9]+")
 OWN_ITEM_PREFIX = "X"
 QUOTE_WORDS = 8
+FAILED_CHECK = "CHECK-FIX: mismatch"
 TAG = re.compile(r"\[[^\]]*\] ")
 
 
@@ -128,9 +129,17 @@ def quote_disagreement(quotes, outcomes):
     return problems
 
 
-def wrong_quotes(quotes, outcomes):
-    return "; ".join(f"{id} carries the quote of {' '.join(carried)}"
-                     for id, carried in quote_disagreement(quotes, outcomes) if carried)
+def quote_problem(quotes, id, carried):
+    return f"carries the quote of {' '.join(carried)}" if carried else f"does not echo its quote: {quotes[id]}"
+
+
+def wrong_quotes(quotes, outcomes, strict):
+    return "; ".join(f"{id} {quote_problem(quotes, id, carried)}"
+                     for id, carried in quote_disagreement(quotes, outcomes) if carried or strict)
+
+
+def failed_check(fix):
+    return fix.exists() and FAILED_CHECK in fix.read_text(encoding="utf-8", errors="replace").splitlines()
 
 
 def disagreement(reported, outcomes):
@@ -154,14 +163,14 @@ def review_round(state, number):
         axis = PREFIX_AXES.get(prefix)
         if axis or prefix != OWN_ITEM_PREFIX:
             (by_axis[axis] if axis else stray)[id] = outcome
-    quotes = finding_quotes(reported)
+    quotes, strict = finding_quotes(reported), failed_check(fix)
     findings, problems = [], []
     for axis in AXES:
         if axis in unreadable:
             problems.append(f"{report}: {unreadable[axis]}")
             continue
         mismatch = disagreement(reported[axis], by_axis[axis])
-        mismatch = mismatch or wrong_quotes(quotes, by_axis[axis])
+        mismatch = mismatch or wrong_quotes(quotes, by_axis[axis], strict)
         if mismatch:
             problems.append(f"{report}: {axis} findings do not match {fix.name}: {mismatch}")
             continue
@@ -216,8 +225,7 @@ def check_fix(report, fix):
     given = {id: outcome for id, outcome in outcomes.items() if ID_PREFIX.fullmatch(id)[1] != OWN_ITEM_PREFIX}
     problems = [(id, "no outcome line") for id in quotes if id not in given]
     problems += [(id, f"no such finding in {Path(report).name}") for id in given if id not in quotes]
-    problems += [(id, f"carries the quote of {' '.join(carried)}" if carried else f"does not echo its quote: {quotes[id]}")
-                 for id, carried in quote_disagreement(quotes, given)]
+    problems += [(id, quote_problem(quotes, id, carried)) for id, carried in quote_disagreement(quotes, given)]
     order = list(quotes) + [id for id in given if id not in quotes]
     for id, problem in sorted(problems, key=lambda item: order.index(item[0])):
         print(f"{id}: {problem}")

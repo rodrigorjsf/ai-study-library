@@ -715,6 +715,12 @@ SWAPPED_FIVE = fix_block(
     f"- A3 dismissed — {QUOTE_OF['A5']} — d66a2e8 reverts 0b5b47e",
     f"- A4 fixed — {QUOTE_OF['A4']} — 62fe5f0 same failing test",
     f"- A5 follow-up — {QUOTE_OF['A3']} — the stop rule, #91")
+UNQUOTED_FIVE = fix_block(
+    "- A1 fixed — 62fe5f0 stop rule applies",
+    "- A2 fixed — 62fe5f0 the flaky Thalita p90 also hit the whole-track pass",
+    "- A3 fixed — 62fe5f0 not replaced",
+    "- A4 fixed — 62fe5f0 same cause as A2",
+    "- A5 dismissed — 62fe5f0 same failing test")
 WITH_OWN_ITEM = (STUDIO_79 / "review-2-fix-corrected.md").read_text().replace(
     "TESTS:", "- X1 fixed — 1a2b3c4 a flaky timeout the round surfaced, not a reported finding\nTESTS:")
 
@@ -777,7 +783,8 @@ for fix_text in (corrected, WITH_OWN_ITEM):
         assert 'finding=[FAIL] "On three voices' in recorded[2], recorded[2]
 
 for name, fix_text in (("recorded", (STUDIO_79 / "review-2-fix.md").read_text()),
-                       ("permuted with quotes", PERMUTED_WITH_QUOTES), ("swapped five", SWAPPED_FIVE)):
+                       ("permuted with quotes", PERMUTED_WITH_QUOTES), ("swapped five", SWAPPED_FIVE),
+                       ("unquoted five after two failed checks", UNQUOTED_FIVE + "CHECK-FIX: mismatch\n")):
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "repo").mkdir()
         repo = new_repo(Path(tmp) / "repo")
@@ -795,7 +802,7 @@ for rule in ("`FINDING_IDS`", "Answer exactly the ids of `FINDING_IDS`, in its o
 step_six_fix = skill_text.split("\n## 6. ")[1].split("\n## 7. ")[0].split("5. **Fix.**")[1].split("\n6. ")[0]
 for rule in ("FIXCHECK ids $STATE/review-<r>.md", "FINDING_IDS",
              "FIXCHECK check-fix $STATE/review-<r>.md $STATE/review-<r>-fix.md",
-             "one correction message", "$STATE/learnings.md"):
+             "one correction message", "$STATE/learnings.md", "CHECK-FIX: mismatch"):
     assert rule in step_six_fix, rule
 assert "`FIXCHECK` — `python3 ${CLAUDE_SKILL_DIR}/findings.py`" in skill_text
 findings_row = next(row for row in readme_text.splitlines() if row.startswith("| [`findings.py`](findings.py) |"))
