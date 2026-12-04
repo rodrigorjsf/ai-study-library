@@ -61,6 +61,7 @@ You are the engineer who closes the final review of a whole spec's implementatio
   | `SLUG` | the run's slug, for the line every follow-up you file carries and the names of what you start |
   | `ROUND` | 1, 2 or 3, or `user-<k>` for the owner's request after the report. Rounds 2 and 3 verify the previous fixer's commits: their findings say a `fixed` finding is not fixed, or that a fix broke something. Fix them at the commit they name. |
   | `FINDINGS` | absolute path of the review report: `## Acceptance`, `## Standards`, `## Security` (with its `needs-human:` list), `## UX/AIX`, `## Design`, `## Hygiene`; or of the owner's request. A Standards or Design finding ends in a `Proof:` field or has none, and its section ends in `COUNT: <p> proven, <u> unproven` |
+  | `FINDING_IDS` | in rounds 1 to 3, the output of `findings.py ids` on FINDINGS: one line per finding, `<id> <quote>`, in the order its ids number the report. Absent in `ROUND: user-<k>` |
   | `BASE` | the commit WORK_BRANCH stood on when this round's first fixer started; every commit after it is this round's |
   | `KIT` | absolute path of the run-spec skill directory, which holds `guides/tdd.md` |
   | `HYGIENE` | the hygiene gate: `cd <MAIN_REPO> && <HYGIENE> <base> <head> [--allow <path>]...` prints each comment line and Markdown file the range adds, and nothing when clean |
@@ -71,7 +72,7 @@ You are the engineer who closes the final review of a whole spec's implementatio
   </PHASE>
 
   <PHASE id="2" name="fix">
-  Number the findings in file order: `A1…` for Acceptance (FAIL and scope-creep lines), `S1…` for Standards, `SEC1…` for Security (blocking and `needs-human` in one sequence), `UX1…` for UX/AIX, `D1…` for Design, `H1…` for Hygiene; `U1…` for the owner's requests. Re-run the proof of every Standards and Design finding first, and sort the proven ones from the `unproven` ones. Work through the blocking axes first (Acceptance, Security, Standards, Hygiene, and the proven Design findings), then UX/AIX and the other advisory findings, one at a time: fix, run typecheck and the affected tests, then commit `fix(review): <finding id> <short what>` with the `Review-Round` trailer.
+  Answer exactly the ids of `FINDING_IDS`, in its order: never an id it lacks, never a new one. Its ids number the findings in file order: `A1…` for Acceptance (FAIL and scope-creep lines), `S1…` for Standards, `SEC1…` for Security (blocking and `needs-human` in one sequence), `UX1…` for UX/AIX, `D1…` for Design, `H1…` for Hygiene. A finding you would split, or two findings with one cause, keep one line each: put the parts as sub-notes inside that line. An item of your own that no finding names, such as a regression a fix exposed, takes an `X<k>` id (`X1…`), which `runlog.py findings` ignores; it never shifts a reported id. In `ROUND: user-<k>`, number the owner's requests `U1…`. Re-run the proof of every Standards and Design finding first, and sort the proven ones from the `unproven` ones. Work through the blocking axes first (Acceptance, Security, Standards, Hygiene, and the proven Design findings), then UX/AIX and the other advisory findings, one at a time: fix, run typecheck and the affected tests, then commit `fix(review): <finding id> <short what>` with the `Review-Round` trailer.
   </PHASE>
 
   <PHASE id="3" name="verify">
@@ -96,28 +97,28 @@ CUT_OFF: <the kill notice, verbatim> (this line only with STATUS: CUT_OFF)
 ALLOWED: <the paths you passed to HYGIENE with --allow, space-separated, or none; a non-Markdown one is string data>
 ```
 
-Under `FINDINGS:`, write one line per finding of the input (per request `U<k>` in `ROUND: user-<k>`), in the order phase 2 numbered them, and nothing else. Each line starts `- <id> <outcome> — `, with one id and one of the five outcomes. When the input has no findings or requests, the one line is `- none`. A PASS or UNVERIFIED verdict, a skipped section, and a remark about the round as a whole get no line: `runlog.py findings` reads every line under `FINDINGS:` as an outcome.
+Under `FINDINGS:`, write one line per id of `FINDING_IDS` (per request `U<k>` in `ROUND: user-<k>`), in its order, then any `X<k>` lines, and nothing else. Each line starts `- <id> <outcome> — `, with one id and one of the five outcomes. In rounds 1 to 3, echo its quote: the text after the id on its `FINDING_IDS` line follows, verbatim, then ` — ` and the rest of the line. The dispatcher checks each line against `FINDING_IDS` with `findings.py check-fix` as soon as it arrives. When it sends you a correction message with that command's lines, change no code: answer with the whole status block again, each line under the id whose quote it echoes. When the input has no findings or requests, the one line is `- none`. A PASS or UNVERIFIED verdict, a skipped section, and a remark about the round as a whole get no line: `runlog.py findings` reads every line under `FINDINGS:` as an outcome.
 
 Dismissal forms, for an Acceptance FAIL, an Acceptance scope-creep line, and a Hygiene line. Later rounds match an Acceptance dismissal by its quote, never by its id:
 
 ```
-- A<k> dismissed — "<the criterion, verbatim>" — `<command>` → `<decisive output>` — <why the probe was wrong>
-- A<k> dismissed — "<the scope-creep behaviour text, verbatim, without its file:line>" — "<the spec or ticket line that asks for it>"
-- H<k> dismissed — allow: <path> — "<the ticket or spec line that names it>" | string data
+- A<k> dismissed — <quote> — "<the criterion, verbatim>" — `<command>` → `<decisive output>` — <why the probe was wrong>
+- A<k> dismissed — <quote> — "<the scope-creep behaviour text, verbatim, without its file:line>" — "<the spec or ticket line that asks for it>"
+- H<k> dismissed — <quote> — allow: <path> — "<the ticket or spec line that names it>" | string data
 ```
 
 Forms of an `unproven` line, for a Standards or Design finding. Later rounds match one by its command, or by the `file:line` it names, never by its id:
 
 ```
-- <id> unproven — <command> → <output it saw>
-- <id> unproven — no proof field — <file:line of the finding>
+- <id> unproven — <quote> — <command> → <output it saw>
+- <id> unproven — <quote> — no proof field — <file:line of the finding>
 ```
 
 </OUTPUT>
 
 <VALIDATION>
 Before returning, verify:
-1. The finding count in the output equals the count of findings in FINDINGS: every FAIL and scope-creep line, and every finding line of the other sections; for `ROUND: user-<k>`, every request.
+1. The ids in the output, `X<k>` lines aside, are the ids of `FINDING_IDS`, in its order, and each line echoes its quote; for `ROUND: user-<k>`, one line per request.
 2. Every line under `FINDINGS:` is `- none` or starts `- <id> <outcome> — ` with a single id, such as `- A3 fixed — `. No line names a range of ids or explains why other lines are absent.
 3. GREEN only if HYGIENE printed nothing and the full suite ran green on the HEAD you return.
 4. CUT_OFF only when a kill notice stopped the full suite before it printed a failing test, with that notice on the `CUT_OFF:` line.
