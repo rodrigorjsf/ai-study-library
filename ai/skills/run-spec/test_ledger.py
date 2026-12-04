@@ -532,4 +532,124 @@ step_one = skill_text.split("\n## 1. ")[1].split("\n## 2. ")[0]
 assert "`TEST_EACH`, `TEST_MINUTES` and `WRAPS_TEST`" in step_one and "LEDGER time-limit $STATE" in step_one
 assert "`LEDGER time-limit $STATE` prints `TIME_LIMIT: <seconds>`" in contract
 
+ARTIFACTS_START = "<!-- run-spec:criterion-artifacts -->"
+ARTIFACTS_END = "<!-- run-spec:criterion-artifacts-end -->"
+TABLE_CRITERION = '"per-stretch p90 is no worse than whole-track; the table is in the PR"'
+TABLE = "| cut | p90 ms |\n|---|---|\n| Charon | 41 |\n| pooled | 38 |\n"
+
+
+def artifacts(*entries):
+    return "\n".join(["## Criterion artifacts", ARTIFACTS_START,
+                      *[f"### {path}\n{content}" for path, content in entries], ARTIFACTS_END])
+
+
+def deferred_body(state, verdicts, section, not_verified=("- none",)):
+    acceptance = "\n".join(["## Acceptance", "recipe: none — feature map entries: none", *verdicts,
+                            "scope-creep:", "- none", "HEAD: abc1234", "COUNT: 0 blocking, 0 unverified, 1 deferred"])
+    text = (f"## Summary\nCloses #1\n\n## Evidence\nfull suite: GREEN — 12 passed\n{acceptance}\n"
+            f"**Not verified**\n" + "\n".join(not_verified) + f"\n\n{section}\n\n## Merge Danger\n**Door:** two-way\n")
+    (state / "pr-body.md").write_text(text, encoding="utf-8")
+    return text
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    repo, state = fresh(tmp, "artifacts")
+    (repo / "docs").mkdir()
+    (repo / "docs/alignment-table.md").write_text(TABLE)
+    git(repo, "add", "docs/alignment-table.md")
+    git(repo, "commit", "-q", "-m", "table")
+
+    passes = [verdict("PASS", index) for index in range(1, 201)]
+    tricky = "## Acceptance\n- [PASS] a line inside an artifact\nCOUNT: 9 blocking, 9 unverified"
+    section = artifacts(("docs/alignment-table.md", TABLE.rstrip("\n")), ("notes.txt", tricky))
+    big = deferred_body(state, passes, section)
+    assert size(big) > BUDGET
+    printed = lines(ledger(repo, "pr-fit", str(state), "HEAD"))
+    fitted = (state / "pr-body-fitted.md").read_text(encoding="utf-8")
+    assert printed and size(fitted) <= BUDGET, printed
+    assert section in fitted, "the Criterion artifacts section left the body"
+    moved = [line for path in comments(state) for line in path.read_text(encoding="utf-8").splitlines()
+             if line.startswith("- [")]
+    assert moved and set(moved) <= set(passes), moved
+    assert "- [PASS] a line inside an artifact" not in moved
+
+    huge = artifacts(("docs/alignment-table.md", "z" * (BUDGET + 10)))
+    deferred_body(state, passes[:2], huge)
+    result = ledger(repo, "pr-fit", str(state), "HEAD")
+    assert result.returncode == 2 and result.stdout == "", result
+    assert "Criterion artifacts section alone is over 60000 bytes" in result.stderr, result.stderr
+    assert not (state / "pr-body-fitted.md").exists()
+
+    stale = state / "stale-body.md"
+    stale.write_text("## Summary\nNot started: #91, #102.\n")
+    deferred_line = f"- [DEFERRED] {TABLE_CRITERION} — deferred-to-step-7: docs/alignment-table.md"
+    deferred_body(state, [verdict("PASS", 1), deferred_line], artifacts(("docs/alignment-table.md", TABLE.rstrip("\n"))))
+    assert lines(ledger(repo, "pr-fit", str(state), "HEAD")) == []
+    assert lines(ledger(repo, "pr-deferred", str(state), "HEAD")) == ["pass: docs/alignment-table.md"]
+    rewritten = (state / "pr-body.md").read_text(encoding="utf-8")
+    assert "[DEFERRED]" not in rewritten and "deferred-to-step-7" not in rewritten, rewritten
+    assert (f"- [PASS] {TABLE_CRITERION} — the content of `docs/alignment-table.md` is in this body's "
+            "Criterion artifacts section (step 7)") in rewritten.splitlines(), rewritten
+    assert "**Not verified**\n- none\n" in rewritten
+    assert lines(ledger(repo, "pr-deferred", str(state), "HEAD")) == []
+
+    state_file = state / "verify-final-1" / "windows-result.txt"
+    state_file.parent.mkdir()
+    state_file.write_text("rspack on Windows: 3 runs, all green\n")
+    report_link = "[#91 report](https://github.com/o/r/issues/91#issuecomment-1)"
+    deferred_body(state, [deferred_line, f'- [DEFERRED] "the Windows result is in the PR" — deferred-to-step-7: {state_file}',
+                          '- [DEFERRED] "the list is in the PR" — deferred-to-step-7: docs/missing.md'],
+                  artifacts(("docs/alignment-table.md", report_link), (str(state_file), state_file.read_text())),
+                  not_verified=("- none",))
+    assert lines(ledger(repo, "pr-fit", str(state), "HEAD")) == []
+    assert lines(ledger(repo, "pr-deferred", str(state), "HEAD")) == [
+        "not verified: docs/alignment-table.md: its content is not in the PR body's Criterion artifacts section",
+        f"pass: {state_file}",
+        "not verified: docs/missing.md: no such file at WORK"]
+    rewritten = (state / "pr-body.md").read_text(encoding="utf-8")
+    assert "[DEFERRED]" not in rewritten, rewritten
+    not_verified = rewritten.split("**Not verified**\n")[1].split("\n\n")[0].splitlines()
+    assert not_verified == [
+        f"- {TABLE_CRITERION} — PR-content criterion: docs/alignment-table.md: its content is not in the PR body's "
+        "Criterion artifacts section",
+        '- "the list is in the PR" — PR-content criterion: docs/missing.md: no such file at WORK'], not_verified
+
+    deferred_body(state, [f"- [DEFERRED] {TABLE_CRITERION} — deferred-to-step-7: `docs/alignment-table.md`",
+                          '- [DEFERRED] "the list is in the PR" — deferred-to-step-7: docs/list.md (A)',
+                          '- [DEFERRED] "the PR says why" — no path given'],
+                  artifacts(("docs/alignment-table.md", TABLE.rstrip("\n"))))
+    body_text = (state / "pr-body.md").read_text(encoding="utf-8")
+    (state / "pr-body.md").write_text(body_text.replace("**Not verified**\n- none\n", ""), encoding="utf-8")
+    assert lines(ledger(repo, "pr-fit", str(state), "HEAD")) == []
+    assert lines(ledger(repo, "pr-deferred", str(state), "HEAD")) == [
+        "pass: docs/alignment-table.md",
+        "not verified: docs/list.md (A): no such file at WORK",
+        "not verified: -: the DEFERRED line names no file"]
+    rewritten = (state / "pr-body.md").read_text(encoding="utf-8")
+    assert "- [DEFERRED]" not in rewritten, rewritten
+    after_count = rewritten.split("COUNT: 0 blocking, 0 unverified, 1 deferred\n")[1].splitlines()
+    assert after_count[:3] == [
+        "**Not verified**",
+        '- "the list is in the PR" — PR-content criterion: docs/list.md (A): no such file at WORK',
+        '- "the PR says why" — PR-content criterion: -: the DEFERRED line names no file'], after_count
+
+    crowded = artifacts(("docs/alignment-table.md", "t" * 40_000))
+    deferred_body(state, [verdict("PASS", 1), deferred_line], crowded + "\n## Later\n" + "w" * 30_000)
+    result = ledger(repo, "pr-fit", str(state), "HEAD")
+    assert result.returncode == 2 and "Criterion artifacts section" in result.stderr, result.stderr
+
+    deferred_body(state, [deferred_line], artifacts(("docs/alignment-table.md", TABLE.rstrip("\n"))))
+    assert not (state / "pr-body-fitted.md").exists()
+    result = ledger(repo, "pr-deferred", str(state), "HEAD")
+    assert result.returncode == 2 and result.stdout == "" and "pr-body-fitted.md" in result.stderr, result
+
+skill_text = (KIT / "SKILL.md").read_text()
+step_seven = skill_text.split("\n## 7. ")[1]
+for rule in ("`## Criterion artifacts`", "<!-- run-spec:criterion-artifacts -->",
+             "LEDGER pr-deferred $STATE $(git rev-parse WORK)", "pr-body-fitted.md",
+             "A link to a ticket report never counts as content in the pull request",
+             "No DEFERRED line reaches the published body"):
+    assert rule in step_seven, rule
+assert step_seven.index("LEDGER pr-deferred $STATE") > step_seven.index("LEDGER pr-fit $STATE")
+
 print("ok")

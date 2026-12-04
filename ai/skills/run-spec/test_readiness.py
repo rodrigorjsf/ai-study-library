@@ -367,6 +367,30 @@ with tempfile.TemporaryDirectory() as tmp:
                      f"#13: O comentário no topo de `confirm` descreve o fluxo sem retry — {COMMENT_CONFLICT}",
                      f"#13: The docstring of `foo` says there is no retry — {COMMENT_CONFLICT}"], lines
 
+PR_CONTENT = ("asks for content in the pull request: only the body step 7 publishes can meet it, so review rounds defer "
+              "that clause and step 7 checks it")
+
+with tempfile.TemporaryDirectory() as tmp:
+    repo = new_repo(tmp)
+    env = env_with_issues({"13": github_ticket(13, [
+        "The p90 of `align.py` is no worse; the table is in the PR",
+        "The PR body lists `--rspack` results",
+        "The pull request says why `retry` was dropped",
+        "A tabela do `align.py` está no PR",
+        "O corpo do PR lista os caminhos de `prova/`",
+        "A descrição da pull request explica o `--rspack`",
+        "`gh pr create` is never run by `tool.py`",
+        "Prints `ok`",
+    ])})
+    summary, lines = surface(repo, env=env)
+    assert summary == f"{GITHUB_SUMMARY_PREFIX}; surface warnings: 6", summary
+    assert lines == [f"#13: The p90 of `align.py` is no worse; the table is in the PR — {PR_CONTENT}",
+                     f"#13: The PR body lists `--rspack` results — {PR_CONTENT}",
+                     f"#13: The pull request says why `retry` was dropped — {PR_CONTENT}",
+                     f"#13: A tabela do `align.py` está no PR — {PR_CONTENT}",
+                     f"#13: O corpo do PR lista os caminhos de `prova/` — {PR_CONTENT}",
+                     f"#13: A descrição da pull request explica o `--rspack` — {PR_CONTENT}"], lines
+
 with tempfile.TemporaryDirectory() as tmp:
     repo = new_repo(tmp)
     env = env_with_issues({"13": github_ticket(13, ["Runs `a`.", "Prints `ok`."]), "14": github_ticket(14, ["Exits with `0`"])})

@@ -20,7 +20,8 @@ class Section(NamedTuple):
 
 
 SECTIONS = {
-    "Acceptance": Section("acceptance", "A", "blocking", "<blocking> blocking, <unverified> unverified"),
+    "Acceptance": Section("acceptance", "A", "blocking",
+                          "<blocking> blocking, <unverified> unverified, <deferred> deferred"),
     "Standards": Section("standards", "S", "blocking", "<blocking> proven, <advisory> unproven"),
     "Security": Section("security", "SEC", "blocking", "<blocking> blocking, <advisory> needs-human"),
     "UX/AIX": Section("uxaix", "UX", "advisory", "<advisory>"),
@@ -28,7 +29,14 @@ SECTIONS = {
     "Hygiene": Section("hygiene", "H", "blocking", "<blocking>"),
 }
 AXES = tuple(SECTIONS)
-COUNT_SHAPES = {name: re.compile(re.sub(r"<(\w+)>", r"(?P<\1>\\d+)", section.count_form))
+OLDER_COUNT_FORMS = {"Acceptance": ("<blocking> blocking, <unverified> unverified",)}
+
+
+def count_shape(form):
+    return re.compile(re.sub(r"<(\w+)>", r"(?P<\1>\\d+)", form))
+
+
+COUNT_SHAPES = {name: [count_shape(form) for form in (section.count_form, *OLDER_COUNT_FORMS.get(name, ()))]
                 for name, section in SECTIONS.items()}
 
 
@@ -36,6 +44,7 @@ class AxisCount(NamedTuple):
     blocking: int = 0
     advisory: int = 0
     unverified: int = 0
+    deferred: int = 0
 
 
 class MalformedReport(Exception):
@@ -65,7 +74,7 @@ def counts_of(axis, body):
     count_lines = [match.group(1).strip() for match in map(COUNT_LINE.fullmatch, body) if match]
     if not count_lines:
         raise MalformedReport(f"{axis}: no COUNT line")
-    shape = COUNT_SHAPES[axis].fullmatch(count_lines[-1])
+    shape = next((match for shape in COUNT_SHAPES[axis] if (match := shape.fullmatch(count_lines[-1]))), None)
     if not shape:
         raise MalformedReport(f"{axis}: COUNT line '{count_lines[-1]}' does not match COUNT: {SECTIONS[axis].count_form}")
     return AxisCount(**{field: int(number) for field, number in shape.groupdict().items()})

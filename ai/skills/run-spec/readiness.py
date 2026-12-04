@@ -17,6 +17,9 @@ COMMENT_NOUN = r"(?:comments?|coment[aá]rios?|docstrings?|jsdoc|javadoc)"
 COMMENT_WORD = re.compile(rf"\b{COMMENT_NOUN}\b", re.IGNORECASE)
 REMOVAL_WORD = re.compile(rf"\b(?:remov\w*|delet\w*|drop(?:s|ped)?|apag\w*|exclu[ií](?:d\w*|r\w*)?|retir\w*)\b"
                           rf"|\b(?:no|sem|nenhum)\s+(?:\w+\s+)?{COMMENT_NOUN}\b", re.IGNORECASE)
+PR_WORD = re.compile(r"\b(?:[Tt]he|[Nn][oa]|[Dd][oa]) (?:PR|[Pp]ull [Rr]equest)\b")
+PR_CONTENT = ("asks for content in the pull request: only the body step 7 publishes can meet it, so review rounds defer "
+              "that clause and step 7 checks it")
 COMMENT_CONFLICT = ("asks for a code comment, which Code explains itself forbids: it is met when no stale or misleading "
                     "comment remains there, unless the owner decides otherwise")
 
@@ -145,6 +148,8 @@ def surface_report(tickets, error):
         warnings += [f"{ticket['id']}: {criterion}" for criterion in ticket["criteria"] if not CODE_SPAN.search(criterion)]
         warnings += [f"{ticket['id']}: {criterion} — {COMMENT_CONFLICT}" for criterion in ticket["criteria"]
                      if COMMENT_WORD.search(criterion) and not REMOVAL_WORD.search(criterion)]
+        warnings += [f"{ticket['id']}: {criterion} — {PR_CONTENT}" for criterion in ticket["criteria"]
+                     if PR_WORD.search(CODE_SPAN.sub("", criterion))]
     if warnings:
         return f"warnings: {len(warnings)}", warnings
     count = sum(len(ticket["criteria"]) for ticket in scoped)
