@@ -17,41 +17,19 @@ python3 -I tests/test_kit.py
 python3 scripts/check_plan.py tests/fixtures/plan-bad.json tests/fixtures/profile-synthetic.json references/programming-rules.md   # exit 1
 ```
 
-## End-to-end record (2026-12-03)
+## End-to-end record
 
-The run used the synthetic profile. Its output is in `sample-run/`.
-
-| Step | Result |
-|---|---|
-| Coach, round 1 | `general-purpose` fallback, because the agent types were not yet registered. `plan.json` written; `check_plan.py` exit 0 |
-| Render without a verdict | `REFUSED: no verdict.json` |
-| Validator, round 1 | **FAIL**: 1 blocker (rowing intervals without the knee note or a substitution), 3 majors (Wednesday session over 60 min, sled and carry loads rising more than 10% a step, leverage stations under-dosed) — `sample-run/verdict-round1.json` |
-| Render on the FAIL verdict | `REFUSED: validator verdict is 'FAIL'` |
-| Render on a forged PASS with the wrong hash | `REFUSED: ... sha256 mismatch` |
-| Coach, round 2 (`swim-hydrox-coach` type) | 11 findings addressed |
-| Validator, round 2 | **FAIL**: 2 majors (week 6 and 10 re-tests not true RM sets; bodyweight work adding reps before leverage or tempo) — `sample-run/verdict-round2.json` |
-| Coach, round 3 | Both majors and 9 minors closed |
-| Validator, round 3 | **PASS**: 30 rules PASS, 4 NA, 9 minors — `sample-run/verdict.json` |
-| Render | `plan.pdf`: 107 pages of 108 × 192 mm, PDF outline per week. Pages inspected with pdfium |
-
-The run surfaced these kit defects, all fixed in the same session:
-
-- `check_plan.py` skipped a microcycle's exercises when its week range was invalid.
-- `excluded_movements` written in English did not match pt-BR exercise names. The intake now records each movement in both languages.
-- ADP-1 (no near-maximal sets in weeks 1-2) contradicted TST-1 (3-8RM test in week 1). The week-1 test is now a submaximal set.
-- A non-wrapping schedule pill made Chromium shrink every page, and the cover did not fill its page.
-- Plan references were not checked against `evidence.md`. `check_plan.py` now requires an `S##` source ID.
-
-### Re-run under schema v2 (2026-12-03)
-
-The evidence audit, the intake fixes and the new `check_plan.py` checks changed the kit after that run. The round-3 plan failed only the new block-`minutes` check. It went through one more revision with the kit changes written as findings (`sample-run/verdict-kit-update.json`): block minutes, HYD-2 (row and lunge get the most volume), the INJ-1 lunge substitutes and the CAL-1 trigger.
+`sample-run/` holds the current reference run: the synthetic profile through the kit as of 2026-12-04 (COM-1 plain language, the EMOM, PRG-2 and %1RM LOAD-4 checks, the CAL-1 and weekly-set warnings, `progression_table.py`). The earlier runs (2026-12-03, schema v1 and v2) and the kit defects they surfaced are in the git history of this folder, up to commit 8b596ad.
 
 | Step | Result |
 |---|---|
-| Coach, round 4 | All four findings closed; `check_plan.py` exit 0, every session within its minutes |
-| Validator, round 4 (fresh) | **PASS**: 30 PASS, 4 NA, 4 minors — `sample-run/verdict.json` |
-| Render | `plan.pdf`: 117 pages of 108 × 192 mm |
+| Coach, round 1 | `check_plan.py` exit 0, 5 CAL-1 warnings (platform lunge reps rising toward the race's 100 lunges, justified in each note) |
+| Validator, round 1 | **FAIL**: 2 majors (a maximal-effort throw in the deload week, against LD-1; the medicine-ball throw missing INJ-1's "untested in swimmers" label), 8 minors — `sample-run/verdict-round1.json` |
+| Coach, round 2 | Both majors and all 8 minors closed; same 5 warnings, justified |
+| Validator, round 2 (fresh) | **PASS**: 31 PASS, 4 NA, 5 minors; every progression-table group read — `sample-run/verdict.json` |
+| Render | `plan.pdf`: 144 pages of 108 × 192 mm, "Como ler este plano" glossary on page 2 |
 
+`test_sample_run_plan_passes_the_current_checks` keeps this plan passing `check_plan.py`. When a kit change makes it fail, re-run the reference example (coach and validator rounds on `sample-run/profile.json` in a scratch folder) and replace these files.
 
 ## Judgement recipes
 

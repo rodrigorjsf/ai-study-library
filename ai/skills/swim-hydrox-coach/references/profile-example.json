@@ -34,7 +34,8 @@
       ],
       "time": "06:30",
       "duration_min": 60,
-      "volume_m": 2500
+      "volume_m": 2500,
+      "set_by": "athlete"
     }
   },
   "hydrox": {
@@ -104,6 +105,11 @@
     "behind-the-neck",
     "atrás da nuca"
   ],
+  "training_terms": [
+    "RM",
+    "EMOM",
+    "AMRAP"
+  ],
   "limits": "Sleeps about 6.5 h on weekdays.",
   "screening": {
     "answers": {
@@ -115,7 +121,7 @@
     "flags": [
       "Patellofemoral pain in the left knee 2 years ago, resolved after physio; physio cleared full training but advised avoiding repeated jumping"
     ],
-    "clearance": "physio clearance for full training, no repeated jumping"
+    "clearance": "physio: full training cleared; squat and lunge depth not discussed (INJ-1 defaults hold); repeated jumping restricted"
   },
   "notes": "Example profile (synthetic athlete, not a real person). Copy its key names and value formats exactly.",
   "summary": "29-year-old former state-level butterflier back after 18 months off: 3 pool sessions (Mon/Wed/Fri 06:30), HYDROX every other Saturday. Goal 100 fly under 1:08 by the masters meet on 2027-03-27. Dry-land Mon/Wed/Fri evenings, 60 min max, full gym. Past left-knee patellofemoral pain, cleared, no repeated jumping."

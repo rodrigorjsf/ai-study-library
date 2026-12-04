@@ -23,7 +23,7 @@ Before any training question, ask the red-flag screen. Any "yes" means: write it
 | `swim.strokes` | Which of free, back, breast, fly; main stroke | Stroke-specific exercise selection (rules STK) |
 | `swim.events` | Target events, ≤ 200 m (e.g. 100 free, 200 IM) | Energy-system emphasis (rules CON) |
 | `swim.times` | Current and best times per event; CSS or 400/200 test if known | Goal setting, testing plan |
-| `swim.sessions` | Pool sessions per week, days, duration, typical volume (m) | Scheduling and total load |
+| `swim.sessions` | Pool sessions per week, days, duration, typical volume (m); who sets the pool content (`set_by`: the athlete, or a club, school or masters coach whose test days and hard sets the athlete does not choose) | Scheduling and total load; whether the plan can place pool tests and hard sets (rules LOAD-1) |
 | `hydrox` | Does HYDROX/HYROX? Days, how often, target time or finish goal; event date if any | Station work, peaking |
 | `hydrox.format` | Confirm the station list (default: 8 × (150 m swim + station): SkiErg 1000 m, row 1000 m, 80 burpees, sled push 75 m, sled pull 75 m, farmers carry 200 m, 100 lunges, 100 thrusters). Loads if known | Station-specific prep |
 | `other_training` | CrossFit, running, team sports: days, intensity | Total load, interference (rules LOAD) |
@@ -36,6 +36,7 @@ Before any training question, ask the red-flag screen. Any "yes" means: write it
 | `competition_dates` | Swim meets, HYDROX events in the window | Taper and peak placement |
 | `plan_weeks`, `start_date` | ≥ 12 weeks; start Monday | Plan length |
 | `excluded_movements` | Movements the athlete must not do (clinician advice, pain, no equipment). Write each one in the plan's `language` **and** in English, plus the common gym names for it (e.g. `salto na caixa`, `box jump`), because the check matches substrings of exercise names | Checked mechanically |
+| `training_terms` | Which training terms the athlete already uses (RM, RIR, RPE, EMOM, AMRAP, for time, superset, deload); `[]` when none | How much the glossary teaches: a known term gets a short legend entry, an unknown one gets step-by-step how and an example (rules COM-1) |
 | `limits` | Anything else: sleep, work shifts, travel weeks | Deloads, scheduling |
 
 ## Value formats
@@ -49,7 +50,8 @@ Before any training question, ask the red-flag screen. Any "yes" means: write it
 - **`other_training`.** A list of objects `{"activity": "CrossFit", "days": ["Ter", "Qui"], "intensity": "hard", "minutes": 60}`; `[]` when none.
 - **`hydrox` when not done.** `{"does_it": false}` and every other `hydrox` key `null`; skip the `hydrox.format` question.
 - **`double_days` when none.** `{"days": [], "min_gap_h": null}`.
-- **`screening`.** `answers` holds one entry per screening question (`cardio`, `conditions`, `joint_injury`, `surgery_pregnancy`), each `"no"` or the athlete's words; `flags` lists every "yes"; `clearance` says who cleared what, or `null`.
+- **`screening`.** `answers` holds one entry per screening question (`cardio`, `conditions`, `joint_injury`, `surgery_pregnancy`), each `"no"` or the athlete's words; `flags` lists every "yes"; `clearance` says who cleared what, or `null`. For a knee condition, ask the athlete about each INJ-1 default the clinician may have cleared, one by one: squat and leg-press depth, lunge, thruster or wall ball, burpee, repeated jumps. Then record each one as cleared, restricted (with the range) or not discussed, e.g. `"physio: full-depth squat, leg press, lunge, thruster and jumps cleared; knee extension only 90-45°"`. A movement the athlete only tolerates ("no pain") is not cleared.
+- **`notes`.** Only what the athlete said or decided, and the fields left open with their reason ("does not know 1RM"). Method choices (the test format, the load scheme, the progression) belong to the coach under the rules, so they stay out of the profile: a choice written here reads to the coach and the validator as the athlete's request.
 - **`start_date`.** A Monday. When the athlete gives another day, propose the next Monday and confirm it.
 - **`plan_weeks`.** When a competition falls in the last two weeks of the window or within two weeks after it, propose extending `plan_weeks` so the event sits in the final week (the taper week) and confirm it.
 

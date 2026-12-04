@@ -28,11 +28,13 @@ LABELS = {
         "weeks": "semanas", "start": "início", "sessions_wk": "treinos/sem", "goal": "Objetivo",
         "how": "Como usar este plano", "scale": "Escala de intensidade", "schedule": "Sua semana-tipo",
         "phases": "Fases do ciclo", "week": "Semana", "weeks_cap": "Semanas", "deload": "DESCARGA",
-        "warmup": "Aquecimento", "cooldown": "Volta à calma", "rest": "desc.", "tempo": "cadência",
+        "warmup": "Aquecimento", "cooldown": "Volta à calma", "rest": "descanso", "tempo": "cadência",
         "rounds": "voltas", "tests": "Testes e métricas", "when": "Semanas", "subs": "Substituições",
         "if": "Se", "flags": "Pare e procure um profissional se", "refs": "Base científica",
         "min": "min", "footer": "Plano gerado por um agente e validado contra a sua ficha e a evidência citada. Não substitui avaliação médica ou de fisioterapeuta.",
-        "fmt": {"straight": "séries", "superset": "bi-set", "circuit": "circuito", "emom": "EMOM", "amrap": "AMRAP", "intervals": "intervalado"},
+        "fmt": {"straight": "séries normais", "superset": "exercícios alternados", "circuit": "circuito",
+                "emom": "a cada minuto (EMOM)", "amrap": "máximo de voltas no tempo (AMRAP)", "intervals": "intervalado"},
+        "glossary": "Como ler este plano", "gl_how": "Como fazer", "gl_example": "Exemplo",
         "mod": {"gym": "academia", "calisthenics": "calistenia", "circuit": "circuito", "mixed": "misto"},
         "eyebrow": "Plano de treino",
     },
@@ -44,7 +46,9 @@ LABELS = {
         "rounds": "rounds", "tests": "Tests and metrics", "when": "Weeks", "subs": "Substitutions",
         "if": "If", "flags": "Stop and see a professional if", "refs": "Evidence base",
         "min": "min", "footer": "Plan written by an agent and validated against your profile and the cited evidence. It does not replace a medical or physiotherapy assessment.",
-        "fmt": {"straight": "sets", "superset": "superset", "circuit": "circuit", "emom": "EMOM", "amrap": "AMRAP", "intervals": "intervals"},
+        "fmt": {"straight": "straight sets", "superset": "alternating exercises", "circuit": "circuit",
+                "emom": "every minute (EMOM)", "amrap": "most rounds in the time (AMRAP)", "intervals": "intervals"},
+        "glossary": "How to read this plan", "gl_how": "How to do it", "gl_example": "Example",
         "mod": {"gym": "gym", "calisthenics": "calisthenics", "circuit": "circuit", "mixed": "mixed"},
         "eyebrow": "Training plan",
     },
@@ -114,10 +118,22 @@ def build_html(plan, css):
       f'<div class="fact"><span class="n" style="font-size:10pt;white-space:nowrap">{e(fmt_date(plan["start_date"], lang))}</span>'
       f'<span class="l">{e(L["start"])}</span></div></div></section>')
 
-    w(f'<section><h2>{e(L["how"])}</h2><div class="card"><ul class="clean">')
+    if plan.get("glossary"):
+        # COM-1: every term the plan uses is explained before the first page that uses it.
+        w(f'<section><h2>{e(L["glossary"])}</h2>')
+        for g in plan["glossary"]:
+            name = f' <span class="gl-name">({e(g.get("name"))})</span>' if g.get("name") else ""
+            example = (f'<div class="gl-line"><b>{e(L["gl_example"])}:</b> {e(g["example"])}</div>'
+                       if g.get("example") else "")
+            w(f'<div class="card gl"><div class="gl-term">{e(g.get("term"))}{name}</div>'
+              f'<div class="gl-line">{e(g.get("meaning"))}</div>'
+              f'<div class="gl-line"><b>{e(L["gl_how"])}:</b> {e(g.get("how"))}</div>{example}</div>')
+        w("</section>")
+
+    # One card per instruction: a single long card breaks across pages and strands its padding on a blank page.
+    w(f'<section class="newpage"><h2>{e(L["how"])}</h2>')
     for item in plan.get("how_to_use") or []:
-        w(f"<li>{e(item)}</li>")
-    w("</ul></div>")
+        w(f'<div class="card how">{e(item)}</div>')
     if plan.get("intensity_scale"):
         w(f'<div class="card"><b>{e(L["scale"])}</b>')
         for row in plan["intensity_scale"]:
@@ -156,24 +172,42 @@ def build_html(plan, css):
         for ms in m.get("sessions") or []:
             s = sessions.get(ms.get("session"), {})
             mod = L["mod"].get(s.get("modality"), s.get("modality"))
-            w(f'<div class="session"><div class="session-head"><div class="d">{e(ms.get("day"))} · {e(ms.get("session"))}</div>'
+            # A .keep wrapper chains the session head, the warm-up and the first block's title to the first
+            # exercise's head (break-after: avoid), so a page break never strands a heading at a page bottom.
+            w(f'<div class="session"><div class="keep"><div class="session-head"><div class="d">{e(ms.get("day"))}</div>'
               f'<div class="n">{e(s.get("name"))}</div><div class="m">{e(mod)} · ~{e(s.get("duration_min"))} {e(L["min"])}</div></div>')
             if s.get("warmup"):
                 w(f'<div class="warm"><b>{e(L["warmup"])}:</b> {e(" · ".join(s["warmup"]))}</div>')
+            def ex_html(ex):
+                chips = [f'<span class="chip vol">{e(ex.get("sets"))} × {e(ex.get("reps"))}</span>',
+                         f'<span class="chip int">{e(ex.get("intensity"))}</span>']
+                if ex.get("rest_s"):
+                    chips.append(f'<span class="chip">{e(L["rest"])} {e(ex["rest_s"])} s</span>')
+                if ex.get("tempo"):
+                    chips.append(f'<span class="chip">{e(L["tempo"])} {e(ex["tempo"])}</span>')
+                note = f'<div class="note">{e(ex["notes"])}</div>' if ex.get("notes") else ""
+                # Name and chips stay together (.ex-head); a long note may continue on the next page.
+                return (f'<div class="ex"><div class="ex-head"><div class="en">{e(ex.get("name"))}</div>'
+                        f'<div class="chips">{"".join(chips)}</div></div>{note}</div>')
+
+            keep_open = True  # the .keep opened with the session head
             for block in ms.get("blocks") or []:
                 fmt = L["fmt"].get(block.get("format"), block.get("format"))
                 rounds = f' · {block["rounds"]} {L["rounds"]}' if block.get("rounds") else ""
+                exercises = block.get("exercises") or []
+                if not keep_open:
+                    w('<div class="keep">')
+                # Block title and first exercise stay inside .keep; the rest of the block follows
+                # in a continuation .block, so the nesting stays valid.
                 w(f'<div class="block"><div class="block-title">{e(block.get("name"))} '
                   f'<span class="fmt">· {e(fmt)}{e(rounds)}</span></div>')
-                for ex in block.get("exercises") or []:
-                    chips = [f'<span class="chip vol">{e(ex.get("sets"))} × {e(ex.get("reps"))}</span>',
-                             f'<span class="chip int">{e(ex.get("intensity"))}</span>']
-                    if ex.get("rest_s"):
-                        chips.append(f'<span class="chip">{e(L["rest"])} {e(ex["rest_s"])} s</span>')
-                    if ex.get("tempo"):
-                        chips.append(f'<span class="chip">{e(L["tempo"])} {e(ex["tempo"])}</span>')
-                    note = f'<div class="note">{e(ex["notes"])}</div>' if ex.get("notes") else ""
-                    w(f'<div class="ex"><div class="en">{e(ex.get("name"))}</div><div class="chips">{"".join(chips)}</div>{note}</div>')
+                if exercises:
+                    w(ex_html(exercises[0]))
+                w("</div></div>")
+                keep_open = False
+                if len(exercises) > 1:
+                    w('<div class="block cont">' + "".join(ex_html(ex) for ex in exercises[1:]) + "</div>")
+            if keep_open:
                 w("</div>")
             if s.get("cooldown"):
                 w(f'<div class="warm" style="padding-bottom:2.5mm"><b>{e(L["cooldown"])}:</b> {e(" · ".join(s["cooldown"]))}</div>')

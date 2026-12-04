@@ -31,8 +31,10 @@ The orchestration sits in the skill rather than in one subagent for two reasons:
 | `references/programming-rules.md` | yes | Numbered rules (`STR-1`, `LD-2`, …) that the plan cites and the validator grades |
 | `references/evidence.md` | yes | Distilled evidence base with citations; the only allowed source of `plan.references` |
 | `references/plan-schema.md` | yes | `plan.json` schema |
-| `scripts/check_plan.py` | yes | Mechanical checks: ≥ 12 weeks covered, every exercise has sets/reps/intensity/rest, excluded movements absent, deload spacing, rule IDs exist, athlete's days respected, session minutes add up, load steps ≤ 10%, knee notes for a knee history, test weeks |
+| `scripts/check_plan.py` | yes | Mechanical checks: ≥ 12 weeks covered, every exercise has sets/reps/intensity/rest, excluded movements absent, deload spacing, rule IDs exist, athlete's days respected, session minutes add up, load steps ≤ 10%, knee notes for a knee history, test weeks; plain language (COM-1: glossary for every abbreviation, no rule IDs, `[Inf]` or session keys in athlete text); EMOM rest, legs keeping 1 more rep in reserve (PRG-2), %1RM steps; warnings for bodyweight reps progressions (CAL-1) and weekly sets per pattern (LOAD-4) |
 | `scripts/render_pdf.py` | yes | `plan.json` to HTML to PDF (108 × 192 mm pages, a PDF outline entry per week) through a local headless Chromium; gated on the verdict |
+| `scripts/progression_table.py` | yes | Every exercise week by week; the validator grades LOAD-4, PRG-2, CAL-1 and LD-1 from it, and the coach reads it before handing back |
+| `scripts/plan_diff.py` | yes | Numeric diff of two `plan.json` versions; proves a revision round changed wording only |
 | `scripts/preview_pdf.py` | yes | Rasterizes the PDF pages for visual inspection (`uvx --with pymupdf`) |
 | `assets/plan.css` | yes | Phone-page design |
 | `agents/swim-hydrox-coach.md` | to `~/.claude/agents/` | Elite coach persona; writes and revises the plan |

@@ -36,6 +36,7 @@ Where a rule is `[Inf]`, its bound is a conservative default. A plan may depart 
 ### LOAD-1 Hard-day budget
 - Applies when: always.
 - Rule: count the high-intensity days in a week: dry-land days at RPE ≥ 8 or with a metabolic circuit, plus every fixed hard session in the profile (pool race-pace or threshold sets, HYDROX, CrossFit). That count is ≤ 3 in base phases and ≤ 4 at peak. Hard days are never 3 in a row.
+- When `swim.sessions.set_by` names a club, school or masters coach, the plan cannot know which pool days are hard and cannot schedule pool tests. Count the fixed non-pool hard sessions against the budget. Make every dry-land session that shares a day with the pool conditional: when that day's pool session was hard (race pace, threshold, a time trial), the dry-land session drops to its stated lighter version (RPE ≤ 7, no test, no metabolic circuit). Pool tests are taken in a window of weeks ("when the school times one, or ask the coach to time a 100 m"), not on a fixed day.
 - Basis: [Inf]; S43.
 
 ### LOAD-2 Interference spacing
@@ -54,7 +55,7 @@ Where a rule is `[Inf]`, its bound is a conservative default. A plan may depart 
 
 ### LOAD-4 Weekly progression cap
 - Applies when: always.
-- Rule: between consecutive non-deload weeks, the weekly hard-set count per movement pattern rises by no more than about 20%, and the load target by no more than 2-10% (or one 2.5 kg step). Only a test week between them allows a larger reset of loads; `check_plan.py` enforces the load cap.
+- Rule: between consecutive non-deload weeks, the weekly hard-set count per movement pattern rises by no more than about 20%, and the load target by no more than 2-10% (or one 2.5 kg step). Only a test week between them allows a larger reset of loads; `check_plan.py` enforces the load cap, on kg loads and on %1RM targets.
 - Basis: S28; [Inf].
 
 ## Strength, power, endurance
@@ -172,12 +173,13 @@ Where a rule is `[Inf]`, its bound is a conservative default. A plan may depart 
 ### INJ-1 Knee cartilage, patellofemoral pain or knee osteoarthritis
 - Applies when: the profile records any of these, a knee surgery, or knee pain on lunges, squats or jumps.
 - Rule:
+  - **Clinician clearance overrides a default, movement by movement.** Each default below holds unless `screening.clearance` names that movement (or its range) as cleared by a physician or physiotherapist; then the plan programs the cleared range, cites the clearance in the exercise note, and keeps every restriction the clinician did state (SAF-2). A clearance for one movement never clears another: full-depth squat says nothing about jumps. Tolerance the athlete reports without a clinician ("no pain") is not a clearance.
   - **Squat and leg press**: knee flexion limited to about 0-50° (box squat, short-range leg press). Knee extension machine only through 90-45°.
   - **Lunge**: replaced by a no-stride split squat (S88) or a lunge onto a ~10 cm platform (S89), depth-limited. A short step alone raised patellofemoral load in deep flexion (S89), so it is not a substitute. Step-up to a low box and reverse lunge are untested [Inf]. Sets are capped so form holds; stop at the first form fault or pain.
   - **Thruster or wall ball**: replaced by box-depth thruster or push press.
   - **Burpee**: step-out version, no jump.
   - **Jumps**: no repeated jumping or landings. Power comes from the no-jump options: fast concentric strength at 30-70% 1RM, sled or trap-bar from a static start, medicine-ball throws from standing or kneeling, eccentric cable work. All are labelled as untested in swimmers where so.
-  - **Every knee-loading exercise** has a note: the ranges are starting points for the physio, not cleared values.
+  - **Every knee-loading exercise** has a note. For a default range it says the range is a starting point for the physio, not a cleared value. For a cleared movement it names the clearance and the self-regulation cue: cut range or load at the first knee symptom, and check the knee 24 h later (pain, swelling).
   - The plan never tells the athlete to avoid exercise; exercise is core treatment.
 - Basis: S80, S81, S82, S83, S84, S85, S86, S87, S88, S89, S90, S91, S75, S10, S12.
 
@@ -223,7 +225,7 @@ Where a rule is `[Inf]`, its bound is a conservative default. A plan may depart 
   - %1RM with a week-1 test that produces the 1RM;
   - RPE/RIR.
 
-  Estimated 1RMs come only from sets of ≤ 10 reps. RIR targets on lower-body lifts are 1 rep more conservative than on upper-body lifts.
+  Estimated 1RMs come only from sets of ≤ 10 reps. RIR targets on lower-body lifts are 1 rep more conservative than on upper-body lifts; `check_plan.py` checks this per session.
 - Basis: S37, S38, S39, S40, S41, S42.
 
 ### LD-1 Deload
@@ -262,3 +264,14 @@ Where a rule is `[Inf]`, its bound is a conservative default. A plan may depart 
 - Applies when: always.
 - Rule: every athlete-facing claim of an effect matches `evidence.md` at its strength. The plan's notes say where evidence is thin (adults, HYDROX, injuries). `references` lists only `evidence.md` source lines, copied whole.
 - Basis: evidence.md.
+
+## Communication
+
+### COM-1 Plain language the athlete can execute alone
+- Applies when: always.
+- Rule: an athlete who has never heard a training term can run every session from the PDF alone.
+  - **Every exercise says how hard to go in plain words first.** Example: "pare quando ainda daria para fazer mais 3 repetições". The number or abbreviation (RIR 3, RPE 7, 80% do 1RM) follows in parentheses, so the athlete can learn it, and the validator can grade the load. An abbreviation never stands alone.
+  - **`glossary` explains every abbreviation and every training term the plan uses.** Abbreviations include RIR, RPE, 1RM, EMOM and CSS; training terms include superset, descarga and metcon. Each entry says what the term means and how to do it, step by step, with an example; a term listed in the profile's `training_terms` may get a short legend entry instead. `check_plan.py` rejects an abbreviation missing from `glossary`.
+  - **When loads come from a reserve-reps target or a test percentage,** `how_to_use` or `glossary` gives the procedure for finding the first load. Example: warm-up sets climbing in steps, then the first set that stops with the target reps left, with one worked example in kg.
+  - **No internal codes in athlete text.** Rule IDs belong only in `rule_ids`, and session keys only in the `session` fields: name a session by its day or name. The `[Inf]` tag is internal; say "isto é uma inferência, sem estudo direto" instead. Source IDs (`S##`) may follow a claim of an effect, and `how_to_use` explains once what they point to.
+- Basis: [Inf]: a prescription the athlete cannot decode is not executed as written.
