@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 import argparse
+import math
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import readiness
 
 FIX_FILE = re.compile(r"(review|user)-(\d+)-fix\.md")
 REVIEW_REPORT = re.compile(r"review-(\d+)\.md")
@@ -91,29 +94,110 @@ def suite_records(state):
     return ordered + ([final] if final.exists() else [])
 
 
-def covering_record(state, work):
+CUT_OFF_SIGNATURES = [
+    re.compile(r"critically low on memory"),
+    re.compile(r"Command timed out after"),
+    re.compile(r"\btimed out\b|\bexit(?: code| status)?[ :=]*124\b", re.I),
+]
+FAIL_COUNT = re.compile(r"\bfail(?:s|ed|ures?|ing)?\b[ :=]*(\d+)|(\d+)[ ]+fail(?:ed|ures?|ing)\b(?![ :=]*\d)", re.I)
+NOT_OK = re.compile(r"(?:(\d+)[ ]+)?\bnot ok\b", re.I)
+
+
+def failing(tests):
+    counts = [int(a or b) for a, b in FAIL_COUNT.findall(tests)]
+    not_ok = [count for count in NOT_OK.findall(tests)]
+    return any(counts) or any(count == "" or int(count) > 0 for count in not_ok)
+
+
+def outcome_of(values):
+    status = values.get("STATUS")
+    if status in ("GREEN", "DONE"):
+        return "GREEN"
+    notice = values.get("CUT_OFF", "")
+    if (status == "CUT_OFF" and any(signature.search(notice) for signature in CUT_OFF_SIGNATURES)
+            and not failing(values.get("TESTS", ""))):
+        return "CUT_OFF"
+    return "RED"
+
+
+def outcome(record):
+    values, _ = fields(Path(record))
+    return [outcome_of(values)]
+
+
+UNKNOWN_DURATION_FLOOR = 3600
+
+
+def suite_declarations():
+    try:
+        top = git("rev-parse", "--show-toplevel").strip()
+    except Unreadable:
+        top = "."
+    return readiness.suite_declarations(Path(top))
+
+
+def run_kind_refusal(values, declared_each):
+    run = values.get("RUN", "whole").strip("`").strip()
+    if run == "whole":
+        return None
+    kind, _, command = run.partition(" ")
+    if kind == "each" and command.strip():
+        if not declared_each:
+            return f"ran per file through {command.strip()}, and no test-each: is declared"
+        if command.strip() != declared_each:
+            return f"ran per file through {command.strip()}, not the declared test-each: {declared_each}"
+        return None
+    return f"ran {run}, neither the declared test nor the declared test-each"
+
+
+def whole_suite_greens(state, declared_each):
     for path in suite_records(state):
         values, _ = fields(path)
+        if values.get("STATUS") == "GREEN" and outcome_of(values) == "GREEN" \
+                and run_kind_refusal(values, declared_each) is None:
+            yield path, values
+
+
+def covering_record(state, work):
+    for path, values in whole_suite_greens(state, suite_declarations()["test-each"]):
         head = commit_of(values.get("HEAD", "")) if values.get("HEAD") else None
-        if values.get("STATUS") == "GREEN" and head and covers(head, work):
+        if head and covers(head, work):
             return path, values, head
     return None
+
+
+def duration(values):
+    match = re.fullmatch(r"`?(\d+)`?\s*s?", values.get("DURATION", ""))
+    return int(match.group(1)) if match else None
 
 
 def suite_gate(state, work):
     covering = covering_record(state, work)
     if covering:
-        path, _, head = covering
-        return [f"skip: {path.name} GREEN at {head[:7]}"]
+        path, values, head = covering
+        took = duration(values)
+        return [f"skip: {path.name} GREEN at {head[:7]}" + (f" in {took} s" if took is not None else "")]
     final = state / "suite-final.md"
     if not final.exists():
         return ["run: no suite-final.md"]
     values, _ = fields(final)
     if values.get("STATUS") != "GREEN":
         return [f"run: suite-final.md reads STATUS: {values.get('STATUS', 'none')}"]
+    refusal = run_kind_refusal(values, suite_declarations()["test-each"])
+    if refusal:
+        return [f"run: suite-final.md {refusal}"]
     if not values.get("HEAD"):
         return ["run: suite-final.md has no HEAD: line"]
     return [f"run: suite-final.md GREEN at {values['HEAD'][:7]}, WORK is {work[:7]}"]
+
+
+def time_limit(state):
+    suite = suite_declarations()
+    declared = float(suite["test-minutes"]) * 60 if suite["test-minutes-valid"] else None
+    measured = next((duration(values) for _, values in whole_suite_greens(state, suite["test-each"])
+                     if duration(values) is not None), None)
+    known = [seconds for seconds in (declared, measured) if seconds is not None]
+    return [f"TIME_LIMIT: {math.ceil(1.5 * max(known)) if known else UNKNOWN_DURATION_FLOOR}"]
 
 
 def suite_line(state, work):
@@ -127,6 +211,9 @@ def suite_line(state, work):
     values, _ = fields(final)
     status = values.get("STATUS", "none")
     at = values.get("HEAD", "no HEAD")[:7]
+    refusal = run_kind_refusal(values, suite_declarations()["test-each"]) if status == "GREEN" else None
+    if refusal:
+        return [f"full suite: GREEN — {values.get('TESTS', '')} (at {at}; {refusal}, so it covers no head)"]
     if status == "GREEN":
         return [f"full suite: GREEN — {values.get('TESTS', '')} (at {at}; WORK is {work[:7]}, not run at WORK)"]
     return [f"full suite: {status} — {values.get('TESTS', '')} (at {at})"]
@@ -287,19 +374,38 @@ BODY_BUDGET = 60_000
 OVERFLOW_MARKER = "<!-- run-spec:acceptance-overflow -->"
 OVERFLOW_FILE = re.compile(r"pr-comment-\d+\.md")
 ACCEPTANCE_HEADING = re.compile(r"#{2,} Acceptance")
+ARTIFACTS_START = "<!-- run-spec:criterion-artifacts -->"
+ARTIFACTS_END = "<!-- run-spec:criterion-artifacts-end -->"
+DEFERRED_PREFIX = "- [DEFERRED] "
+DEFERRED_LINE = re.compile(r"- \[DEFERRED\] (?P<criterion>.+?) — deferred-to-step-7: (?P<path>.+)")
+NOT_VERIFIED = "**Not verified**"
 
 
 def size(text):
     return len(text.encode("utf-8"))
 
 
-def acceptance_passes(lines):
-    start = next((i for i, line in enumerate(lines) if ACCEPTANCE_HEADING.fullmatch(line.strip())), None)
+def artifacts_range(lines):
+    start = next((i for i, line in enumerate(lines) if line.strip() == ARTIFACTS_START), None)
     if start is None:
-        return []
+        return range(0)
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].strip() == ARTIFACTS_END), len(lines) - 1)
+    return range(start - 1 if start and lines[start - 1].startswith("#") else start, end + 1)
+
+
+def acceptance_range(lines):
+    inside = artifacts_range(lines)
+    start = next((i for i, line in enumerate(lines)
+                  if i not in inside and ACCEPTANCE_HEADING.fullmatch(line.strip())), None)
+    if start is None:
+        return range(0)
     end = next((i for i in range(start + 1, len(lines))
                 if lines[i].startswith("COUNT:") or lines[i].startswith("#")), len(lines))
-    return [i for i in range(start + 1, end) if lines[i].startswith("- [PASS]")]
+    return range(start + 1, end)
+
+
+def acceptance_passes(lines):
+    return [i for i in acceptance_range(lines) if lines[i].startswith("- [PASS]")]
 
 
 def pack(moved, work):
@@ -357,9 +463,13 @@ def pr_fit(state, work):
         write(fitted_path, text)
         return []
     lines = text.split("\n")
+    section = size("\n".join(lines[i] for i in artifacts_range(lines)))
+    if section > BODY_BUDGET:
+        raise Unreadable(f"{source}: the Criterion artifacts section alone is over {BODY_BUDGET} bytes")
+    crowded = f", and its Criterion artifacts section takes {section} bytes" if section else ""
     passes = acceptance_passes(lines)
     if not passes:
-        raise Unreadable(f"{source}: over {BODY_BUDGET} bytes and no Acceptance PASS line to move out")
+        raise Unreadable(f"{source}: over {BODY_BUDGET} bytes and no Acceptance PASS line to move out{crowded}")
     remaining = size(text)
     for count in range(1, len(passes) + 1):
         remaining -= size(lines[passes[-count]]) + 1
@@ -376,7 +486,7 @@ def pr_fit(state, work):
         if size(fitted) <= BODY_BUDGET:
             break
     else:
-        raise Unreadable(f"{source}: over {BODY_BUDGET} bytes with every Acceptance PASS line moved out")
+        raise Unreadable(f"{source}: over {BODY_BUDGET} bytes with every Acceptance PASS line moved out{crowded}")
     names = [f"pr-comment-{number}.md" for number in range(1, len(parts) + 1)]
     for number, (name, part) in enumerate(zip(names, parts), 1):
         write(state / name, overflow_text(number, work, part))
@@ -384,8 +494,68 @@ def pr_fit(state, work):
     return ["comments: " + " ".join(names)]
 
 
-STATE_COMMANDS = {"untriaged": untriaged, "triage-totals": triage_totals, "owner-requests": owner_requests}
-WORK_COMMANDS = {"suite-gate": suite_gate, "suite-line": suite_line, "capped": capped, "pr-fit": pr_fit}
+def normalized(text):
+    return "\n".join(line.rstrip() for line in text.strip("\n").split("\n")).strip()
+
+
+def artifact_text(path, state, work):
+    if Path(path).is_absolute():
+        if not Path(path).resolve().is_relative_to(state.resolve()):
+            return None, "not a path in WORK or under $STATE"
+        try:
+            return Path(path).read_text(encoding="utf-8"), None
+        except (OSError, UnicodeDecodeError):
+            return None, "no such file under $STATE"
+    shown = subprocess.run(["git", "show", f"{work}:{path}"], capture_output=True, text=True, errors="replace")
+    if shown.returncode != 0:
+        return None, "no such file at WORK"
+    return shown.stdout, None
+
+
+def pr_deferred(state, work):
+    source = state / "pr-body.md"
+    lines = read(source).split("\n")
+    deferred = [i for i in acceptance_range(lines) if lines[i].startswith(DEFERRED_PREFIX)]
+    if not deferred:
+        return []
+    fitted = read(state / "pr-body-fitted.md").split("\n")
+    published = normalized("\n".join(fitted[i] for i in artifacts_range(fitted)))
+    out, missed, dropped = [], [], set()
+    for i in deferred:
+        match = DEFERRED_LINE.fullmatch(lines[i].rstrip())
+        if match:
+            criterion, path = match["criterion"], match["path"].strip().strip("`").strip()
+            content, reason = artifact_text(path, state, work)
+        else:
+            criterion, path = lines[i][len(DEFERRED_PREFIX):].split(" — ", 1)[0].strip(), "-"
+            content, reason = None, "the DEFERRED line names no file"
+        if reason is None and (not normalized(content) or normalized(content) not in published):
+            reason = "its content is not in the PR body's Criterion artifacts section"
+        if reason is None:
+            lines[i] = (f"- [PASS] {criterion} — the content of `{path}` is in this body's "
+                        "Criterion artifacts section (step 7)")
+            out.append(f"pass: {path}")
+        else:
+            dropped.add(i)
+            missed.append(f"- {criterion} — PR-content criterion: {path}: {reason}")
+            out.append(f"not verified: {path}: {reason}")
+    if missed:
+        heading = next((i for i, line in enumerate(lines) if line.strip() == NOT_VERIFIED), None)
+        if heading is None:
+            end = acceptance_range(lines).stop
+            at = end if end < len(lines) and lines[end].startswith("COUNT:") else end - 1
+            lines[at] = "\n".join([lines[at], NOT_VERIFIED, *missed])
+        else:
+            if heading + 1 < len(lines) and lines[heading + 1].strip() == "- none":
+                dropped.add(heading + 1)
+            lines[heading] = "\n".join([lines[heading], *missed])
+    write(source, "\n".join(line for i, line in enumerate(lines) if i not in dropped))
+    return out
+
+
+STATE_COMMANDS = {"time-limit": time_limit, "untriaged": untriaged, "triage-totals": triage_totals, "owner-requests": owner_requests}
+WORK_COMMANDS = {"suite-gate": suite_gate, "suite-line": suite_line, "capped": capped, "pr-fit": pr_fit,
+                 "pr-deferred": pr_deferred}
 
 
 def main():
@@ -397,12 +567,16 @@ def main():
         command.add_argument("work")
     for name in STATE_COMMANDS:
         sub.add_parser(name).add_argument("state")
+    sub.add_parser("outcome").add_argument("record")
     args = parser.parse_args()
     try:
-        state = state_dir(args.state)
-        if args.command in STATE_COMMANDS:
+        if args.command == "outcome":
+            out = outcome(args.record)
+        elif args.command in STATE_COMMANDS:
+            state = state_dir(args.state)
             out = STATE_COMMANDS[args.command](state)
         else:
+            state = state_dir(args.state)
             work = commit_of(args.work)
             if not work:
                 raise Unreadable(f"{args.work}: not a commit")
