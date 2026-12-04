@@ -113,20 +113,23 @@ with tempfile.TemporaryDirectory() as tmp:
         '- [PASS] "prints ok" — `python3 tool.py` → ok (A)', "scope-creep:", "- none", "HEAD: abc1234"]},
         Acceptance="COUNT: 0 blocking, 0 unverified, 1 deferred")
     assert verdict(route(deferred_round, tmp)) == ("0", "0", "clean")
-    report_path = Path(tmp) / "review-1.md"
-    report_path.write_text(deferred_round)
     import findings as findings_module
-    reported, unreadable = findings_module.reported_findings(report_path)
-    assert unreadable == {} and reported["Acceptance"] == {}, (reported, unreadable)
+    state_dir = Path(tmp) / "state"
+    state_dir.mkdir()
+    report_path = state_dir / "review-1.md"
+    fix_path = state_dir / "review-1-fix.md"
+    report_path.write_text(deferred_round)
+    assert findings_module.state_findings(state_dir) == ([], []), findings_module.state_findings(state_dir)
 
     deferred_and_fail = report(findings={"Acceptance": [
         DEFERRED_LINE, '- [FAIL] "clear resets ids" — `python3 todo.py clear` → ids reused (A)']},
         Acceptance="COUNT: 1 blocking, 0 unverified, 1 deferred")
     assert verdict(route(deferred_and_fail, tmp)) == ("1", "0", "blocking")
     report_path.write_text(deferred_and_fail)
-    reported, unreadable = findings_module.reported_findings(report_path)
-    assert unreadable == {} and list(reported["Acceptance"]) == ["A1"], (reported, unreadable)
-    assert reported["Acceptance"]["A1"].text.startswith("[FAIL]"), reported
+    fix_path.write_text("STATUS: GREEN\nFINDINGS:\n- A1 fixed — ids no longer reused\n")
+    found, problems = findings_module.state_findings(state_dir)
+    assert problems == [] and [(f.axis, f.outcome) for f in found] == [("acceptance", "fixed")], (found, problems)
+    assert found[0].text.startswith("[FAIL]"), found
 
     failure_free = report(Acceptance="COUNT: 0 blocking, 0 unverified, x deferred")
     bad = route(failure_free, tmp)

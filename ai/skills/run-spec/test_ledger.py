@@ -416,8 +416,32 @@ with tempfile.TemporaryDirectory() as tmp:
         "Criterion artifacts section",
         '- "the list is in the PR" — PR-content criterion: docs/missing.md: no such file at WORK'], not_verified
 
+    deferred_body(state, [f"- [DEFERRED] {TABLE_CRITERION} — deferred-to-step-7: `docs/alignment-table.md`",
+                          '- [DEFERRED] "the list is in the PR" — deferred-to-step-7: docs/list.md (A)',
+                          '- [DEFERRED] "the PR says why" — no path given'],
+                  artifacts(("docs/alignment-table.md", TABLE.rstrip("\n"))))
+    body_text = (state / "pr-body.md").read_text(encoding="utf-8")
+    (state / "pr-body.md").write_text(body_text.replace("**Not verified**\n- none\n", ""), encoding="utf-8")
+    assert lines(ledger(repo, "pr-fit", str(state), "HEAD")) == []
+    assert lines(ledger(repo, "pr-deferred", str(state), "HEAD")) == [
+        "pass: docs/alignment-table.md",
+        "not verified: docs/list.md (A): no such file at WORK",
+        "not verified: -: the DEFERRED line names no file"]
+    rewritten = (state / "pr-body.md").read_text(encoding="utf-8")
+    assert "- [DEFERRED]" not in rewritten, rewritten
+    after_count = rewritten.split("COUNT: 0 blocking, 0 unverified, 1 deferred\n")[1].splitlines()
+    assert after_count[:3] == [
+        "**Not verified**",
+        '- "the list is in the PR" — PR-content criterion: docs/list.md (A): no such file at WORK',
+        '- "the PR says why" — PR-content criterion: -: the DEFERRED line names no file'], after_count
+
+    crowded = artifacts(("docs/alignment-table.md", "t" * 40_000))
+    deferred_body(state, [verdict("PASS", 1), deferred_line], crowded + "\n## Later\n" + "w" * 30_000)
+    result = ledger(repo, "pr-fit", str(state), "HEAD")
+    assert result.returncode == 2 and "Criterion artifacts section" in result.stderr, result.stderr
+
     deferred_body(state, [deferred_line], artifacts(("docs/alignment-table.md", TABLE.rstrip("\n"))))
-    (state / "pr-body-fitted.md").unlink()
+    assert not (state / "pr-body-fitted.md").exists()
     result = ledger(repo, "pr-deferred", str(state), "HEAD")
     assert result.returncode == 2 and result.stdout == "" and "pr-body-fitted.md" in result.stderr, result
 

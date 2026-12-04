@@ -289,7 +289,8 @@ OVERFLOW_FILE = re.compile(r"pr-comment-\d+\.md")
 ACCEPTANCE_HEADING = re.compile(r"#{2,} Acceptance")
 ARTIFACTS_START = "<!-- run-spec:criterion-artifacts -->"
 ARTIFACTS_END = "<!-- run-spec:criterion-artifacts-end -->"
-DEFERRED_LINE = re.compile(r"- \[DEFERRED\] (?P<criterion>.+) — deferred-to-step-7: (?P<path>\S+)")
+DEFERRED_PREFIX = "- [DEFERRED] "
+DEFERRED_LINE = re.compile(r"- \[DEFERRED\] (?P<criterion>.+?) — deferred-to-step-7: (?P<path>.+)")
 NOT_VERIFIED = "**Not verified**"
 
 
@@ -378,9 +379,10 @@ def pr_fit(state, work):
     section = size("\n".join(lines[i] for i in artifacts_range(lines)))
     if section > BODY_BUDGET:
         raise Unreadable(f"{source}: the Criterion artifacts section alone is over {BODY_BUDGET} bytes")
+    crowded = f", and its Criterion artifacts section takes {section} bytes" if section else ""
     passes = acceptance_passes(lines)
     if not passes:
-        raise Unreadable(f"{source}: over {BODY_BUDGET} bytes and no Acceptance PASS line to move out")
+        raise Unreadable(f"{source}: over {BODY_BUDGET} bytes and no Acceptance PASS line to move out{crowded}")
     remaining = size(text)
     for count in range(1, len(passes) + 1):
         remaining -= size(lines[passes[-count]]) + 1
@@ -397,7 +399,7 @@ def pr_fit(state, work):
         if size(fitted) <= BODY_BUDGET:
             break
     else:
-        raise Unreadable(f"{source}: over {BODY_BUDGET} bytes with every Acceptance PASS line moved out")
+        raise Unreadable(f"{source}: over {BODY_BUDGET} bytes with every Acceptance PASS line moved out{crowded}")
     names = [f"pr-comment-{number}.md" for number in range(1, len(parts) + 1)]
     for number, (name, part) in enumerate(zip(names, parts), 1):
         write(state / name, overflow_text(number, work, part))
@@ -426,15 +428,20 @@ def artifact_text(path, state, work):
 def pr_deferred(state, work):
     source = state / "pr-body.md"
     lines = read(source).split("\n")
-    deferred = [(i, match) for i in acceptance_range(lines) if (match := DEFERRED_LINE.fullmatch(lines[i].rstrip()))]
+    deferred = [i for i in acceptance_range(lines) if lines[i].startswith(DEFERRED_PREFIX)]
     if not deferred:
         return []
     fitted = read(state / "pr-body-fitted.md").split("\n")
     published = normalized("\n".join(fitted[i] for i in artifacts_range(fitted)))
     out, missed, dropped = [], [], set()
-    for i, match in deferred:
-        criterion, path = match["criterion"], match["path"]
-        content, reason = artifact_text(path, state, work)
+    for i in deferred:
+        match = DEFERRED_LINE.fullmatch(lines[i].rstrip())
+        if match:
+            criterion, path = match["criterion"], match["path"].strip().strip("`").strip()
+            content, reason = artifact_text(path, state, work)
+        else:
+            criterion, path = lines[i][len(DEFERRED_PREFIX):].split(" — ", 1)[0].strip(), "-"
+            content, reason = None, "the DEFERRED line names no file"
         if reason is None and (not normalized(content) or normalized(content) not in published):
             reason = "its content is not in the PR body's Criterion artifacts section"
         if reason is None:
@@ -448,10 +455,13 @@ def pr_deferred(state, work):
     if missed:
         heading = next((i for i, line in enumerate(lines) if line.strip() == NOT_VERIFIED), None)
         if heading is None:
-            raise Unreadable(f"{source}: no {NOT_VERIFIED} line to list a PR-content criterion under")
-        if heading + 1 < len(lines) and lines[heading + 1].strip() == "- none":
-            dropped.add(heading + 1)
-        lines[heading] = "\n".join([lines[heading], *missed])
+            end = acceptance_range(lines).stop
+            at = end if end < len(lines) and lines[end].startswith("COUNT:") else end - 1
+            lines[at] = "\n".join([lines[at], NOT_VERIFIED, *missed])
+        else:
+            if heading + 1 < len(lines) and lines[heading + 1].strip() == "- none":
+                dropped.add(heading + 1)
+            lines[heading] = "\n".join([lines[heading], *missed])
     write(source, "\n".join(line for i, line in enumerate(lines) if i not in dropped))
     return out
 
