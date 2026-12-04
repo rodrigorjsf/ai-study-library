@@ -126,6 +126,15 @@ OUTCOME_RECORDS = {
     "command-timeout.md": ("CUT_OFF", (
         "STATUS: CUT_OFF\nWAVE: final\nTESTS: npm test → 120 passed so far\n"
         "CUT_OFF: timeout: exit 124 after 3600s\n")),
+    "no-commas.md": ("CUT_OFF", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: node --test → tests 806 pass 806 fail 0\n"
+        f"CUT_OFF: {REAPER_NOTICE}\n")),
+    "no-commas-failed.md": ("CUT_OFF", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: node --test → tests 806 passed 806 failed 0\n"
+        f"CUT_OFF: {REAPER_NOTICE}\n")),
+    "two-failed.md": ("RED", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: pytest → 40 passed, 2 failed\n"
+        f"CUT_OFF: {REAPER_NOTICE}\n")),
     "repair-06-run2.md": ("RED", (
         "STATUS: CUT_OFF\nWAVE: 06\nTESTS: node --test → tests 1541, pass 1534, fail 2, cancelled 0\n"
         f"CUT_OFF: {REAPER_NOTICE}\n")),

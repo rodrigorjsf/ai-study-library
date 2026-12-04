@@ -96,7 +96,7 @@ CUT_OFF_SIGNATURES = [
     re.compile(r"Command timed out after"),
     re.compile(r"\btimed out\b|\bexit(?: code| status)?[ :=]*124\b", re.I),
 ]
-FAIL_COUNT = re.compile(r"\bfail(?:s|ed|ures?|ing)?\b[ :=]*(\d+)|(\d+)[ ]+fail(?:s|ed|ures?|ing)?\b", re.I)
+FAIL_COUNT = re.compile(r"\bfail(?:s|ed|ures?|ing)?\b[ :=]*(\d+)|(\d+)[ ]+fail(?:ed|ures?|ing)\b(?![ :=]*\d)", re.I)
 NOT_OK = re.compile(r"(?:(\d+)[ ]+)?\bnot ok\b", re.I)
 
 

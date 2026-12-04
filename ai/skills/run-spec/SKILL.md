@@ -130,7 +130,7 @@ Then run ORACLE and sort each branch matching `WORK--*` into the first class tha
 
 Then, in this order:
 1. **Dead MAIN-side agent.** When `$STATE/main-owner` exists, the agent it names never returned, whether or not it left MAIN dirty. Delete the marker, then re-run that agent by its record:
-   - `wave-<m>.md`, still missing → when finished orphans remain, item 2 re-runs it. Otherwise spawn `wave-integrator` in repair mode (`WAVE: <m>`, `MERGE` and `DISCARD` empty, and the keys of the red-base spawn), so the suite runs on what it merged, and write its block to `$STATE/wave-<m>.md`. `STATUS: RED` → halt as 5d does.
+   - `wave-<m>.md`, still missing → when finished orphans remain, item 2 re-runs it. Otherwise spawn `wave-integrator` in repair mode (`WAVE: <m>`, `MERGE` and `DISCARD` empty, and the keys of the red-base spawn), so the suite runs on what it merged, and write its block to `$STATE/wave-<m>.md`. Route it on `LEDGER outcome` as 5d does.
    - `repair-NN.md` → the red-base rule above has re-run it.
    - `suite-final.md` → the Suite gate rule above has re-run it.
    - `triage-<t>.md` → item 4 re-runs it.
@@ -297,7 +297,7 @@ Go to step 7 when:
 
 The **remaining findings** are the lines of the last `review-<N>-fix.md` that are not `fixed`, including every `needs-human` line, that fixer's status when `LEDGER outcome` of its record prints `RED` (never a cut-off fixer, whose record prints `CUT_OFF`), and the FAIL and UNVERIFIED lines of the newest Acceptance (step 7).
 
-Done when a review is clean, or a stop condition above holds after the last fixer and its triage have returned, or the Suite gate returned `STATUS: RED`.
+Done when a review is clean, or a stop condition above holds after the last fixer and its triage have returned, or the Suite gate halted the run.
 
 ## 7. Publish and report
 
