@@ -192,6 +192,10 @@ with tempfile.TemporaryDirectory() as tmp:
     head = commit(repo, "a", "Ticket: #1")
     whole_suite(state, "suite-final.md", "GREEN", head, "RUN: whole\nDURATION: 1860\n")
     assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == [f"skip: suite-final.md GREEN at {head[:7]} in 1860 s"]
+    for written in ("1860 s", "`1860`", "1860s"):
+        whole_suite(state, "suite-final.md", "GREEN", head, f"DURATION: {written}\n")
+        assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == [
+            f"skip: suite-final.md GREEN at {head[:7]} in 1860 s"], written
     whole_suite(state, "suite-final.md", "GREEN", head, "DURATION: about half an hour\n")
     assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == [f"skip: suite-final.md GREEN at {head[:7]}"]
 
@@ -207,6 +211,8 @@ with tempfile.TemporaryDirectory() as tmp:
     whole_suite(state, "suite-final.md", "GREEN", head, "RUN: each npx jest\n")
     assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == [
         "run: suite-final.md ran per file through npx jest, not the declared test-each: npx vitest run"]
+    whole_suite(state, "suite-final.md", "GREEN", head, "RUN: `each npx vitest run`\n")
+    assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == skip, "backticks copied from the template"
     whole_suite(state, "suite-final.md", "GREEN", head, "RUN: split\n")
     assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == [
         "run: suite-final.md ran split, neither the declared test nor the declared test-each"]
@@ -215,7 +221,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert lines(ledger(repo, "suite-line", str(state), "HEAD")) == [
         f"full suite: GREEN — 400 passed (at {head[:7]}; ran split, neither the declared test nor the declared "
         "test-each, so it covers no head)"], "an improvised split never covers"
-    for kind in ("RUN: whole\n", ""):
+    for kind in ("RUN: whole\n", "", "RUN: `whole`\n"):
         whole_suite(state, "suite-final.md", "GREEN", head, kind)
         assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == skip, kind
 
@@ -280,6 +286,8 @@ for key in ("test-each: ", "test-minutes: ", "wraps-test: "):
     assert key in check_commands, key
 assert "CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP" in check_commands and "Cursor" in check_commands
 assert "`time-limit`" in ledger_row and "`DURATION:`" in ledger_row and "`RUN:`" in ledger_row
+state_reads_row = next(row for row in readme_text.splitlines() if row.startswith("| STATE reads |"))
+assert "reads only STATE files and `git log`" not in state_reads_row and "docs/agents/run-spec.md" in state_reads_row
 suite_row = next(row for row in readme_text.splitlines() if row.startswith("| Suite declarations |"))
 assert "CLAUDECODE" in suite_row and "CURSOR_AGENT" in suite_row
 
@@ -526,6 +534,8 @@ for agent in ("wave-integrator.md", "review-fixer.md"):
     assert "**Per file only through `TEST_EACH`.**" in agent_text, agent
     assert "DURATION: <" in agent_text and "RUN: <" in agent_text, agent
     assert "the declared per-file runner" not in agent_text, agent
+    assert ("For a run through `TEST_EACH`, the floor bounds the whole run, summed over its chunks, never one chunk, "
+            "and `CUT_OFF_RETRY` keeps every chunk in the foreground.") in agent_text, agent
 assert "the declared `TEST` exactly as given and unfiltered, or one file per chunk through `TEST_EACH`" in (
     KIT / "agents/wave-integrator.md").read_text()
 step_one = skill_text.split("\n## 1. ")[1].split("\n## 2. ")[0]

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import argparse
-import importlib.util
 import math
 import re
 import subprocess
@@ -8,6 +7,8 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import readiness
 
 FIX_FILE = re.compile(r"(review|user)-(\d+)-fix\.md")
 REVIEW_REPORT = re.compile(r"review-(\d+)\.md")
@@ -127,23 +128,16 @@ def outcome(record):
 UNKNOWN_DURATION_FLOOR = 3600
 
 
-def readiness():
-    spec = importlib.util.spec_from_file_location("readiness", Path(__file__).resolve().parent / "readiness.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def suite_declarations():
     try:
         top = git("rev-parse", "--show-toplevel").strip()
     except Unreadable:
         top = "."
-    return readiness().suite_declarations(Path(top))
+    return readiness.suite_declarations(Path(top))
 
 
 def run_kind_refusal(values, declared_each):
-    run = values.get("RUN", "whole")
+    run = values.get("RUN", "whole").strip("`").strip()
     if run == "whole":
         return None
     kind, _, command = run.partition(" ")
@@ -173,8 +167,8 @@ def covering_record(state, work):
 
 
 def duration(values):
-    raw = values.get("DURATION", "")
-    return int(raw) if raw.isdigit() else None
+    match = re.fullmatch(r"`?(\d+)`?\s*s?", values.get("DURATION", ""))
+    return int(match.group(1)) if match else None
 
 
 def suite_gate(state, work):

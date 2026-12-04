@@ -97,13 +97,19 @@ def suite_report_lines(suite, environ):
     else:
         lines.append("test-minutes: missing")
     lines += [f"wraps-test: declared ({wrap})" for wrap in wraps] or ["wraps-test: missing"]
-    reaper_disabled = environ.get(REAP_VARIABLE, "") not in ("", "0")
-    if environ.get("CLAUDECODE") == "1" and minutes and float(minutes) > FOREGROUND_MINUTES and not reaper_disabled:
+    if reaper_warned(suite, environ):
         lines.append(f"warning: the declared suite takes {minutes} minutes, longer than one {FOREGROUND_MINUTES}-minute "
                      f"foreground chunk, and Claude Code was not started with {REAP_VARIABLE}=1: its low-memory reaper "
-                     "can cut off a background suite run. Start Claude Code with it in its environment, or declare "
-                     "test-each")
+                     "can cut off a background suite run. Start Claude Code with it in its environment"
+                     + ("" if each else ", or declare test-each"))
     return lines
+
+
+def reaper_warned(suite, environ):
+    _, minutes, _ = suite_value_lines(suite)
+    reaper_disabled = environ.get(REAP_VARIABLE, "") not in ("", "0")
+    return environ.get("CLAUDECODE") == "1" and bool(minutes) and float(minutes) > FOREGROUND_MINUTES \
+        and not reaper_disabled
 
 
 def find_recipe(repo):
@@ -164,6 +170,8 @@ def render(spec, commands, suite, recipe, surface):
     summary += f"; app recipe {recipe}" if recipe else "; no app recipe"
     surface_state, surface_lines = surface
     summary += f"; surface {surface_state}"
+    if reaper_warned(suite, os.environ):
+        summary += "; reaper warning"
     lines = [summary, "### Check commands"]
     lines += [f"- {key}: declared ({commands[key]})" if key in commands else f"- {key}: missing" for key in CHECK_KEYS]
     lines += [f"- {line}" for line in suite_report_lines(suite, os.environ)]

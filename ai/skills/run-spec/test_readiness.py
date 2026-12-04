@@ -211,9 +211,16 @@ with tempfile.TemporaryDirectory() as tmp:
 
 REAPER_WARNING = ("warning: the declared suite takes 31 minutes, longer than one 10-minute foreground chunk, and "
                   "Claude Code was not started with CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1: its low-memory "
-                  "reaper can cut off a background suite run. Start Claude Code with it in its environment, or "
-                  "declare test-each")
+                  "reaper can cut off a background suite run. Start Claude Code with it in its environment")
 CLAUDE_ENV = {**ENV, "CLAUDECODE": "1"}
+NO_EACH = SUITE_DECLARED.replace("test-each: npx vitest run\n", "")
+assert suite_section(NO_EACH, CLAUDE_ENV)[-1] == REAPER_WARNING + ", or declare test-each", "test-each not declared"
+with tempfile.TemporaryDirectory() as tmp:
+    repo = new_repo(tmp, {RUN_SPEC_FILE: SUITE_DECLARED})
+    summary, _ = sections_of(repo, "#6", CLAUDE_ENV)
+    assert summary.endswith("; surface unchecked; reaper warning"), summary
+    summary, _ = sections_of(repo, "#6", ENV)
+    assert summary.endswith("; surface unchecked"), summary
 assert suite_section(SUITE_DECLARED, CLAUDE_ENV)[-1] == REAPER_WARNING, suite_section(SUITE_DECLARED, CLAUDE_ENV)
 assert suite_section(SUITE_DECLARED, {**CLAUDE_ENV, REAP_VARIABLE: ""})[-1] == REAPER_WARNING, "empty counts as unset"
 assert suite_section(SUITE_DECLARED, {**CLAUDE_ENV, REAP_VARIABLE: "0"})[-1] == REAPER_WARNING, "0 counts as unset"
