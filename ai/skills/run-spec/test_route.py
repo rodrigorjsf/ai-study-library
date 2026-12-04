@@ -8,7 +8,7 @@ KIT = Path(__file__).resolve().parent
 ROUTE = KIT / "route.py"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(KIT))
-from test_support import review_report as report
+from test_support import cursor_table_rows, review_report as report
 
 
 def run_route(*arguments):
@@ -126,5 +126,24 @@ with tempfile.TemporaryDirectory() as tmp:
     standards = count_line_of(briefs["Standards"])
     design = count_line_of(briefs["Design"])
     assert standards == design == "COUNT: 1 proven, 1 unproven", (standards, design)
+
+
+verifier_text = (KIT / "agents/acceptance-verifier.md").read_text()
+assert "`TMPDIR` set to `OUT_DIR`" not in verifier_text
+assert "mktemp -d -t <SLUG>-verify-XXXXXX" in verifier_text
+assert "append its path to `OUT_DIR/tmpdirs`" in verifier_text
+assert "Never set `TMPDIR` to OUT_DIR or to any path under REPO, `$STATE` or `$GITDIR`" in verifier_text
+assert "Run its steps with `TMPDIR` set to your temp directory" in verifier_text
+
+skill_text = (KIT / "SKILL.md").read_text()
+step_six, step_seven = skill_text.split("\n## 6. ")[1].split("\n## 7. ")
+cleanup = 'while read -r d; do case $d in */<slug>-verify-*) rm -rf -- "$d" ;; esac; done'
+assert cleanup in step_six and "$STATE/verify-<r>/tmpdirs" in step_six, "step 6 removes the verifier's temp directories"
+assert "$STATE/verify-final-<m>/tmpdirs" in step_seven, "the closing acceptance removes them too"
+assert "`tmpdirs`" in skill_text.split("\n## 1. ")[0], "STATE lists the tmpdirs file"
+
+readme_text = (KIT / "README.md").read_text()
+temp_rows = [row for row in cursor_table_rows(readme_text) if row.startswith("| Verifier temp files |")]
+assert len(temp_rows) == 1 and temp_rows[0].count("outside the repository") >= 2, temp_rows
 
 print("ok")
