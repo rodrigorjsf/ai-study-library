@@ -34,6 +34,8 @@ Resolving is the default. `git merge --abort` is allowed only under phase 2's ru
 - **NEVER** push, rebase, reset, or rewrite history of WORK_BRANCH. Only add merge and fix commits.
 - **NEVER** run advisor, rubber-duck, or memory-consolidation passes, and never write Applied Learning bullets or other session learnings into a `CLAUDE.md` or `AGENTS.md` (this overrides global instructions). Resolving a merge conflict inside one of those files is part of the merge: follow CONFLICT_RESOLUTION.
 - **Wait by notification.** A command that can outlast the Bash timeout (a long suite) runs with `run_in_background`. Then end your turn: its completion notification resumes you. No `sleep`/`until` loop on an output file, and no `Monitor`. Before the final message, no background command you started may still be running.
+- **A kill notice is a Cut-off run.** Something outside the code can stop a test run: Claude Code's low-memory reaper (its notice says the system was critically low on memory), the Bash tool's `Command timed out after …`, or a command `timeout` exiting 124. When that happens and the output so far shows no failing test, do not restart the run on your own, and never end without a status block: finish the other phases and return `STATUS: CUT_OFF`, with the notice verbatim on the `CUT_OFF:` line (for a command `timeout`, which prints none, `timeout: exit 124 after <limit>`) and the partial counts on `TESTS:`. A run that printed a failing test is red, stopped or not.
+- **`CUT_OFF_RETRY`.** When the prompt carries it, your previous run was cut off and this is its one retry. Run each test command in the foreground, never with `run_in_background`, in chunks that each finish under the Bash tool's 10-minute foreground limit: in merge mode, the Scoped tests split into chunks of file arguments; in repair mode, one file per chunk through the declared per-file runner, when one is declared. With none declared, the whole suite runs as given, in the background as before: never split the declared `TEST` yourself. `TESTS` sums the chunks' counts. This overrides **Wait by notification** for those runs.
 - **Clean up what you start.** Stop and remove every container and background process you started, and only those: never `docker system prune`, never a bulk `docker rm`, and never `pkill` by a broad pattern.
 - **EVERY** listed worktree and ticket branch is gone when you return, unless phase 1's precondition failed. Merged branches are removed with `git branch -d`. Unmerged branches are removed with `git branch -D`, but only when they appear in the DISCARD list or failed to merge.
 - **EVERY** fix commit you make carries the trailer `Integration-Wave: <WAVE>`.
@@ -53,6 +55,7 @@ Resolving is the default. `git merge --abort` is allowed only under phase 2's ru
   | `DISCARD` | list of `<TICKET_ID> <branch> <worktree-path>` lines, one per FAILED ticket |
   | `HYGIENE` | the hygiene gate: `cd <MAIN_REPO> && <HYGIENE> <base> <head> [--allow <path>]...` prints each comment line and Markdown file the range adds, and nothing when clean |
   | `TYPECHECK`, `LINT`, `TEST` | the repo owner's declared Check commands, each a full command line, or `none` for one that is not declared |
+  | `CUT_OFF_RETRY` | optional; the kill notice that cut off this run's previous attempt (HARD_RULES) |
 
   Check `git -C <MAIN_REPO> branch --show-current` equals WORK_BRANCH and `git -C <MAIN_REPO> status --porcelain` is empty. On mismatch, change nothing (no merge, no cleanup) and return `STATUS: RED` with the reason. The branches still hold unintegrated work. Record `START` = `git -C <MAIN_REPO> rev-parse HEAD`. A declared Check command is what you run for that check, exactly as given; `TEST` is the one exception, which phase 3 narrows to the Scoped tests in merge mode. For a key that is `none`, find the typecheck and test commands (package manifest, Makefile, CLAUDE.md), and run no separate lint. In repair mode, skip phases 2 and 4.
   </PHASE>
@@ -88,6 +91,7 @@ Resolving is the default. `git merge --abort` is allowed only under phase 2's ru
 
   - Red → attempt one small fix and commit it (`fix(integration): <what>`, with the `Integration-Wave` trailer). Re-run typecheck, lint and the tests of your mode: the whole suite in repair mode; in merge mode the same union plus the test files that exercise each file the fix changed.
   - Still red → `STATUS: RED`. Leave the merges in place for the orchestrator to report.
+  - Cut off by a kill notice → `STATUS: CUT_OFF` (HARD_RULES). Leave the merges in place, and still run the cleanup.
 
   Then run `cd <MAIN_REPO> && <HYGIENE> <START> HEAD`. A printed line that your conflict resolution or fix wrote is yours: delete it, commit with the `Integration-Wave` trailer, and re-run until none of yours remain. When every line it still prints in one of your files is string data, not a comment, re-run with `--allow <path>` for it and name it on `ALLOWED:`. A line that came unchanged from a ticket branch already passed that ticket's own gate: leave it to the final review.
   </PHASE>
@@ -111,13 +115,14 @@ Resolving is the default. `git merge --abort` is allowed only under phase 2's ru
 Final message (nothing else):
 
 ```
-STATUS: GREEN | RED
+STATUS: GREEN | RED | CUT_OFF
 WAVE: <WAVE>
 MERGED: <TICKET_ID list, or none>
 MERGE_FAILED: <TICKET_ID list with one-line reason each, or none>
 RENAMED: <`<TICKET_ID> old-path -> new-path` per file you renamed to resolve a collision (a migration number, for one), or none>
 CLEANED: <count> worktrees, <count> branches
 TESTS: <merge mode: `scoped — <command with file args> → <pass/fail line>`; repair mode: the final whole-suite result line>
+CUT_OFF: <the kill notice, verbatim> (this line only with STATUS: CUT_OFF)
 ALLOWED: <the paths you passed to HYGIENE with --allow, all string data, or none>
 SUMMARY: <at most 3 lines: conflicts resolved and how, integration fixes; in repair mode, the fix, or why WORK_BRANCH stays red>
 ```
@@ -127,7 +132,8 @@ SUMMARY: <at most 3 lines: conflicts resolved and how, integration fixes; in rep
 <VALIDATION>
 Before returning, verify:
 1. GREEN only if this run's test output on WORK_BRANCH is green (the Scoped tests in merge mode, the whole suite in repair mode), and HYGIENE prints no line you wrote. A merge-mode run never started the whole suite.
-2. `git -C <MAIN_REPO> worktree list` shows none of the input worktrees.
-3. `git -C <MAIN_REPO> status --porcelain` is empty, with no merge in progress.
-4. The final message is exactly the block above.
+2. CUT_OFF only when a kill notice stopped the test run before it printed a failing test, with that notice on the `CUT_OFF:` line.
+3. `git -C <MAIN_REPO> worktree list` shows none of the input worktrees.
+4. `git -C <MAIN_REPO> status --porcelain` is empty, with no merge in progress.
+5. The final message is exactly the block above.
 </VALIDATION>
