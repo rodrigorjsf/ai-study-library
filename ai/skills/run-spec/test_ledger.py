@@ -1,4 +1,5 @@
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -541,6 +542,59 @@ assert "the declared `TEST` exactly as given and unfiltered, or one file per chu
 step_one = skill_text.split("\n## 1. ")[1].split("\n## 2. ")[0]
 assert "`TEST_EACH`, `TEST_MINUTES` and `WRAPS_TEST`" in step_one and "LEDGER time-limit $STATE" in step_one
 assert "`LEDGER time-limit $STATE` prints `TIME_LIMIT: <seconds>`" in contract
+
+SUITE_BUILD = re.search(r"`(g=\$\(LEDGER suite-gate [^`]*)`", step_six)
+assert SUITE_BUILD, "step 6 item 1 builds the SUITE line with one shell command"
+
+
+def suite_key(repo, state):
+    command = (SUITE_BUILD.group(1).replace("LEDGER", f"{sys.executable} -I {LEDGER}")
+               .replace("$STATE", str(state)).replace("WORK", "HEAD"))
+    result = subprocess.run(["bash", "-c", command], capture_output=True, text=True, cwd=repo, env=CLEAN_ENV)
+    return lines(result)
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    repo, state = fresh(tmp, "suite-key")
+    declare(repo, "test: npm test\nwraps-test: npm run check => npm run typecheck && npm run wiki\n")
+    head = commit(repo, "a", "Ticket: #1")
+    assert suite_key(repo, state) == ["SUITE: none"], "no record covers WORK"
+    whole_suite(state, "suite-final.md", "GREEN", head)
+    assert suite_key(repo, state) == [f"SUITE: skip: suite-final.md GREEN at {head[:7]}"]
+    whole_suite(state, "suite-final.md", "GREEN", head, "DURATION: 1860\n")
+    assert suite_key(repo, state) == [f"SUITE: skip: suite-final.md GREEN at {head[:7]} in 1860 s"]
+    commit(repo, "b", "Triage-Round: 1")
+    assert suite_key(repo, state) == [f"SUITE: skip: suite-final.md GREEN at {head[:7]} in 1860 s"]
+    commit(repo, "c", "Ticket: #2")
+    assert suite_key(repo, state) == ["SUITE: none"], "a record older than WORK is never cited"
+    (state / "suite-final.md").unlink()
+    whole_suite(state, "review-1-fix.md", "GREEN", git(repo, "rev-parse", "HEAD"), "RUN: split\n")
+    assert suite_key(repo, state) == ["SUITE: none"], "an improvised split is never cited"
+    assert suite_key(repo, Path(tmp) / "missing") == ["SUITE: none"], "an unreadable STATE gives none"
+
+item_two = step_six.split("\n2. **Spawn**")[1].split("\n3. **Record.**")[0]
+verifier_spawn = next(line for line in item_two.splitlines() if line.startswith("   - `acceptance-verifier`:"))
+assert "`SUITE`" in verifier_spawn, "step 6 item 2 passes SUITE"
+step_seven = skill_text.split("\n## 7. ")[1]
+closing = next(line for line in step_seven.splitlines() if line.startswith("**Closing acceptance.**"))
+assert "`SUITE`" in closing and "LEDGER suite-gate" in closing, "the closing acceptance builds SUITE on the final WORK"
+
+verifier_text = (KIT / "agents/acceptance-verifier.md").read_text()
+assert "| `SUITE` |" in verifier_text
+for rule in ("**Cite the suite record, never a step you did not run.**",
+             "never look for a suite record yourself",
+             "cite the record for the tests step and run the declared remainder",
+             "With the remainder `none`, run the whole wrapper under `TIME_LIMIT`",
+             "With `SUITE: none`, run the command as declared, under `TIME_LIMIT`",
+             "Never PASS a step you did not run"):
+    assert rule in verifier_text, rule
+
+suite_readme = readme_text.split("\n#### Check commands\n")[1].split("\n### ")[0]
+assert "`SUITE: skip: <file> GREEN at <sha>`" in suite_readme and "`SUITE: none`" in suite_readme
+verifier_row = next(row for row in readme_text.splitlines() if row.startswith("| [`agents/acceptance-verifier.md`]"))
+assert "`SUITE`" in verifier_row
+suite_row = next(row for row in readme_text.splitlines() if row.startswith("| Suite declarations |"))
+assert "`SUITE`" in suite_row
 
 ARTIFACTS_START = "<!-- run-spec:criterion-artifacts -->"
 ARTIFACTS_END = "<!-- run-spec:criterion-artifacts-end -->"
