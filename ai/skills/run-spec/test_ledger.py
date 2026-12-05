@@ -315,6 +315,14 @@ assert "does not read `STATUS: RED`" not in run_gate, run_gate
 assert "`LEDGER outcome` of the last `review-<N>-fix.md`, when one exists, does not print `RED`" in run_gate, run_gate
 assert "a confirmed `CUT_OFF` is not red" in run_gate, run_gate
 
+AVOIDED_PHRASES = [term.strip() for line in (KIT / "GLOSSARY.md").read_text().splitlines() if line.startswith("_Avoid_:")
+                   for term in line[len("_Avoid_:"):].split(",") if " " in term.strip() and "(" not in term]
+assert "deferred criterion" in AVOIDED_PHRASES and "affected tests" in AVOIDED_PHRASES, AVOIDED_PHRASES
+for doc in [KIT / "SKILL.md", KIT / "README.md", KIT / "QUEUE.md", *sorted((KIT / "agents").glob("*.md")),
+            *sorted((KIT / "axes").glob("*.md")), *sorted((KIT / "guides").glob("*.md"))]:
+    for phrase in AVOIDED_PHRASES:
+        assert not re.search(rf"\b{re.escape(phrase)}\b", doc.read_text(), re.I), (doc.name, phrase)
+
 readme_text = (KIT / "README.md").read_text()
 ledger_row = next(row for row in readme_text.splitlines() if row.startswith("| [`ledger.py`]"))
 assert "`outcome <record>`" in ledger_row
