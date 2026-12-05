@@ -566,6 +566,9 @@ for agent in ("wave-integrator.md", "review-fixer.md"):
     assert "the declared per-file runner" not in agent_text, agent
     assert ("For a run through `TEST_EACH`, the floor bounds the whole run, summed over its chunks, never one chunk, "
             "and `CUT_OFF_RETRY` keeps every chunk in the foreground.") in agent_text, agent
+integrator_validation = (KIT / "agents/wave-integrator.md").read_text().split("<VALIDATION>")[1]
+assert ("5. The final message is exactly the block above, with the `CUT_OFF:` line only with `STATUS: CUT_OFF`; "
+        "merge mode omits the `RUN:` and `DURATION:` lines") in integrator_validation, integrator_validation
 assert "the declared `TEST` exactly as given and unfiltered, or one file per chunk through `TEST_EACH`" in (
     KIT / "agents/wave-integrator.md").read_text()
 step_one = skill_text.split("\n## 1. ")[1].split("\n## 2. ")[0]

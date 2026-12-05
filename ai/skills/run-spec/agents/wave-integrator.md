@@ -127,8 +127,8 @@ RENAMED: <`<TICKET_ID> old-path -> new-path` per file you renamed to resolve a c
 CLEANED: <count> worktrees, <count> branches
 TESTS: <merge mode: `scoped — <command with file args> → <pass/fail line>`; repair mode: the final whole-suite result line>
 CUT_OFF: <the kill notice, verbatim> (this line only with STATUS: CUT_OFF)
-RUN: <repair mode only: `whole` for the declared `TEST` as given, `each <the TEST_EACH command>` for one file per chunk through it, `split` for any other run of the suite>
-DURATION: <repair mode only: the whole-suite run's wall-clock seconds, `date +%s` after minus before, summed over its chunks>
+RUN: <repair mode only, merge mode omits this line: `whole` for the declared `TEST` as given, `each <the TEST_EACH command>` for one file per chunk through it, `split` for any other run of the suite>
+DURATION: <repair mode only, merge mode omits this line: the whole-suite run's wall-clock seconds, `date +%s` after minus before, summed over its chunks>
 ALLOWED: <the paths you passed to HYGIENE with --allow, all string data, or none>
 SUMMARY: <at most 3 lines: conflicts resolved and how, integration fixes; in repair mode, the fix, or why WORK_BRANCH stays red>
 ```
@@ -141,5 +141,5 @@ Before returning, verify:
 2. CUT_OFF only when a kill notice stopped the test run before it printed a failing test, with that notice on the `CUT_OFF:` line.
 3. `git -C <MAIN_REPO> worktree list` shows none of the input worktrees.
 4. `git -C <MAIN_REPO> status --porcelain` is empty, with no merge in progress.
-5. The final message is exactly the block above.
+5. The final message is exactly the block above, with the `CUT_OFF:` line only with `STATUS: CUT_OFF`; merge mode omits the `RUN:` and `DURATION:` lines, which only a whole-suite run in repair mode writes.
 </VALIDATION>
