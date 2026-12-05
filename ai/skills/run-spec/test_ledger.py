@@ -603,6 +603,38 @@ step_seven = skill_text.split("\n## 7. ")[1]
 closing = next(line for line in step_seven.splitlines() if line.startswith("**Closing acceptance.**"))
 assert "`SUITE`" in closing and "LEDGER suite-gate" in closing, "the closing acceptance builds SUITE on the final WORK"
 
+
+
+def table_keys(agent):
+    table = (KIT / "agents" / agent).read_text().split("| Key | Meaning |")[1].split("\n\n")[0]
+    return {key for row in table.splitlines()[2:] if row.strip().startswith("| ")
+            for key in re.findall(r"`([A-Z][A-Z_]+)`", row.strip().split(" | ")[0])}
+
+
+def spawn_keys(text):
+    return set(re.findall(r"`([A-Z][A-Z_]+)(?:`|: )", text))
+
+
+fixer_spawns = skill_text.split("Spawn `review-fixer` with ")
+repair_spawns = skill_text.split("Spawn `wave-integrator` in repair mode, with ")
+SPAWN_SITES = {
+    "after the report": ("review-fixer.md", {"FINDING_IDS"},
+                         fixer_spawns[1].split(". Write its status block to `$STATE/user-<k>-fix.md`")[0]),
+    "step 3 red base": ("wave-integrator.md", set(),
+                        repair_spawns[1].split(". Write its status block verbatim to `$STATE/repair-NN.md`")[0]),
+    "step 5b": ("ticket-implementer.md", set(),
+                step_five.split("Each prompt is only `KEY: value` lines:")[1].split("Then start the **watchdog**")[0]),
+    "step 5d": ("wave-integrator.md", set(),
+                step_five.split("spawn `wave-integrator` with:")[1].split("Write its status block verbatim")[0]),
+    "step 6 Suite gate": ("wave-integrator.md", set(),
+                          repair_spawns[2].split(". It runs the whole suite over WORK")[0]),
+    "step 6 item 2": ("acceptance-verifier.md", set(), verifier_spawn),
+    "step 6 item 5": ("review-fixer.md", set(),
+                      fixer_spawns[2].split(", and write its status block verbatim to `$STATE/review-<r>-fix.md`")[0]),
+}
+for site, (agent, not_passed, text) in SPAWN_SITES.items():
+    assert spawn_keys(text) == table_keys(agent) - not_passed, (site, spawn_keys(text) ^ (table_keys(agent) - not_passed))
+
 verifier_text = (KIT / "agents/acceptance-verifier.md").read_text()
 assert "| `SUITE` |" in verifier_text
 for rule in ("**Cite the suite record, never a step you did not run.**",
