@@ -334,6 +334,7 @@ check_commands = readme_text.split("\n#### Check commands\n")[1].split("\n### ")
 for key in ("test-each: ", "test-minutes: ", "wraps-test: "):
     assert key in check_commands, key
 assert "CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP" in check_commands and "Cursor" in check_commands
+assert "This deviates from spec #54, which names the newest covering record's `DURATION:`: `time-limit` reads the newest GREEN whole-suite record of a covering kind (`RUN: whole`, or `each` with the declared `test-each`), at any head, because at the Suite gate, where the floor first matters, no record covers WORK yet." in check_commands
 assert "`time-limit`" in ledger_row and "`DURATION:`" in ledger_row and "`RUN:`" in ledger_row
 state_reads_row = next(row for row in readme_text.splitlines() if row.startswith("| STATE reads |"))
 assert "reads only STATE files and `git log`" not in state_reads_row and "docs/agents/run-spec.md" in state_reads_row
