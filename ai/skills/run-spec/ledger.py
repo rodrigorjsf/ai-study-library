@@ -379,6 +379,7 @@ ARTIFACTS_END = "<!-- run-spec:criterion-artifacts-end -->"
 DEFERRED_PREFIX = "- [DEFERRED] "
 DEFERRED_LINE = re.compile(r"- \[DEFERRED\] (?P<criterion>.+?) — deferred-to-step-7: (?P<path>.+)")
 NOT_VERIFIED = "**Not verified**"
+ACCEPTANCE_COUNT = re.compile(r"COUNT: (?P<blocking>\d+) blocking, (?P<unverified>\d+) unverified, \d+ deferred")
 
 
 def size(text):
@@ -539,18 +540,33 @@ def pr_deferred(state, work):
             dropped.add(i)
             missed.append(f"- {criterion} — PR-content criterion: {path}: {reason}")
             out.append(f"not verified: {path}: {reason}")
+    end = acceptance_range(lines).stop
+    has_count = end < len(lines) and lines[end].startswith("COUNT:")
+    if has_count:
+        lines[end] = published_count(lines[end], len(missed))
+    inserted = {}
     if missed:
         heading = next((i for i, line in enumerate(lines) if line.strip() == NOT_VERIFIED), None)
         if heading is None:
-            end = acceptance_range(lines).stop
-            at = end if end < len(lines) and lines[end].startswith("COUNT:") else end - 1
-            lines[at] = "\n".join([lines[at], NOT_VERIFIED, *missed])
+            inserted[end + 1 if has_count else end] = [NOT_VERIFIED, *missed]
         else:
             if heading + 1 < len(lines) and lines[heading + 1].strip() == "- none":
                 dropped.add(heading + 1)
-            lines[heading] = "\n".join([lines[heading], *missed])
-    write(source, "\n".join(line for i, line in enumerate(lines) if i not in dropped))
+            inserted[heading + 1] = missed
+    kept = []
+    for i in range(len(lines) + 1):
+        kept += inserted.get(i, [])
+        if i < len(lines) and i not in dropped:
+            kept.append(lines[i])
+    write(source, "\n".join(kept))
     return out
+
+
+def published_count(line, not_verified):
+    match = ACCEPTANCE_COUNT.fullmatch(line.rstrip())
+    if not match:
+        return line
+    return f"COUNT: {match['blocking']} blocking, {int(match['unverified']) + not_verified} unverified, 0 deferred"
 
 
 STATE_COMMANDS = {"time-limit": time_limit, "untriaged": untriaged, "triage-totals": triage_totals, "owner-requests": owner_requests}

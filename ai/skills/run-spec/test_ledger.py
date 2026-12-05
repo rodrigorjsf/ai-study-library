@@ -656,6 +656,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert (f"- [PASS] {TABLE_CRITERION} — the content of `docs/alignment-table.md` is in this body's "
             "Criterion artifacts section (step 7)") in rewritten.splitlines(), rewritten
     assert "**Not verified**\n- none\n" in rewritten
+    assert "COUNT: 0 blocking, 0 unverified, 0 deferred" in rewritten.splitlines(), rewritten
     assert lines(ledger(repo, "pr-deferred", str(state), "HEAD")) == []
 
     state_file = state / "verify-final-1" / "windows-result.txt"
@@ -678,6 +679,7 @@ with tempfile.TemporaryDirectory() as tmp:
         f"- {TABLE_CRITERION} — PR-content criterion: docs/alignment-table.md: its content is not in the PR body's "
         "Criterion artifacts section",
         '- "the list is in the PR" — PR-content criterion: docs/missing.md: no such file at WORK'], not_verified
+    assert "COUNT: 0 blocking, 2 unverified, 0 deferred" in rewritten.splitlines(), rewritten
 
     deferred_body(state, [f"- [DEFERRED] {TABLE_CRITERION} — deferred-to-step-7: `docs/alignment-table.md`",
                           '- [DEFERRED] "the list is in the PR" — deferred-to-step-7: docs/list.md (A)',
@@ -692,7 +694,7 @@ with tempfile.TemporaryDirectory() as tmp:
         "not verified: -: the DEFERRED line names no file"]
     rewritten = (state / "pr-body.md").read_text(encoding="utf-8")
     assert "- [DEFERRED]" not in rewritten, rewritten
-    after_count = rewritten.split("COUNT: 0 blocking, 0 unverified, 1 deferred\n")[1].splitlines()
+    after_count = rewritten.split("COUNT: 0 blocking, 2 unverified, 0 deferred\n")[1].splitlines()
     assert after_count[:3] == [
         "**Not verified**",
         '- "the list is in the PR" — PR-content criterion: docs/list.md (A): no such file at WORK',
@@ -708,12 +710,26 @@ with tempfile.TemporaryDirectory() as tmp:
     result = ledger(repo, "pr-deferred", str(state), "HEAD")
     assert result.returncode == 2 and result.stdout == "" and "pr-body-fitted.md" in result.stderr, result
 
+with tempfile.TemporaryDirectory() as tmp:
+    repo, state = fresh(tmp, "last-deferred")
+    commit(repo, "a", "Ticket: #1")
+    absent = state / "verify-final-1" / "absent.txt"
+    (state / "pr-body.md").write_text(
+        "## Acceptance\n- [PASS] one\n"
+        f"- [DEFERRED] two — deferred-to-step-7: {absent}\n## Next\nkept\n", encoding="utf-8")
+    assert lines(ledger(repo, "pr-fit", str(state), "HEAD")) == []
+    assert lines(ledger(repo, "pr-deferred", str(state), "HEAD")) == [f"not verified: {absent}: no such file under $STATE"]
+    assert (state / "pr-body.md").read_text(encoding="utf-8").splitlines() == [
+        "## Acceptance", "- [PASS] one", "**Not verified**",
+        f"- two — PR-content criterion: {absent}: no such file under $STATE", "## Next", "kept"]
+
 skill_text = (KIT / "SKILL.md").read_text()
 step_seven = skill_text.split("\n## 7. ")[1]
 for rule in ("`## Criterion artifacts`", "<!-- run-spec:criterion-artifacts -->",
              "LEDGER pr-deferred $STATE $(git rev-parse WORK)", "pr-body-fitted.md",
              "A link to a ticket report never counts as content in the pull request",
-             "No DEFERRED line reaches the published body"):
+             "No DEFERRED line reaches the published body",
+             "It rewrites the Acceptance `COUNT:` line to `0 deferred`"):
     assert rule in step_seven, rule
 assert step_seven.index("LEDGER pr-deferred $STATE") > step_seven.index("LEDGER pr-fit $STATE")
 
