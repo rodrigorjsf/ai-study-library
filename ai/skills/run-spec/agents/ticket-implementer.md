@@ -232,7 +232,7 @@ FAILED:
 1. FAILURE_OUT has every template section, reads `Status: FAILED`, and fills in "Why it failed / What the next attempt should try".
 
 CUT_OFF:
-1. A kill notice stopped the Scoped tests before they printed a failing test, and the `CUT_OFF:` line holds that notice. FAILURE_OUT does not exist: writing it would count an attempt.
+1. A kill notice stopped a test run (the Scoped tests, or a phase-2 slice's test file) before it printed a failing test, and the `CUT_OFF:` line holds that notice. FAILURE_OUT does not exist: writing it would count an attempt.
 
 Every path:
 1. Nothing you started is still running: every registry entry is stopped.

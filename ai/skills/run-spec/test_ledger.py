@@ -294,6 +294,11 @@ verifier_text = (KIT / "agents/acceptance-verifier.md").read_text()
 assert ("A suite or wrapper command (the declared `TEST`, a run through `TEST_EACH`, or a declared wrapper) that a kill "
         "notice stopped before it printed its result is UNVERIFIED") in verifier_text
 assert "A criterion probe that times out, by its own `timeout` or the Bash tool's, is a FAIL: the probe hung." in verifier_text
+assert "1. A kill notice stopped a test run (the Scoped tests, or a phase-2 slice's test file) before it printed a failing test, and the `CUT_OFF:` line holds that notice." in implementer_text
+assert '1. A kill notice stopped the Scoped tests before they printed a failing test, and the `CUT_OFF:` line holds that notice.' not in implementer_text
+fixer_text = (KIT / "agents/review-fixer.md").read_text()
+assert '4. CUT_OFF only when a kill notice stopped a test run you made (the full suite, or a run narrowed to test files) before it printed a failing test' in fixer_text and '4. CUT_OFF only when a kill notice stopped the full suite before it printed a failing test' not in fixer_text
+assert 'A declared Check command is what you run for that check, exactly as given, with one exception: a run narrowed to test files (phase 2) is the declared `TEST` with those files as its arguments, where its runner takes file arguments, else the declared `TEST` whole. For a key that is `none`, find the typecheck and test commands yourself.' in fixer_text and 'fix, run typecheck and the declared `TEST` narrowed to the test files whose imports name a file the fix changed (phase 1), then commit' in fixer_text
 assert "A run that a kill notice or its own `timeout` stopped" not in verifier_text
 
 skill_text = (KIT / "SKILL.md").read_text()
