@@ -159,6 +159,12 @@ OUTCOME_RECORDS = {
     "zero-errors.md": ("CUT_OFF", (
         "STATUS: CUT_OFF\nWAVE: final\nTESTS: pytest → 40 passed, 0 errors, errors=0, 0 failed\n"
         f"CUT_OFF: {REAPER_NOTICE}\n")),
+    "counted-zero-failed.md": ("CUT_OFF", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: pytest → 40 PASSED, 0 FAILED; FAILED: 0\n"
+        f"CUT_OFF: {REAPER_NOTICE}\n")),
+    "counted-failed.md": ("RED", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: pytest → 37 PASSED, 3 FAILED\n"
+        f"CUT_OFF: {REAPER_NOTICE}\n")),
     "not-ok.md": ("RED", (
         "STATUS: CUT_OFF\nWAVE: 06\nTESTS: node --test → not ok 14 - renders the proof\n"
         f"CUT_OFF: {REAPER_NOTICE}\n")),

@@ -102,7 +102,7 @@ CUT_OFF_SIGNATURES = [
 FAIL_COUNT = re.compile(r"\bfail(?:s|ed|ures?|ing)?\b[ :=]*(\d+)|(\d+)[ ]+fail(?:ed|ures?|ing)\b(?![ :=]*\d)", re.I)
 NOT_OK = re.compile(r"(?:(\d+)[ ]+)?\bnot ok\b", re.I)
 ERROR_COUNT = re.compile(r"\berrors?\b[ :=]*(\d+)|(\d+)[ ]+errors?\b", re.I)
-FAILED_TOKEN = re.compile(r"\bFAILED\b")
+FAILED_TOKEN = re.compile(r"(?<![0-9] )\bFAILED\b(?![ :=]*[0-9])")
 
 
 def failing(tests):
