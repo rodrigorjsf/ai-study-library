@@ -753,6 +753,17 @@ with tempfile.TemporaryDirectory() as tmp:
     r = findings_cli("check-fix", str(Path(tmp) / "missing.md"), str(fix))
     assert r.returncode == 2 and r.stdout == "" and len(r.stderr.splitlines()) == 1, r
 
+    r = findings_cli("check-fix", str(STUDIO_79 / "review-2.md"), str(Path(tmp) / "missing-fix.md"))
+    assert r.returncode == 2 and r.stdout == "" and len(r.stderr.splitlines()) == 1, r
+
+    wrapped = (STUDIO_79 / "review-2-fix-corrected.md").read_text().replace(
+        '"On three voices (one Gemini, Piper, one Microsoft — ',
+        '"On three  voices (one\n  Gemini, Piper,\tone Microsoft — ')
+    assert "voices (one\n  Gemini" in wrapped
+    fix.write_text(wrapped)
+    r = findings_cli("check-fix", str(STUDIO_79 / "review-2.md"), str(fix))
+    assert (r.returncode, r.stdout, r.stderr) == (0, "", ""), r
+
 
 def studio_state(directory, fix_text):
     state = Path(directory) / "79-spec-faster-hardware-aware-render-proof"
@@ -808,4 +819,6 @@ assert "`FIXCHECK` — `python3 ${CLAUDE_SKILL_DIR}/findings.py`" in skill_text
 findings_row = next(row for row in readme_text.splitlines() if row.startswith("| [`findings.py`](findings.py) |"))
 assert "`findings.py ids <review-N.md>`" in findings_row, findings_row
 assert "`findings.py check-fix <review-N.md> <review-N-fix.md>`" in findings_row, findings_row
+assert "exits 2 with one stderr line when the report or the fix file cannot be read" in findings_row, findings_row
+assert "and `check-fix` also when the fix file is." in skill_text
 assert any(row.startswith("| Fix-block check |") for row in cursor_table_rows(readme_text))

@@ -26,6 +26,10 @@ FAILED_CHECK = "CHECK-FIX: mismatch"
 TAG = re.compile(r"\[[^\]]*\] ")
 
 
+class UnreadableFixFile(UnreadableReport):
+    pass
+
+
 class Finding(NamedTuple):
     round: str
     axis: str
@@ -80,20 +84,30 @@ def reported_findings(path):
     return reported, unreadable
 
 
+def outcome_lines(lines):
+    joined = []
+    for line in lines:
+        if line.startswith("- "):
+            joined.append(line)
+        elif joined and line[:1].isspace() and line.strip():
+            joined[-1] = f"{joined[-1]} {line.strip()}"
+        else:
+            break
+    return joined
+
+
 def fixer_outcomes(path):
     try:
         lines = [line.rstrip() for line in Path(path).read_text(encoding="utf-8").splitlines()]
     except (OSError, UnicodeDecodeError) as error:
-        raise UnreadableReport(f"{path}: {error}") from error
+        raise UnreadableFixFile(f"{path}: {error}") from error
     if "FINDINGS:" not in lines:
         raise UnreadableReport(f"{path}: no FINDINGS: line")
     outcomes = {}
-    for line in lines[lines.index("FINDINGS:") + 1:]:
-        if not line.startswith("- "):
-            break
+    for line in outcome_lines(lines[lines.index("FINDINGS:") + 1:]):
         if line == "- none":
             continue
-        match = OUTCOME_LINE.fullmatch(line)
+        match = OUTCOME_LINE.fullmatch(single_line(line))
         if not match:
             raise UnreadableReport(f"{path}: unreadable outcome line '{line}'")
         if match["id"] in outcomes:
@@ -219,6 +233,8 @@ def check_fix(report, fix):
     quotes = finding_quotes(reported)
     try:
         outcomes = fixer_outcomes(fix)
+    except UnreadableFixFile:
+        raise
     except UnreadableReport as error:
         print(error)
         return 1
