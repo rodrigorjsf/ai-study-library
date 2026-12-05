@@ -37,16 +37,25 @@ def commit_of(rev):
         return None
 
 
+CONTINUED_KEYS = ("TESTS",)
+
+
 def fields(path):
     try:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as error:
         raise Unreadable(f"{path}: {error}") from error
     values = {}
+    continued = None
     for line in text.splitlines():
+        if continued and line[:1].isspace() and line.strip():
+            values[continued] += "\n" + line.strip()
+            continue
+        continued = None
         key, separator, value = line.partition(":")
         if separator and key.isupper() and key not in values:
             values[key] = value.strip()
+            continued = key if key in CONTINUED_KEYS else None
     return values, text.splitlines()
 
 

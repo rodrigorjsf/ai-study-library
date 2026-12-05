@@ -165,6 +165,11 @@ OUTCOME_RECORDS = {
     "counted-failed.md": ("RED", (
         "STATUS: CUT_OFF\nWAVE: final\nTESTS: pytest → 37 PASSED, 3 FAILED\n"
         f"CUT_OFF: {REAPER_NOTICE}\n")),
+    "tests-continued.md": ("RED", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: npm test\n  suite a: 10 passed, 2 failed\nCUT_OFF: timeout: exit 124\n")),
+    "tests-continued-green.md": ("CUT_OFF", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: npm test\n  suite a: 10 passed, 0 failed\n  suite b: 4 passed\n"
+        "CUT_OFF: timeout: exit 124\n")),
     "not-ok.md": ("RED", (
         "STATUS: CUT_OFF\nWAVE: 06\nTESTS: node --test → not ok 14 - renders the proof\n"
         f"CUT_OFF: {REAPER_NOTICE}\n")),
@@ -345,6 +350,7 @@ for doc in [KIT / "SKILL.md", KIT / "README.md", KIT / "QUEUE.md", *sorted((KIT 
 readme_text = (KIT / "README.md").read_text()
 ledger_row = next(row for row in readme_text.splitlines() if row.startswith("| [`ledger.py`]"))
 assert "`outcome <record>`" in ledger_row
+assert 'and whose `TESTS:` line, its indented continuation lines included, shows no failing test;' in ledger_row, ledger_row
 cut_off_row = next(row for row in readme_text.splitlines() if row.startswith("| Cut-off runs |"))
 assert "Claude Code-only" in cut_off_row and "critically low on memory" in cut_off_row
 assert TIMEOUT_FORMS in cut_off_row, cut_off_row
