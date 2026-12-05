@@ -331,8 +331,8 @@ assert "LEDGER outcome" in remaining and "never a cut-off" in remaining
 
 run_gate = next(line for line in (KIT / "QUEUE.md").read_text().splitlines() if line.startswith("1. **Run gate.**"))
 assert "does not read `STATUS: RED`" not in run_gate, run_gate
-assert "`LEDGER outcome` of the last `review-<N>-fix.md`, when one exists, does not print `RED`" in run_gate, run_gate
-assert "a confirmed `CUT_OFF` is not red" in run_gate, run_gate
+assert 'and `LEDGER outcome` of the newest `review-<N>-fix.md` (the highest `<N>`), when one exists, prints `GREEN`: a record still `CUT_OFF` after a resume is a fixer cut off twice whose halt reason was lost.' in run_gate, run_gate
+assert "does not print `RED`" not in run_gate and "already holds the merge through its halt reason" not in run_gate
 
 AVOIDED_PHRASES = [term.strip() for line in (KIT / "GLOSSARY.md").read_text().splitlines() if line.startswith("_Avoid_:")
                    for term in line[len("_Avoid_:"):].split(",") if " " in term.strip() and "(" not in term]
