@@ -651,6 +651,21 @@ for rule in ("**Cite the suite record, never a step you did not run.**",
              "you never compare `<sha>` with HEAD"):
     assert rule in verifier_text, rule
 
+for rule in ("**Wait by notification.**",
+             "A whole-suite or wrapper command whose `TIME_LIMIT` is over the Bash tool's 10-minute foreground limit "
+             "runs with `run_in_background`",
+             "is UNVERIFIED, with the notice verbatim as its `needs:`, never PASS or FAIL",
+             "`` `<TEST>` → `SUITE: skip: <file> GREEN at <sha>` (A) ``",
+             "the `SUITE: ` prefix written once",
+             "`needs: no file holds the content for step 7 to place`",
+             "names a file that does not exist on HEAD, the line is FAIL",
+             "blocking is the FAIL lines plus the scope-creep lines, unverified is the UNVERIFIED lines, and deferred "
+             "is the DEFERRED lines"):
+    assert rule in verifier_text, rule
+for gone in ("`SUITE: <the line, verbatim>`", "When no such file exists, the line is FAIL",
+             "Never PASS a step you did not run, or a run that `timeout` or a kill notice stopped"):
+    assert gone not in verifier_text, gone
+
 suite_readme = readme_text.split("\n#### Check commands\n")[1].split("\n### ")[0]
 assert "`SUITE: skip: <file> GREEN at <sha>`" in suite_readme and "`SUITE: none`" in suite_readme
 verifier_row = next(row for row in readme_text.splitlines() if row.startswith("| [`agents/acceptance-verifier.md`]"))
