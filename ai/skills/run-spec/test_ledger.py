@@ -299,6 +299,11 @@ remaining = next(line for line in step_six.splitlines() if line.startswith("The 
 assert "a RED status if that fixer returned one" not in remaining
 assert "LEDGER outcome" in remaining and "never a cut-off" in remaining
 
+run_gate = next(line for line in (KIT / "QUEUE.md").read_text().splitlines() if line.startswith("1. **Run gate.**"))
+assert "does not read `STATUS: RED`" not in run_gate, run_gate
+assert "`LEDGER outcome` of the last `review-<N>-fix.md`, when one exists, does not print `RED`" in run_gate, run_gate
+assert "a confirmed `CUT_OFF` is not red" in run_gate, run_gate
+
 readme_text = (KIT / "README.md").read_text()
 ledger_row = next(row for row in readme_text.splitlines() if row.startswith("| [`ledger.py`]"))
 assert "`outcome <record>`" in ledger_row
