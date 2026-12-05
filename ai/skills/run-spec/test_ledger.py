@@ -277,6 +277,10 @@ for agent, status_field in STATUS_FIELDS.items():
     assert "`CUT_OFF_RETRY`" in agent_text and "10-minute foreground limit" in agent_text, agent
 implementer_text = (KIT / "agents/ticket-implementer.md").read_text()
 assert "write no FAILURE_OUT" in implementer_text
+assert ("When that happens to any test run (the Scoped tests, or a phase-2 slice's affected test file) and the output "
+        "so far shows no failing test") in implementer_text
+assert ("A kill notice on a command that runs no tests (typecheck, lint, a probe) is not a Cut-off run: go to phase 7, "
+        "with the notice verbatim in the failure reason.") in implementer_text
 
 skill_text = (KIT / "SKILL.md").read_text()
 contract = skill_text.split("\n## 1. ")[0]
