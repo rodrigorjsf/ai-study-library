@@ -320,8 +320,7 @@ assert ("delete its `running/` marker, except after a confirmed first Cut-off ru
         "`main-owner`") in spawn_records, spawn_records
 first_cut = next(line for line in contract.splitlines() if line.startswith("  - The first Cut-off run of a label:"))
 assert "run `touch $STATE/running/<label>`, which restarts its deadline" in first_cut, first_cut
-assert ("When the notice is a command `timeout`'s (it starts `timeout:`, says `terminated by timeout`, or names exit 124), "
-        "pass the retry `TIME_LIMIT` at twice the value `LEDGER time-limit $STATE` prints") in first_cut, first_cut
+assert "Only an agent that receives `TIME_LIMIT` (`wave-integrator`, `review-fixer`, `acceptance-verifier`) gets it doubled, never the implementer's 5c respawn: when the notice is a command `timeout`'s (it starts `timeout:`, says `terminated by timeout`, or names exit 124), pass the retry `TIME_LIMIT` at twice the value `LEDGER time-limit $STATE` prints" in first_cut, first_cut
 step_three = skill_text.split("\n## 3. ")[1].split("\n## 4. ")[0]
 assert "LEDGER outcome $STATE/wave-NN.md" in step_three and "LEDGER outcome $STATE/repair-NN.md" in step_three
 assert "LEDGER outcome $STATE/suite-final.md" in step_three
@@ -367,6 +366,7 @@ for agent in ("wave-integrator.md", "review-fixer.md", "ticket-implementer.md", 
 cut_off_bullet = next(line for line in contract.splitlines() if line.startswith("- **Cut-off runs.**"))
 assert KILL_SUITE in cut_off_bullet and NOT_A_TEST in cut_off_bullet, cut_off_bullet
 assert KILL_SUITE in cut_off_row and NOT_A_TEST in cut_off_row, cut_off_row
+assert 'and, for an agent that receives `TIME_LIMIT` (never the implementer), gets it doubled after a command `timeout`;' in cut_off_row, cut_off_row
 
 check_commands = readme_text.split("\n#### Check commands\n")[1].split("\n### ")[0]
 for key in ("test-each: ", "test-minutes: ", "wraps-test: "):
