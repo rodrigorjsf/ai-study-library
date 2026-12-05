@@ -1,14 +1,16 @@
-matches skill at commit 8f758b01f15ec36131297ee5a8db7bc477109cd4
-NeverIntegratedTwice	ai/skills/run-spec/SKILL.md:138	/\ integrations[t] = 0 => /\ TRUE
-ResumeCapHolds	ai/skills/run-spec/SKILL.md:124	/\ resumes[t] + 1 <= ResumeCap => /\ TRUE
-AttemptCapHolds	ai/skills/run-spec/SKILL.md:207	/\ attempts[t] < AttemptCap} => /\ TRUE}
-FailedNeverMerged	ai/skills/run-spec/SKILL.md:122	FinishedOrphan(t) == branch[t] /\ ~merged[t] /\ status[t] = "DONE" => FinishedOrphan(t) == branch[t] /\ ~merged[t] /\ status[t] # "none"
-NoOrphanSurvivesRecovery	ai/skills/run-spec/SKILL.md:142	/\ \A t \in toCleanUp : ~branch[t] => /\ TRUE
-EveryTicketResolved	ai/skills/run-spec/SKILL.md:348	/\ Ready = {} => /\ TRUE
-RoundsCapped	ai/skills/run-spec/SKILL.md:263	\/ NextRound > RoundCap => \/ FALSE
-EveryFollowupTriaged	ai/skills/run-spec/SKILL.md:227	TriageOwed == owedWave > 0 \/ owedFix # {} => TriageOwed == triageIns < 1 /\ (owedWave > 0 \/ owedFix # {})
-AdvisoryNeverStartsRound	ai/skills/run-spec/SKILL.md:254	Blocking(r) == proven[r] => Blocking(r) == proven[r] + unproven[r]
-UnreadIsListed	ai/skills/run-spec/SKILL.md:256	/\ capped' = {i \in DOMAIN log : i > LastReadAt} => /\ capped' = {i \in DOMAIN log : i > LastReadAt /\ log[i].kind = "ticket"}
-ReviewAfterSuiteGate	ai/skills/run-spec/SKILL.md:237	/\ GatePassed => /\ TRUE
-ShipsGreenHead	ai/skills/run-spec/SKILL.md:237	ShipGatePassed == GatePassed => ShipGatePassed == suite = "green"
-SuiteGateRedHalts	ai/skills/run-spec/SKILL.md:241	        /\ phase' = "reported" =>        /\ phase' = "review"
+matches skill at commit ff703e32f28270fbda4b3e045ac590625ee1feaf
+NeverIntegratedTwice	ai/skills/run-spec/SKILL.md:143	/\ integrations[t] = 0 => /\ TRUE
+ResumeCapHolds	ai/skills/run-spec/SKILL.md:129	/\ resumes[t] + 1 <= ResumeCap => /\ TRUE
+AttemptCapHolds	ai/skills/run-spec/SKILL.md:214	/\ attempts[t] < AttemptCap} => /\ TRUE}
+FailedNeverMerged	ai/skills/run-spec/SKILL.md:127	FinishedOrphan(t) == branch[t] /\ ~merged[t] /\ status[t] = "DONE" => FinishedOrphan(t) == branch[t] /\ ~merged[t] /\ status[t] # "none"
+NoOrphanSurvivesRecovery	ai/skills/run-spec/SKILL.md:147	/\ \A t \in toCleanUp : ~branch[t] => /\ TRUE
+EveryTicketResolved	ai/skills/run-spec/SKILL.md:365	/\ Ready = {} => /\ TRUE
+RoundsCapped	ai/skills/run-spec/SKILL.md:276	\/ NextRound > RoundCap => \/ FALSE
+EveryFollowupTriaged	ai/skills/run-spec/SKILL.md:240	TriageOwed == owedWave > 0 \/ owedFix # {} => TriageOwed == triageIns < 1 /\ (owedWave > 0 \/ owedFix # {})
+AdvisoryNeverStartsRound	ai/skills/run-spec/SKILL.md:267	Blocking(r) == proven[r] => Blocking(r) == proven[r] + unproven[r]
+UnreadIsListed	ai/skills/run-spec/SKILL.md:269	/\ capped' = {i \in DOMAIN log : i > LastReadAt} => /\ capped' = {i \in DOMAIN log : i > LastReadAt /\ log[i].kind = "ticket"}
+ReviewAfterSuiteGate	ai/skills/run-spec/SKILL.md:250	/\ GatePassed => /\ TRUE
+ShipsGreenHead	ai/skills/run-spec/SKILL.md:250	ShipGatePassed == GatePassed => ShipGatePassed == suite = "green"
+SuiteGateRedHalts	ai/skills/run-spec/SKILL.md:254	        /\ phase' = "reported" =>        /\ phase' = "review"
+FirstCutOffNeverHalts	ai/skills/run-spec/SKILL.md:38	/\ phase' = IF suiteCuts = 0 THEN phase ELSE "reported" => /\ phase' = "reported"
+FirstFixerCutOffNeverHalts	ai/skills/run-spec/SKILL.md:300	/\ phase' = IF fixCuts = 0 THEN phase ELSE "reported" => /\ phase' = "reported"

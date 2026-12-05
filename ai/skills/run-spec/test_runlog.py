@@ -642,11 +642,183 @@ REVIEW_CORPUS_FINDINGS = {
     "8-spec-run-spec-learning-loop-and-formal-v": [
         ("1", "design", "fixed"), ("1", "standards", "fixed"), ("1", "standards", "fixed"),
         ("1", "standards", "fixed"), ("2", "standards", "fixed")],
+    "79-spec-faster-hardware-aware-render-proof": [],
+}
+STUDIO_79 = REVIEW_CORPUS / "79-spec-faster-hardware-aware-render-proof"
+REVIEW_CORPUS_PROBLEMS = {
+    "79-spec-faster-hardware-aware-render-proof": [
+        f"{STUDIO_79 / 'review-2.md'}: Acceptance findings do not match review-2-fix.md: no finding for A6"],
 }
 sys.path.insert(0, str(KIT))
 import findings as findings_module
 assert sorted(path.name for path in REVIEW_CORPUS.iterdir()) == sorted(REVIEW_CORPUS_FINDINGS)
 for state_name, expected in REVIEW_CORPUS_FINDINGS.items():
     corpus_findings, corpus_problems = findings_module.state_findings(REVIEW_CORPUS / state_name)
-    assert corpus_problems == [], (state_name, corpus_problems)
+    assert corpus_problems == REVIEW_CORPUS_PROBLEMS.get(state_name, []), (state_name, corpus_problems)
     assert sorted((f.round, f.axis, f.outcome) for f in corpus_findings) == expected, state_name
+
+
+FINDINGS_PY = KIT / "findings.py"
+STUDIO_79_QUOTES = [
+    'A1 "As the maintainer, I want the per-stretch alignment',
+    'A2 "`node scripts/check.mjs` passes." — `node scripts/check.mjs` → `FAIL tests` (tests',
+    'A3 "On three voices (one Gemini, Piper, one Microsoft',
+    'A4 "`node scripts/check.mjs` passes." — `node scripts/check.mjs` → `FAIL tests` (fail',
+    "A5 plugin/estudio/mcp/review-copy.mjs:68 a render whose reduced review copy cannot",
+]
+QUOTE_OF = {line.split(" ", 1)[0]: line.split(" ", 1)[1] for line in STUDIO_79_QUOTES}
+
+
+def findings_cli(*args):
+    return subprocess.run([sys.executable, "-I", str(FINDINGS_PY), *args], env=ENV, capture_output=True, text=True)
+
+
+def fix_block(*outcome_lines):
+    return ("STATUS: GREEN\nROUND: 2\nFINDINGS:\n" + "".join(f"{line}\n" for line in outcome_lines)
+            + "TESTS: green\nALLOWED: none\nHEAD: 62fe5f0569f4d7723b69e007c89af5cd94e677b0\n")
+
+
+r = findings_cli("ids", str(STUDIO_79 / "review-2.md"))
+assert (r.returncode, r.stderr) == (0, ""), r
+assert r.stdout.splitlines() == STUDIO_79_QUOTES, r.stdout
+reported_ids = list(findings_module.reported_findings(STUDIO_79 / "review-2.md")[0]["Acceptance"])
+assert [line.split(" ", 1)[0] for line in r.stdout.splitlines()] == reported_ids, reported_ids
+
+r = findings_cli("ids", str(REVIEW_CORPUS / "8-spec-run-spec-learning-loop-and-formal-v" / "review-1.md"))
+assert r.returncode == 0 and r.stdout, r
+assert [line.split(" ", 1)[0] for line in r.stdout.splitlines()] == ["S1", "S2", "S3", "D1"], r.stdout
+
+r = findings_cli("check-fix", str(STUDIO_79 / "review-2.md"), str(STUDIO_79 / "review-2-fix.md"))
+assert (r.returncode, r.stderr) == (1, ""), r
+assert r.stdout.splitlines() == [
+    f"A1: does not echo its quote: {QUOTE_OF['A1']}",
+    f"A2: does not echo its quote: {QUOTE_OF['A2']}",
+    f"A3: does not echo its quote: {QUOTE_OF['A3']}",
+    f"A4: does not echo its quote: {QUOTE_OF['A4']}",
+    f"A5: does not echo its quote: {QUOTE_OF['A5']}",
+    "A6: no such finding in review-2.md",
+], r.stdout
+
+r = findings_cli("check-fix", str(STUDIO_79 / "review-2.md"), str(STUDIO_79 / "review-2-fix-corrected.md"))
+assert (r.returncode, r.stdout, r.stderr) == (0, "", ""), r
+
+PERMUTED_WITH_QUOTES = fix_block(
+    f"- A1 fixed — {QUOTE_OF['A1']} — 62fe5f0 stop rule applies",
+    "- A2 fixed — 62fe5f0 the flaky Thalita p90 also hit the whole-track pass",
+    f"- A3 fixed — {QUOTE_OF['A3']} — 62fe5f0 not replaced",
+    f"- A4 fixed — {QUOTE_OF['A2']} — 62fe5f0 same cause as A2",
+    f"- A5 fixed — {QUOTE_OF['A4']} — 62fe5f0 same failing test",
+    f"- A6 fixed — {QUOTE_OF['A5']} — d66a2e8 reverts 0b5b47e")
+SWAPPED_FIVE = fix_block(
+    f"- A1 fixed — {QUOTE_OF['A1']} — 62fe5f0 stop rule applies",
+    f"- A2 fixed — {QUOTE_OF['A2']} — 62fe5f0 flaky test",
+    f"- A3 dismissed — {QUOTE_OF['A5']} — d66a2e8 reverts 0b5b47e",
+    f"- A4 fixed — {QUOTE_OF['A4']} — 62fe5f0 same failing test",
+    f"- A5 follow-up — {QUOTE_OF['A3']} — the stop rule, #91")
+UNQUOTED_FIVE = fix_block(
+    "- A1 fixed — 62fe5f0 stop rule applies",
+    "- A2 fixed — 62fe5f0 the flaky Thalita p90 also hit the whole-track pass",
+    "- A3 fixed — 62fe5f0 not replaced",
+    "- A4 fixed — 62fe5f0 same cause as A2",
+    "- A5 dismissed — 62fe5f0 same failing test")
+WITH_OWN_ITEM = (STUDIO_79 / "review-2-fix-corrected.md").read_text().replace(
+    "TESTS:", "- X1 fixed — 1a2b3c4 a flaky timeout the round surfaced, not a reported finding\nTESTS:")
+
+with tempfile.TemporaryDirectory() as tmp:
+    fix = Path(tmp) / "review-2-fix.md"
+    fix.write_text(PERMUTED_WITH_QUOTES)
+    r = findings_cli("check-fix", str(STUDIO_79 / "review-2.md"), str(fix))
+    assert (r.returncode, r.stderr) == (1, ""), r
+    assert r.stdout.splitlines() == [
+        f"A2: does not echo its quote: {QUOTE_OF['A2']}",
+        "A4: carries the quote of A2",
+        "A5: carries the quote of A4",
+        "A6: no such finding in review-2.md",
+    ], r.stdout
+
+    fix.write_text(SWAPPED_FIVE)
+    r = findings_cli("check-fix", str(STUDIO_79 / "review-2.md"), str(fix))
+    assert (r.returncode, r.stdout.splitlines()) == (1, ["A3: carries the quote of A5",
+                                                         "A5: carries the quote of A3"]), r
+
+    fix.write_text(fix_block(f"- A1 fixed — {QUOTE_OF['A1']} — 62fe5f0"))
+    r = findings_cli("check-fix", str(STUDIO_79 / "review-2.md"), str(fix))
+    assert (r.returncode, r.stdout.splitlines()) == (1, [f"{id}: no outcome line"
+                                                         for id in ("A2", "A3", "A4", "A5")]), r
+
+    fix.write_text(WITH_OWN_ITEM)
+    r = findings_cli("check-fix", str(STUDIO_79 / "review-2.md"), str(fix))
+    assert (r.returncode, r.stdout, r.stderr) == (0, "", ""), r
+
+    r = findings_cli("check-fix", str(Path(tmp) / "missing.md"), str(fix))
+    assert r.returncode == 2 and r.stdout == "" and len(r.stderr.splitlines()) == 1, r
+
+    r = findings_cli("check-fix", str(STUDIO_79 / "review-2.md"), str(Path(tmp) / "missing-fix.md"))
+    assert r.returncode == 2 and r.stdout == "" and len(r.stderr.splitlines()) == 1, r
+
+    wrapped = (STUDIO_79 / "review-2-fix-corrected.md").read_text().replace(
+        '"On three voices (one Gemini, Piper, one Microsoft — ',
+        '"On three  voices (one\n  Gemini, Piper,\tone Microsoft — ')
+    assert "voices (one\n  Gemini" in wrapped
+    fix.write_text(wrapped)
+    r = findings_cli("check-fix", str(STUDIO_79 / "review-2.md"), str(fix))
+    assert (r.returncode, r.stdout, r.stderr) == (0, "", ""), r
+
+
+def studio_state(directory, fix_text):
+    state = Path(directory) / "79-spec-faster-hardware-aware-render-proof"
+    state.mkdir()
+    (state / "review-2.md").write_text((STUDIO_79 / "review-2.md").read_text())
+    (state / "review-2-fix.md").write_text(fix_text)
+    return state
+
+
+def round_two_lines(findings_file):
+    if not findings_file.exists():
+        return []
+    return [line for line in lines(findings_file) if "\tround=2\taxis=acceptance\t" in line]
+
+
+corrected = (STUDIO_79 / "review-2-fix-corrected.md").read_text()
+for fix_text in (corrected, WITH_OWN_ITEM):
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "repo").mkdir()
+        repo = new_repo(Path(tmp) / "repo")
+        state = studio_state(tmp, fix_text)
+        r = runlog(repo, "findings", "--state", str(state), "--head", "62fe5f0")
+        assert (r.returncode, r.stdout, r.stderr) == (0, "", ""), r
+        recorded = round_two_lines(repo / ".git/run-spec/findings.tsv")
+        assert len(recorded) == 5, recorded
+        assert [line.split("\toutcome=")[1] for line in recorded] == ["fixed"] * 5, recorded
+        assert "location=plugin/estudio/mcp/review-copy.mjs:68" in recorded[4], recorded[4]
+        assert 'finding=[FAIL] "On three voices' in recorded[2], recorded[2]
+
+for name, fix_text in (("recorded", (STUDIO_79 / "review-2-fix.md").read_text()),
+                       ("permuted with quotes", PERMUTED_WITH_QUOTES), ("swapped five", SWAPPED_FIVE),
+                       ("unquoted five after two failed checks", UNQUOTED_FIVE + "CHECK-FIX: mismatch\n")):
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "repo").mkdir()
+        repo = new_repo(Path(tmp) / "repo")
+        state = studio_state(tmp, fix_text)
+        r = runlog(repo, "findings", "--state", str(state), "--head", "62fe5f0")
+        assert (r.returncode, r.stderr) == (0, ""), (name, r)
+        assert len(r.stdout.splitlines()) == 1 and "Acceptance" in r.stdout, (name, r)
+        assert r.stdout.endswith("; skipped\n"), (name, r)
+        assert round_two_lines(repo / ".git/run-spec/findings.tsv") == [], name
+
+fixer_text = (KIT / "agents" / "review-fixer.md").read_text()
+for rule in ("`FINDING_IDS`", "Answer exactly the ids of `FINDING_IDS`, in its order", "`X<k>`",
+             "echo its quote", "sub-notes"):
+    assert rule in fixer_text, rule
+step_six_fix = skill_text.split("\n## 6. ")[1].split("\n## 7. ")[0].split("5. **Fix.**")[1].split("\n6. ")[0]
+for rule in ("FIXCHECK ids $STATE/review-<r>.md", "FINDING_IDS",
+             "FIXCHECK check-fix $STATE/review-<r>.md $STATE/review-<r>-fix.md",
+             "one correction message", "$STATE/learnings.md", "CHECK-FIX: mismatch"):
+    assert rule in step_six_fix, rule
+assert "`FIXCHECK` — `python3 ${CLAUDE_SKILL_DIR}/findings.py`" in skill_text
+findings_row = next(row for row in readme_text.splitlines() if row.startswith("| [`findings.py`](findings.py) |"))
+assert "`findings.py ids <review-N.md>`" in findings_row, findings_row
+assert "`findings.py check-fix <review-N.md> <review-N-fix.md>`" in findings_row, findings_row
+assert "exits 2 with one stderr line when the report or the fix file cannot be read" in findings_row, findings_row
+assert "and `check-fix` also when the fix file is." in skill_text
+assert any(row.startswith("| Fix-block check |") for row in cursor_table_rows(readme_text))

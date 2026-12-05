@@ -55,10 +55,19 @@ const labels = {
 };
 
 export const step = (action, from, to) => {
-  if (action === "RunSuiteGate")
+  if (action === "RunSuiteGate") {
+    if (to.suite === "cut_off")
+      return to.phase === "reported"
+        ? "the Suite gate is cut off twice and the run halts"
+        : "the Suite gate is cut off and runs once more";
     return to.suite === "red"
       ? "the Suite gate finds the suite red and the run halts"
       : "the Suite gate finds the suite green";
+  }
+  if (action === "FixerCutOff")
+    return to.phase === "reported"
+      ? "the fixer is cut off twice and the run halts"
+      : "the fixer is cut off and runs once more";
   if (action === "TriageFinish")
     return to.inScope.length > from.inScope.length
       ? "the triage attaches a follow-up ticket"

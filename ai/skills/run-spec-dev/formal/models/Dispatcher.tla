@@ -7,14 +7,15 @@ CONSTANTS InitialTickets, BlockedTickets, AttachableTickets,
 VARIABLES phase, stage, crashes,
           inScope, branch, committed, status, followUps, merged, attempts, resumes, integrations, origin,
           log, reviewedUnits, reported, proven, unproven, base, fixFile, suite,
-          greenAt, readAt, roundGreen, capped,
+          greenAt, readAt, roundGreen, capped, suiteCuts, fixCuts,
           owedWave, owedFix, triageIns, triageOpen,
           wave, collected, failing, toMerge, mergedInWave, waveStep, waveFor,
           sorted, toCleanUp, toIntegrate, toResume
 
 ControlVars == <<phase, stage, crashes>>
 TicketVars == <<inScope, branch, committed, status, followUps, merged, attempts, resumes, integrations, origin>>
-ReviewVars == <<log, reviewedUnits, reported, proven, unproven, base, fixFile, suite, greenAt, readAt, roundGreen, capped>>
+ReviewVars == <<log, reviewedUnits, reported, proven, unproven, base, fixFile, suite, greenAt, readAt, roundGreen, capped, suiteCuts,
+                fixCuts>>
 TriageVars == <<owedWave, owedFix, triageIns, triageOpen>>
 WaveVars == <<wave, collected, failing, toMerge, mergedInWave, waveStep, waveFor>>
 RecoveryVars == <<sorted, toCleanUp, toIntegrate, toResume>>
@@ -49,6 +50,10 @@ ReadsFrom(r) == IF r = 1 THEN 0 ELSE base[r - 1]
 LastReadAt == IF ReportedCount = 0 THEN 0 ELSE readAt[ReportedCount]
 
 GatePassed == suite = "green" /\ greenAt = Len(log)
+
+FixerHalted == fixCuts = 2
+
+SuiteRetryOwed == suite = "cut_off"
 
 ShipGatePassed == GatePassed
 
@@ -98,6 +103,8 @@ Init ==
   /\ readAt = [r \in Rounds |-> NoBase]
   /\ roundGreen = [r \in Rounds |-> NoBase]
   /\ capped = {}
+  /\ suiteCuts = 0
+  /\ fixCuts = 0
   /\ owedWave = 0
   /\ owedFix = {}
   /\ triageIns = 0
@@ -134,7 +141,10 @@ SessionDrops ==
   /\ toCleanUp' = {}
   /\ toIntegrate' = {}
   /\ toResume' = {}
-  /\ UNCHANGED <<TicketVars, ReviewVars, TriageVars>>
+  /\ suiteCuts' = 0
+  /\ fixCuts' = 0
+  /\ UNCHANGED <<TicketVars, log, reviewedUnits, reported, proven, unproven, base, fixFile, suite, greenAt, readAt,
+                 roundGreen, capped, TriageVars>>
 
 RemoveMergedOrphan(t) ==
   /\ phase = "recover" /\ stage = "sort"
@@ -355,8 +365,8 @@ MergeTicket(t) ==
   /\ log' = IF merged[t] THEN log ELSE Append(log, [kind |-> "ticket", after |-> origin[t]])
   /\ mergedInWave' = mergedInWave \union {t}
   /\ UNCHANGED <<ControlVars, inScope, branch, committed, status, followUps, attempts, resumes, integrations, origin,
-                 reviewedUnits, reported, proven, unproven, base, fixFile, suite, greenAt, readAt, roundGreen, capped,
-                 TriageVars, wave, collected, failing, toMerge, waveStep, waveFor, RecoveryVars>>
+                 reviewedUnits, reported, proven, unproven, base, fixFile, suite, greenAt, readAt, roundGreen, capped, suiteCuts,
+                 fixCuts, TriageVars, wave, collected, failing, toMerge, waveStep, waveFor, RecoveryVars>>
 
 RemoveMergedBranch(t) ==
   /\ phase = "wave" /\ waveStep = "integrating"
@@ -427,40 +437,59 @@ RunSuiteGate ==
   /\ ~GatePassed
   /\ \/ /\ suite' = "green"
         /\ greenAt' = Len(log)
-        /\ UNCHANGED phase
+        /\ UNCHANGED <<phase, suiteCuts>>
      \/ /\ suite' = "red"
         /\ phase' = "reported"
+        /\ UNCHANGED <<greenAt, suiteCuts>>
+     \/ /\ suite' = "cut_off"
+        /\ suiteCuts' = suiteCuts + 1
+        /\ phase' = IF suiteCuts = 0 THEN phase ELSE "reported"
         /\ UNCHANGED greenAt
   /\ UNCHANGED <<stage, crashes, TicketVars, TriageVars, WaveVars, RecoveryVars,
-                 log, reviewedUnits, reported, proven, unproven, base, fixFile, readAt, roundGreen, capped>>
+                 log, reviewedUnits, reported, proven, unproven, base, fixFile, readAt, roundGreen, capped, fixCuts>>
 
 FixerRecordsBase(r) ==
   /\ phase = "review"
+  /\ ~SuiteRetryOwed
   /\ FixerOwed(r)
   /\ base[r] = NoBase
   /\ base' = [base EXCEPT ![r] = Len(log)]
   /\ UNCHANGED <<ControlVars, TicketVars, log, reviewedUnits, reported, proven, unproven, fixFile, suite,
-                 greenAt, readAt, roundGreen, capped, TriageVars, WaveVars, RecoveryVars>>
+                 greenAt, readAt, roundGreen, capped, suiteCuts, fixCuts, TriageVars, WaveVars, RecoveryVars>>
 
 FixerCommits(r) ==
   /\ phase = "review"
+  /\ ~SuiteRetryOwed
   /\ FixerOwed(r)
   /\ base[r] # NoBase
   /\ ~FixerCommitted(r)
   /\ log' = Append(log, [kind |-> "fix", round |-> r])
   /\ UNCHANGED <<ControlVars, TicketVars, reviewedUnits, reported, proven, unproven, base, fixFile, suite,
-                 greenAt, readAt, roundGreen, capped, TriageVars, WaveVars, RecoveryVars>>
+                 greenAt, readAt, roundGreen, capped, suiteCuts, fixCuts, TriageVars, WaveVars, RecoveryVars>>
+
+FixerCutOff(r) ==
+  /\ phase = "review"
+  /\ ~SuiteRetryOwed
+  /\ FixerOwed(r)
+  /\ base[r] # NoBase
+  /\ fixCuts' = fixCuts + 1
+  /\ phase' = IF fixCuts = 0 THEN phase ELSE "reported"
+  /\ capped' = IF fixCuts = 0 THEN capped ELSE {i \in DOMAIN log : i > LastReadAt}
+  /\ UNCHANGED <<stage, crashes, TicketVars, log, reviewedUnits, reported, proven, unproven, base, fixFile, suite,
+                 greenAt, readAt, roundGreen, suiteCuts, TriageVars, WaveVars, RecoveryVars>>
 
 FixerReturns(r) ==
   /\ phase = "review"
+  /\ ~SuiteRetryOwed
   /\ FixerOwed(r)
   /\ base[r] # NoBase
   /\ fixFile' = [fixFile EXCEPT ![r] = TRUE]
   /\ greenAt' = Len(log)
+  /\ fixCuts' = 0
   /\ \/ owedFix' = owedFix \union {r}
      \/ UNCHANGED owedFix
   /\ UNCHANGED <<ControlVars, TicketVars, log, reviewedUnits, reported, proven, unproven, base, suite,
-                 readAt, roundGreen, capped, owedWave, triageIns, triageOpen, WaveVars, RecoveryVars>>
+                 readAt, roundGreen, capped, suiteCuts, owedWave, triageIns, triageOpen, WaveVars, RecoveryVars>>
 
 ReviewRound ==
   /\ phase = "review"
@@ -474,7 +503,8 @@ ReviewRound ==
   /\ reviewedUnits' = reviewedUnits \union {i \in DOMAIN log : i > ReadsFrom(NextRound)}
   /\ readAt' = [readAt EXCEPT ![NextRound] = Len(log)]
   /\ roundGreen' = [roundGreen EXCEPT ![NextRound] = greenAt]
-  /\ UNCHANGED <<ControlVars, TicketVars, log, base, fixFile, suite, greenAt, capped, TriageVars, WaveVars, RecoveryVars>>
+  /\ UNCHANGED <<ControlVars, TicketVars, log, base, fixFile, suite, greenAt, capped, suiteCuts, fixCuts, TriageVars, WaveVars,
+                 RecoveryVars>>
 
 ShipReport ==
   /\ phase = "review"
@@ -484,7 +514,7 @@ ShipReport ==
   /\ phase' = "reported"
   /\ capped' = {i \in DOMAIN log : i > LastReadAt}
   /\ UNCHANGED <<stage, crashes, TicketVars, log, reviewedUnits, reported, proven, unproven, base, fixFile, suite,
-                 greenAt, readAt, roundGreen, TriageVars, WaveVars, RecoveryVars>>
+                 greenAt, readAt, roundGreen, suiteCuts, fixCuts, TriageVars, WaveVars, RecoveryVars>>
 
 ReportIsPrinted ==
   /\ phase = "reported"
@@ -512,7 +542,7 @@ Next ==
   \/ FinishWave
   \/ ReadFrontier
   \/ RunSuiteGate
-  \/ \E r \in Rounds : FixerRecordsBase(r) \/ FixerCommits(r) \/ FixerReturns(r)
+  \/ \E r \in Rounds : FixerRecordsBase(r) \/ FixerCommits(r) \/ FixerReturns(r) \/ FixerCutOff(r)
   \/ ReviewRound
   \/ ShipReport
   \/ ReportIsPrinted
@@ -528,7 +558,9 @@ TypeOK ==
   /\ merged \in [Tickets -> BOOLEAN]
   /\ reported \in [Rounds -> BOOLEAN]
   /\ waveStep \in {"none", "running", "integrating", "triaging"}
-  /\ suite \in {"none", "green", "red"}
+  /\ suite \in {"none", "green", "red", "cut_off"}
+  /\ suiteCuts \in 0 .. 2
+  /\ fixCuts \in 0 .. 2
   /\ \A i \in DOMAIN log : log[i].kind \in {"ticket", "fix"}
 
 NeverIntegratedTwice == \A t \in Tickets : integrations[t] <= 1
@@ -560,11 +592,15 @@ ShipsUnread(unit) ==
 UnreadIsListed ==
   phase = "reported" /\ suite = "green" =>
     /\ {i \in DOMAIN log : i \notin reviewedUnits} = capped
-    /\ capped = {i \in DOMAIN log : ShipsUnread(log[i])}
+    /\ ~FixerHalted => capped = {i \in DOMAIN log : ShipsUnread(log[i])}
 
 ReviewAfterSuiteGate == \A r \in Rounds : reported[r] => roundGreen[r] = readAt[r]
 
-ShipsGreenHead == phase = "reported" /\ suite = "green" => greenAt = Len(log)
+ShipsGreenHead == phase = "reported" /\ suite = "green" /\ ~FixerHalted => greenAt = Len(log)
 
 SuiteGateRedHalts == suite = "red" => phase = "reported"
+
+FirstCutOffNeverHalts == phase = "reported" /\ suite = "cut_off" => suiteCuts = 2
+
+FirstFixerCutOffNeverHalts == phase = "reported" /\ suite = "green" => fixCuts # 1
 ====
