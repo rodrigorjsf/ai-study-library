@@ -336,8 +336,22 @@ assert "LEDGER outcome" in remaining and "never a cut-off" in remaining
 
 run_gate = next(line for line in (KIT / "QUEUE.md").read_text().splitlines() if line.startswith("1. **Run gate.**"))
 assert "does not read `STATUS: RED`" not in run_gate, run_gate
-assert 'and `LEDGER outcome` of the newest `review-<N>-fix.md` (the highest `<N>`), when one exists, prints `GREEN`: a record still `CUT_OFF` after a resume is a fixer cut off twice whose halt reason was lost.' in run_gate, run_gate
+assert ("and `LEDGER suite-gate $STATE $(git rev-parse WORK)` on the final WORK prints `skip:`: a GREEN whole-suite "
+        "record covers it.") in run_gate, run_gate
+assert "`LEDGER outcome` of the newest `review-<N>-fix.md`" not in run_gate, run_gate
+assert "whose halt reason was lost" not in run_gate and "the highest `<N>`" not in run_gate, run_gate
 assert "does not print `RED`" not in run_gate and "already holds the merge through its halt reason" not in run_gate
+
+with tempfile.TemporaryDirectory() as tmp:
+    repo, state = fresh(tmp, "run-gate")
+    red_fix = commit(repo, "a", "Ticket: #1")
+    fix_file(state, "review-1-fix.md", "RED", red_fix, findings="- A1 needs-human — `x` — owner decides")
+    final = commit(repo, "b")
+    suite_final(state, "GREEN", final)
+    (state / "review-2.md").write_text("## Acceptance\nCOUNT: 0 blocking, 0 unverified\n")
+    assert lines(ledger(repo, "outcome", str(state / "review-1-fix.md"))) == ["RED"], "the newest fix record stays RED"
+    assert lines(ledger(repo, "suite-gate", str(state), final)) == [f"skip: suite-final.md GREEN at {final[:7]}"], \
+        "a GREEN Suite gate after a RED fixer and a clean round passes the run gate"
 
 AVOIDED_PHRASES = [term.strip() for line in (KIT / "GLOSSARY.md").read_text().splitlines() if line.startswith("_Avoid_:")
                    for term in line[len("_Avoid_:"):].split(",") if " " in term.strip() and "(" not in term]
