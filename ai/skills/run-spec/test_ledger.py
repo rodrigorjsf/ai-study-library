@@ -286,6 +286,13 @@ TIMEOUT_FORMS = "a notice that starts `timeout:`, `terminated by timeout`, or ex
 assert TIMEOUT_FORMS in skill_text and "`timed out` or exit 124" not in skill_text
 assert "cut off twice" in contract and "CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1" in contract
 assert "`test-each:`" in contract and "CUT_OFF_RETRY" in contract
+spawn_records = next(line for line in contract.splitlines() if line.startswith("- **Spawn records.**"))
+assert ("delete its `running/` marker, except after a confirmed first Cut-off run, whose retry keeps the marker and "
+        "`main-owner`") in spawn_records, spawn_records
+first_cut = next(line for line in contract.splitlines() if line.startswith("  - The first Cut-off run of a label:"))
+assert "run `touch $STATE/running/<label>`, which restarts its deadline" in first_cut, first_cut
+assert ("When the notice is a command `timeout`'s (it starts `timeout:`, says `terminated by timeout`, or names exit 124), "
+        "pass the retry `TIME_LIMIT` at twice the value `LEDGER time-limit $STATE` prints") in first_cut, first_cut
 step_three = skill_text.split("\n## 3. ")[1].split("\n## 4. ")[0]
 assert "LEDGER outcome $STATE/wave-NN.md" in step_three and "LEDGER outcome $STATE/repair-NN.md" in step_three
 assert "LEDGER outcome $STATE/suite-final.md" in step_three
