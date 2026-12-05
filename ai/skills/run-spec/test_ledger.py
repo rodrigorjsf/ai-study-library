@@ -288,21 +288,27 @@ for agent, status_field in STATUS_FIELDS.items():
     assert "`CUT_OFF_RETRY`" in agent_text and "10-minute foreground limit" in agent_text, agent
 implementer_text = (KIT / "agents/ticket-implementer.md").read_text()
 assert "write no FAILURE_OUT" in implementer_text
-assert ("When that happens to any test run (the Scoped tests, or a phase-2 slice's affected test file) and the output "
-        "so far shows no failing test") in implementer_text
+assert ("When a kill notice stops any test run (the Scoped tests, or a phase-2 slice's affected test file) and the "
+        "output so far shows no failing test") in implementer_text
+for agent in ("wave-integrator.md", "review-fixer.md"):
+    assert "When a kill notice stops a test run and the output so far shows no failing test" in (KIT / "agents" / agent).read_text(), agent
+for agent in ("wave-integrator.md", "review-fixer.md", "ticket-implementer.md"):
+    assert "When that happens" not in (KIT / "agents" / agent).read_text(), agent
 assert "A kill notice on a command that runs no tests (typecheck, lint, a probe)" not in implementer_text
-assert ("A probe that times out, by its own `timeout` or the Bash tool's `Command timed out after …`, fails its "
-        "criterion: return to phase 2 for it (phase 3, step 4), never phase 7.") in implementer_text
+assert "A probe the Bash tool's `Command timed out after …` stopped fails the same way." in implementer_text
+assert "A probe that times out, by its own `timeout` or the Bash tool's" not in implementer_text
 assert ("The reaper's notice on a command that runs no tests, and a typecheck or lint run that times out, are not "
         "Cut-off runs: go to phase 7, with the notice verbatim in the failure reason.") in implementer_text
 verifier_text = (KIT / "agents/acceptance-verifier.md").read_text()
 assert ("A suite or wrapper command (the declared `TEST`, a run through `TEST_EACH`, or a declared wrapper) that a kill "
         "notice stopped before it printed its result is UNVERIFIED") in verifier_text
-assert "A criterion probe that times out, by its own `timeout` or the Bash tool's, is a FAIL: the probe hung." in verifier_text
-assert "1. A kill notice stopped a test run (the Scoped tests, or a phase-2 slice's test file) before it printed a failing test, and the `CUT_OFF:` line holds that notice." in implementer_text
+assert "A criterion probe that times out, by its own `timeout` or the Bash tool's, is a FAIL: the probe hung." not in verifier_text
+assert ("1. The reaper's or the Bash tool's notice stopped a test run (the Scoped tests, or a phase-2 slice's test "
+        "file) before it printed a failing test, and the `CUT_OFF:` line holds that notice; a `timeout` on it is a hang, "
+        "never CUT_OFF.") in implementer_text
 assert '1. A kill notice stopped the Scoped tests before they printed a failing test, and the `CUT_OFF:` line holds that notice.' not in implementer_text
 fixer_text = (KIT / "agents/review-fixer.md").read_text()
-assert '4. CUT_OFF only when a kill notice stopped a test run you made (the full suite, or a run narrowed to test files) before it printed a failing test' in fixer_text and '4. CUT_OFF only when a kill notice stopped the full suite before it printed a failing test' not in fixer_text
+assert '4. CUT_OFF only when a kill notice stopped a test run you made (the full suite, or a run narrowed to test files) before it printed a failing test' not in fixer_text and '4. CUT_OFF only when a kill notice stopped the full suite before it printed a failing test' not in fixer_text
 assert 'A declared Check command is what you run for that check, exactly as given, with one exception: a run narrowed to test files (phase 2) is the declared `TEST` with those files as its arguments, where its runner takes file arguments, else the declared `TEST` whole. For a key that is `none`, find the typecheck and test commands yourself.' in fixer_text and 'fix, run typecheck and the declared `TEST` narrowed to the test files whose imports name a file the fix changed (phase 1), then commit' in fixer_text
 assert "A run that a kill notice or its own `timeout` stopped" not in verifier_text
 
@@ -369,17 +375,38 @@ cut_off_row = next(row for row in readme_text.splitlines() if row.startswith("| 
 assert "Claude Code-only" in cut_off_row and "critically low on memory" in cut_off_row
 assert TIMEOUT_FORMS in cut_off_row, cut_off_row
 
-KILL_SUITE = ("a `timeout` exiting 124 on a test-suite command (the declared `TEST`, a run through `TEST_EACH`, a run "
-              "narrowed to test files, or a declared wrapper)")
-NOT_A_TEST = ("A command that is not a test run, a probe included, that times out is not cut off: the timeout is that "
-              "command's result.")
-for agent in ("wave-integrator.md", "review-fixer.md", "ticket-implementer.md", "acceptance-verifier.md"):
-    agent_text = (KIT / "agents" / agent).read_text()
-    assert KILL_SUITE in agent_text and NOT_A_TEST in agent_text, agent
-    assert "or a command `timeout` exiting 124." not in agent_text, agent
+KILL_NOTICE = ("or the Bash tool's `Command timed out after …`, stopping any test run; or a `timeout` exiting 124 on a "
+               "whole-suite command (the declared `TEST`, a run through `TEST_EACH`, or a declared wrapper) under the "
+               "`TIME_LIMIT` floor.")
+HANG = ("A `timeout` on any other command is that command's result, a hang, never a kill notice: a run narrowed to test "
+        "files (the Scoped tests, a phase-2 slice test, a tier-B criterion test), a probe, a typecheck or a lint.")
+OLD_KILL_PHRASES = ("a run narrowed to test files, or a declared wrapper", "a `timeout` exiting 124 on a test-suite command",
+                    "A command that is not a test run, a probe included, that times out is not cut off",
+                    "under the time limit you set on it", "or a command `timeout` exiting 124.")
 cut_off_bullet = next(line for line in contract.splitlines() if line.startswith("- **Cut-off runs.**"))
-assert KILL_SUITE in cut_off_bullet and NOT_A_TEST in cut_off_bullet, cut_off_bullet
-assert KILL_SUITE in cut_off_row and NOT_A_TEST in cut_off_row, cut_off_row
+kill_notice_places = {agent: (KIT / "agents" / agent).read_text() for agent in
+                      ("wave-integrator.md", "review-fixer.md", "ticket-implementer.md", "acceptance-verifier.md")}
+kill_notice_places.update({"SKILL.md Cut-off runs": cut_off_bullet, "README Cut-off runs": cut_off_row})
+for place, text in kill_notice_places.items():
+    assert KILL_NOTICE in text and HANG in text, place
+    for old in OLD_KILL_PHRASES:
+        assert old not in text, (place, old)
+for agent in ("wave-integrator.md", "review-fixer.md"):
+    agent_text = kill_notice_places[agent]
+    assert "A run narrowed to test files that hangs is a failing run: handle it as a red run." in agent_text, agent
+assert ("You run no whole-suite command, so a `timeout` on your test runs is never a kill notice. A probe, a criterion "
+        "test or a slice test that hangs fails: return to phase 2 for it (phase 3, step 4), never phase 7. Scoped tests "
+        "that hang are a failing run: handle them as red Scoped tests (phase 3, step 3).") in implementer_text
+assert ("A criterion probe or criterion test that hangs is a FAIL: it hung. A probe the Bash tool's "
+        "`Command timed out after …` stopped is a FAIL too.") in verifier_text
+assert ("8. A suite or wrapper command a kill notice stopped is UNVERIFIED, with the notice as its `needs:`, and a "
+        "criterion probe or test that hung is FAIL.") in verifier_text
+assert ("2. CUT_OFF only when a kill notice stopped the test run before it printed a failing test, with that notice on "
+        "the `CUT_OFF:` line: in merge mode only the reaper's or the Bash tool's notice, since a `timeout` on the Scoped "
+        "tests is a hang.") in kill_notice_places["wave-integrator.md"]
+assert ("4. CUT_OFF only when a kill notice stopped a test run you made before it printed a failing test, with that "
+        "notice on the `CUT_OFF:` line: a `timeout` counts only on the full suite, since one on a run narrowed to test "
+        "files is a hang.") in fixer_text
 assert 'and, for an agent that receives `TIME_LIMIT` (never the implementer), gets it doubled after a command `timeout`;' in cut_off_row, cut_off_row
 
 check_commands = readme_text.split("\n#### Check commands\n")[1].split("\n### ")[0]
