@@ -97,7 +97,7 @@ def suite_records(state):
 CUT_OFF_SIGNATURES = [
     re.compile(r"critically low on memory"),
     re.compile(r"Command timed out after"),
-    re.compile(r"\btimed out\b|\bexit(?: code| status)?[ :=]*124\b", re.I),
+    re.compile(r"^timeout:|\bterminated by timeout\b|\bexit(?: code| status)?[ :=]*124\b", re.I),
 ]
 FAIL_COUNT = re.compile(r"\bfail(?:s|ed|ures?|ing)?\b[ :=]*(\d+)|(\d+)[ ]+fail(?:ed|ures?|ing)\b(?![ :=]*\d)", re.I)
 NOT_OK = re.compile(r"(?:(\d+)[ ]+)?\bnot ok\b", re.I)

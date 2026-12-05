@@ -127,6 +127,11 @@ OUTCOME_RECORDS = {
     "command-timeout.md": ("CUT_OFF", (
         "STATUS: CUT_OFF\nWAVE: final\nTESTS: npm test → 120 passed so far\n"
         "CUT_OFF: timeout: exit 124 after 3600s\n")),
+    "terminated-by-timeout.md": ("CUT_OFF", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: npm test → 120 passed so far\n"
+        "CUT_OFF: npm test terminated by timeout after 3600s\n")),
+    "connection-timed-out.md": ("RED", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: npm test → no result\nCUT_OFF: Connection timed out\n")),
     "no-commas.md": ("CUT_OFF", (
         "STATUS: CUT_OFF\nWAVE: final\nTESTS: node --test → tests 806 pass 806 fail 0\n"
         f"CUT_OFF: {REAPER_NOTICE}\n")),
@@ -277,6 +282,8 @@ skill_text = (KIT / "SKILL.md").read_text()
 contract = skill_text.split("\n## 1. ")[0]
 assert "**Cut-off runs.**" in contract and "LEDGER outcome" in contract
 assert "no `fail N` or `error N` with N above 0, no `not ok` and no `FAILED`" in skill_text
+TIMEOUT_FORMS = "a notice that starts `timeout:`, `terminated by timeout`, or exit 124; never a bare `timed out`"
+assert TIMEOUT_FORMS in skill_text and "`timed out` or exit 124" not in skill_text
 assert "cut off twice" in contract and "CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1" in contract
 assert "`test-each:`" in contract and "CUT_OFF_RETRY" in contract
 step_three = skill_text.split("\n## 3. ")[1].split("\n## 4. ")[0]
@@ -297,6 +304,7 @@ ledger_row = next(row for row in readme_text.splitlines() if row.startswith("| [
 assert "`outcome <record>`" in ledger_row
 cut_off_row = next(row for row in readme_text.splitlines() if row.startswith("| Cut-off runs |"))
 assert "Claude Code-only" in cut_off_row and "critically low on memory" in cut_off_row
+assert TIMEOUT_FORMS in cut_off_row, cut_off_row
 
 check_commands = readme_text.split("\n#### Check commands\n")[1].split("\n### ")[0]
 for key in ("test-each: ", "test-minutes: ", "wraps-test: "):
