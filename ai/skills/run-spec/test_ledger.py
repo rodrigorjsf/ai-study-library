@@ -309,7 +309,8 @@ assert "A run that a kill notice or its own `timeout` stopped" not in verifier_t
 skill_text = (KIT / "SKILL.md").read_text()
 contract = skill_text.split("\n## 1. ")[0]
 assert "**Cut-off runs.**" in contract and "LEDGER outcome" in contract
-assert "no `fail N` or `error N` with N above 0, no `not ok` and no `FAILED`" in skill_text
+assert 'and whose `TESTS:` line, its indented continuation lines included, shows no failing count above 0 and no `not ok` line: `FAILED: 0`, `0 failed` and `0 not ok` are not failing, while a count-less `FAILED` is;' in skill_text
+assert "no `fail N` or `error N` with N above 0" not in skill_text
 TIMEOUT_FORMS = "a notice that starts `timeout:`, `terminated by timeout`, or exit 124; never a bare `timed out`"
 assert TIMEOUT_FORMS in skill_text and "`timed out` or exit 124" not in skill_text
 assert "cut off twice" in contract and "CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1" in contract
