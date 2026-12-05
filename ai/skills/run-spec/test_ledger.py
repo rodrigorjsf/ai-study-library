@@ -242,7 +242,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert lines(ledger(repo, "suite-line", str(state), "HEAD")) == [
         f"full suite: GREEN — 400 passed (at {head[:7]}; ran split, neither the declared test nor the declared "
         "test-each, so it covers no head)"], "an improvised split never covers"
-    for kind in ("RUN: whole\n", "", "RUN: `whole`\n"):
+    for kind in ("RUN: whole\n", "", "RUN: `whole`\n", "RUN:\n", "RUN:   \n"):
         whole_suite(state, "suite-final.md", "GREEN", head, kind)
         assert lines(ledger(repo, "suite-gate", str(state), "HEAD")) == skip, kind
 

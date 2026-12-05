@@ -139,8 +139,8 @@ def suite_declarations():
 
 
 def run_kind_refusal(values, declared_each):
-    run = values.get("RUN", "whole").strip("`").strip()
-    if run == "whole":
+    run = values.get("RUN", "").strip("`").strip()
+    if run in ("", "whole"):
         return None
     kind, _, command = run.partition(" ")
     if kind == "each" and command.strip():
