@@ -398,9 +398,11 @@ assert ("You run no whole-suite command, so a `timeout` on your test runs is nev
         "test or a slice test that hangs fails: return to phase 2 for it (phase 3, step 4), never phase 7. Scoped tests "
         "that hang are a failing run: handle them as red Scoped tests (phase 3, step 3).") in implementer_text
 assert ("A criterion probe or criterion test that hangs is a FAIL: it hung. A probe the Bash tool's "
-        "`Command timed out after …` stopped is a FAIL too.") in verifier_text
-assert ("8. A suite or wrapper command a kill notice stopped is UNVERIFIED, with the notice as its `needs:`, and a "
-        "criterion probe or test that hung is FAIL.") in verifier_text
+        "`Command timed out after …` stopped is a FAIL too. A criterion probe or criterion test that Claude Code's "
+        "low-memory reaper stopped is UNVERIFIED, with the notice verbatim as its `needs:`: the host stopped it, not "
+        "the code.") in verifier_text
+assert ("8. A suite or wrapper command a kill notice stopped is UNVERIFIED, with the notice as its `needs:`, and so is "
+        "a criterion probe or test the reaper stopped; a criterion probe or test that hung is FAIL.") in verifier_text
 assert ("2. CUT_OFF only when a kill notice stopped the test run before it printed a failing test, with that notice on "
         "the `CUT_OFF:` line: in merge mode only the reaper's or the Bash tool's notice, since a `timeout` on the Scoped "
         "tests is a hang.") in kill_notice_places["wave-integrator.md"]
