@@ -285,8 +285,16 @@ implementer_text = (KIT / "agents/ticket-implementer.md").read_text()
 assert "write no FAILURE_OUT" in implementer_text
 assert ("When that happens to any test run (the Scoped tests, or a phase-2 slice's affected test file) and the output "
         "so far shows no failing test") in implementer_text
-assert ("A kill notice on a command that runs no tests (typecheck, lint, a probe) is not a Cut-off run: go to phase 7, "
-        "with the notice verbatim in the failure reason.") in implementer_text
+assert "A kill notice on a command that runs no tests (typecheck, lint, a probe)" not in implementer_text
+assert ("A probe that times out, by its own `timeout` or the Bash tool's `Command timed out after …`, fails its "
+        "criterion: return to phase 2 for it (phase 3, step 4), never phase 7.") in implementer_text
+assert ("The reaper's notice on a command that runs no tests, and a typecheck or lint run that times out, are not "
+        "Cut-off runs: go to phase 7, with the notice verbatim in the failure reason.") in implementer_text
+verifier_text = (KIT / "agents/acceptance-verifier.md").read_text()
+assert ("A suite or wrapper command (the declared `TEST`, a run through `TEST_EACH`, or a declared wrapper) that a kill "
+        "notice stopped before it printed its result is UNVERIFIED") in verifier_text
+assert "A criterion probe that times out, by its own `timeout` or the Bash tool's, is a FAIL: the probe hung." in verifier_text
+assert "A run that a kill notice or its own `timeout` stopped" not in verifier_text
 
 skill_text = (KIT / "SKILL.md").read_text()
 contract = skill_text.split("\n## 1. ")[0]
@@ -335,6 +343,18 @@ assert "`outcome <record>`" in ledger_row
 cut_off_row = next(row for row in readme_text.splitlines() if row.startswith("| Cut-off runs |"))
 assert "Claude Code-only" in cut_off_row and "critically low on memory" in cut_off_row
 assert TIMEOUT_FORMS in cut_off_row, cut_off_row
+
+KILL_SUITE = ("a `timeout` exiting 124 on a test-suite command (the declared `TEST`, a run through `TEST_EACH`, a run "
+              "narrowed to test files, or a declared wrapper)")
+NOT_A_TEST = ("A command that is not a test run, a probe included, that times out is not cut off: the timeout is that "
+              "command's result.")
+for agent in ("wave-integrator.md", "review-fixer.md", "ticket-implementer.md", "acceptance-verifier.md"):
+    agent_text = (KIT / "agents" / agent).read_text()
+    assert KILL_SUITE in agent_text and NOT_A_TEST in agent_text, agent
+    assert "or a command `timeout` exiting 124." not in agent_text, agent
+cut_off_bullet = next(line for line in contract.splitlines() if line.startswith("- **Cut-off runs.**"))
+assert KILL_SUITE in cut_off_bullet and NOT_A_TEST in cut_off_bullet, cut_off_bullet
+assert KILL_SUITE in cut_off_row and NOT_A_TEST in cut_off_row, cut_off_row
 
 check_commands = readme_text.split("\n#### Check commands\n")[1].split("\n### ")[0]
 for key in ("test-each: ", "test-minutes: ", "wraps-test: "):
