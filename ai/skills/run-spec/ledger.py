@@ -101,12 +101,14 @@ CUT_OFF_SIGNATURES = [
 ]
 FAIL_COUNT = re.compile(r"\bfail(?:s|ed|ures?|ing)?\b[ :=]*(\d+)|(\d+)[ ]+fail(?:ed|ures?|ing)\b(?![ :=]*\d)", re.I)
 NOT_OK = re.compile(r"(?:(\d+)[ ]+)?\bnot ok\b", re.I)
+ERROR_COUNT = re.compile(r"\berrors?\b[ :=]*(\d+)|(\d+)[ ]+errors?\b", re.I)
+FAILED_TOKEN = re.compile(r"\bFAILED\b")
 
 
 def failing(tests):
-    counts = [int(a or b) for a, b in FAIL_COUNT.findall(tests)]
+    counts = [int(a or b) for pattern in (FAIL_COUNT, ERROR_COUNT) for a, b in pattern.findall(tests)]
     not_ok = [count for count in NOT_OK.findall(tests)]
-    return any(counts) or any(count == "" or int(count) > 0 for count in not_ok)
+    return any(counts) or any(count == "" or int(count) > 0 for count in not_ok) or bool(FAILED_TOKEN.search(tests))
 
 
 def outcome_of(values):

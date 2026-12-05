@@ -139,6 +139,21 @@ OUTCOME_RECORDS = {
     "repair-06-run2.md": ("RED", (
         "STATUS: CUT_OFF\nWAVE: 06\nTESTS: node --test → tests 1541, pass 1534, fail 2, cancelled 0\n"
         f"CUT_OFF: {REAPER_NOTICE}\n")),
+    "one-error.md": ("RED", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: pytest → 40 passed, 1 error\n"
+        f"CUT_OFF: {REAPER_NOTICE}\n")),
+    "errors-equals.md": ("RED", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: python -m unittest → Ran 40 tests, errors=1\n"
+        f"CUT_OFF: {REAPER_NOTICE}\n")),
+    "three-errors.md": ("RED", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: pytest → 38 passed, 3 errors\n"
+        f"CUT_OFF: {REAPER_NOTICE}\n")),
+    "failed-token.md": ("RED", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: make test → FAILED before the reaper stopped it\n"
+        f"CUT_OFF: {REAPER_NOTICE}\n")),
+    "zero-errors.md": ("CUT_OFF", (
+        "STATUS: CUT_OFF\nWAVE: final\nTESTS: pytest → 40 passed, 0 errors, errors=0, 0 failed\n"
+        f"CUT_OFF: {REAPER_NOTICE}\n")),
     "not-ok.md": ("RED", (
         "STATUS: CUT_OFF\nWAVE: 06\nTESTS: node --test → not ok 14 - renders the proof\n"
         f"CUT_OFF: {REAPER_NOTICE}\n")),
@@ -261,6 +276,7 @@ assert "write no FAILURE_OUT" in implementer_text
 skill_text = (KIT / "SKILL.md").read_text()
 contract = skill_text.split("\n## 1. ")[0]
 assert "**Cut-off runs.**" in contract and "LEDGER outcome" in contract
+assert "no `fail N` or `error N` with N above 0, no `not ok` and no `FAILED`" in skill_text
 assert "cut off twice" in contract and "CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1" in contract
 assert "`test-each:`" in contract and "CUT_OFF_RETRY" in contract
 step_three = skill_text.split("\n## 3. ")[1].split("\n## 4. ")[0]
