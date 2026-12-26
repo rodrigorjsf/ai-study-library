@@ -10,7 +10,7 @@ The same review findings come back run after run, and each one is fixed or dismi
 
 Assume every contributor is an agent that sees only the files it opened, copies the nearest example, and takes the shortest path that compiles. Design the repository so a change that looks right from one file is right for the whole repository.
 
-Source: adapted from `/correct` of pstack (`cursor/plugins` at `bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7`, MIT licence, Lauren Tan). Its mistakes come from the Findings buffer, not from chat corrections.
+Source: adapted from `/correct` of pstack (`cursor/plugins` at `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`, MIT licence, Lauren Tan). Its mistakes come from the Findings buffer, not from chat corrections.
 
 You report first. You file an issue only for a class the owner selects, and you change no code.
 

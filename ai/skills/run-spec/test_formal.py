@@ -7,7 +7,7 @@ MAINTAIN_PROCEDURE_TEXT = (FORMAL / "maintain-formal-check.md").read_text()
 NOTICE_TEXT = (FORMAL / "NOTICE").read_text()
 RUN_TS_TEXT = (FORMAL / "statechart" / "scripts" / "run.ts").read_text()
 
-SOURCE_COMMIT = "bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7"
+SOURCE_COMMIT = "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb"
 SOURCE_REPOSITORY = "https://github.com/cursor/plugins"
 
 

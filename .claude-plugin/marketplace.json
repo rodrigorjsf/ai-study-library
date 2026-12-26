@@ -1,0 +1,14 @@
+{
+  "name": "ai-study-library",
+  "description": "Claude Code plugins kept in rodrigorjsf/ai-study-library.",
+  "owner": {
+    "name": "rodrigorjsf"
+  },
+  "plugins": [
+    {
+      "name": "pstack",
+      "source": "./ai/plugins/pstack",
+      "description": "Lauren Tan's pstack, rewritten for Claude Code: rigorous agent workflows, 22 playbooks, and 24 engineering principles."
+    }
+  ]
+}

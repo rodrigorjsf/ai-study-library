@@ -2,7 +2,7 @@
 
 A test checks the cases that someone thought to write. A formal check covers every case in a stated scope: every order of steps in a model, every input up to a bound, or every input. This procedure finds the part of the system where that matters most, checks one property of it, and leaves a check that the next agent can rerun after a change. Write for an agent who reads it cold, mid-change, and has never seen your work. The owner must be able to trust the result and act on it without learning the checking language.
 
-Source: adapted from pstack's `create-formal-verification-skill` (`cursor/plugins` at `bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7`, MIT licence, Lauren Tan). The licence text and the source are in [`NOTICE`](NOTICE). To bring a check back in line after the code changes, follow [`maintain-formal-check.md`](maintain-formal-check.md).
+Source: adapted from pstack's `create-formal-verification-skill` (`cursor/plugins` at `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`, MIT licence, Lauren Tan). The licence text and the source are in [`NOTICE`](NOTICE). To bring a check back in line after the code changes, follow [`maintain-formal-check.md`](maintain-formal-check.md).
 
 ## Where it runs
 
