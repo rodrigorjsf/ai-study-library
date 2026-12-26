@@ -1,6 +1,6 @@
 # Copy pstack's formal-verification and correction logic instead of depending on the plugin
 
-run-spec adopts four practices from Lauren Tan's pstack: the TLA+ formal-verification procedure, the `statechart` renderer, the procedure that keeps both in sync with the code, and the `/correct` hierarchy. We copy the logic we use into this kit under its MIT licence, with a notice naming `cursor/plugins@bf0c7cd8`, and do not require the pstack plugin. A plugin dependency would tie run-spec to a third-party release cadence and to Cursor-first tool names that Claude Code maps only partly. The copy must be kept in step with upstream by hand.
+run-spec adopts four practices from Lauren Tan's pstack: the TLA+ formal-verification procedure, the `statechart` renderer, the procedure that keeps both in sync with the code, and the `/correct` hierarchy. We copy the logic we use into this kit under its MIT licence, with a notice naming `cursor/plugins@aa9d1dfe`, and do not require the pstack plugin. A plugin dependency would tie run-spec to a third-party release cadence and to Cursor-first tool names that Claude Code maps only partly. The copy must be kept in step with upstream by hand.
 
 ## Considered Options
 
@@ -13,3 +13,4 @@ run-spec adopts four practices from Lauren Tan's pstack: the TLA+ formal-verific
 - The procedures adapted from pstack (formal checks, `/correct`) are written by the run that needs them, and are not verbatim.
 - The scripts need a Node that runs TypeScript directly, 22.18 or later. The machine default is now Node 26.13.1, the current LTS.
 - An upstream fix reaches this kit only when someone copies it again. The notice records the source commit so that drift can be measured.
+- A full Claude Code conversion of pstack now lives in `ai/plugins/pstack/`. run-spec still does not depend on it, so an owner can install either one alone. Sync both from the same upstream commit.

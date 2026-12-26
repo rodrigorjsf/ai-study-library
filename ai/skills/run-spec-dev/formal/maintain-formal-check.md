@@ -2,7 +2,7 @@
 
 A formal check proves a property of what it describes. When the source changes and the check does not, the check can keep passing while it describes text that no longer exists. That pass is the dangerous case, because it looks like a proof. This procedure is the upkeep loop for a check that [`create-formal-check.md`](create-formal-check.md) produced: a model under `ai/skills/run-spec-dev/formal/models/` with its `<Model>.matches` record. It handles the changes that skipped the check: merges, edits made without it, and drift that builds up across many commits.
 
-Source: adapted from pstack's `maintain-formal-verification-skill` (`cursor/plugins` at `bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7`, MIT licence, Lauren Tan). The licence text and the source are in [`NOTICE`](NOTICE).
+Source: adapted from pstack's `maintain-formal-verification-skill` (`cursor/plugins` at `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`, MIT licence, Lauren Tan). The licence text and the source are in [`NOTICE`](NOTICE).
 
 Nothing in `ai/skills/run-spec-dev/` is installed, so no slash command starts this procedure. In Claude Code, read this file with the `Read` tool and run commands with `Bash`. In Cursor, name this file by path in the prompt and run commands in the agent terminal. The setup for TLC and Java is in `create-formal-check.md`.
 
