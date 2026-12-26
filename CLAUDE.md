@@ -43,3 +43,5 @@ When something fails repeatedly, when User has to re-explain, or when a workarou
 - Mermaid validate MCP returns the full SVG and overflows; read only `.valid` from the saved file.
 - `gh issue view` text mode prints nothing here (Projects classic): use `--json`.
 - TLC jar: `~/.local/share/mise/installs/http-tla2tools/1.7.4/tla2tools.jar`; the `mise/shims` one isn't a jar.
+- Plugin skills reading sibling files prompt for permission: approve with a `PermissionRequest` hook.
+- `statechart` Lean signal tests fail in cloud sandbox: PID 1 reaps zombies late.

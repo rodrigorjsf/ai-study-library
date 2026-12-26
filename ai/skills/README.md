@@ -21,6 +21,8 @@ Agent skills kept in this library. Each folder is a self-contained skill: a `SKI
 | [`follow-up-issue`](follow-up-issue/SKILL.md) | model-invoked | Files a follow-up issue only for a suspicion or an owned external defect; everything else is absorbed into the running task. Used by `run-spec`'s agents. |
 | [`swim-hydrox-coach`](swim-hydrox-coach/README.md) | user-invoked (`/swim-hydrox-coach`) | Interviews a swimmer / HYDROX athlete (grilling plus red-flag screening), has an elite-coach subagent write a 12+ week dry-land plan (gym, calisthenics, circuits) against 34 numbered rules and a cited evidence base, gets it graded by an independent validator subagent (max 3 rounds), and renders a phone-sized PDF gated on the PASS verdict's hash. Self-contained: ships its two agents, scripts and an `install.sh`. |
 
+The skills of the `pstack` plugin, principles included, live in [`ai/plugins/pstack/`](../plugins/pstack/README.md) and are installed as a plugin.
+
 The rest of this page documents `coding-standards`, `test-suite-review`, the audit trio (`repo-audit-study`, `verified-research`, `html-presentation`), `gauntlet-loop-claude-code` and `bottleneck-hunt`.
 
 ## Where the two skills come from

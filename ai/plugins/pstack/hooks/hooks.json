@@ -1,0 +1,17 @@
+{
+  "description": "Lets Claude read this plugin's own files without a permission prompt, because pstack skills run each other by reading their SKILL.md.",
+  "hooks": {
+    "PermissionRequest": [
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/allow-own-reads.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

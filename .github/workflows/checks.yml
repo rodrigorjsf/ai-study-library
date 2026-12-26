@@ -50,3 +50,11 @@ jobs:
           else
             echo "swim-hydrox-coach kit untouched; skipped"
           fi
+
+      - name: pstack plugin tests
+        run: |
+          if grep -Eq '^(ai/plugins/pstack|\.claude-plugin)/' "$RUNNER_TEMP/changed.txt"; then
+            python3 -I ai/plugins/pstack/tests/test_conversion.py
+          else
+            echo "pstack plugin untouched; skipped"
+          fi

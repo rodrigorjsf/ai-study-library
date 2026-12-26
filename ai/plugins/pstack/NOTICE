@@ -1,0 +1,43 @@
+This plugin is an adaptation of two plugins from https://github.com/cursor/plugins:
+
+- pstack 0.15.51, by Lauren Tan, at commit aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb.
+  Every skill, playbook, script, agent, and guide page here comes from it, except the three below.
+- cursor-team-kit, by Cursor, at the same commit.
+  skills/deslop, skills/control-ui, and skills/control-cli come from it.
+
+The text and the scripts were changed to run on Claude Code. README.md lists what changed.
+
+To sync a newer upstream version:
+
+1. Clone https://github.com/cursor/plugins and run
+   git diff aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb HEAD -- pstack cursor-team-kit/skills/deslop
+   cursor-team-kit/skills/control-ui cursor-team-kit/skills/control-cli
+   (one command, wrapped here).
+2. Port each hunk to the file of the same name. skills/poteto-mode/references/bugbot-triage.md
+   is review-bot-triage.md here, and pstack/automations is not here.
+3. Update the version in .claude-plugin/plugin.json and README.md, the commit in this file, and the
+   skill list in tests/test_conversion.py, then run that test.
+
+pstack is under the MIT licence in LICENSE. cursor-team-kit is under this licence:
+
+MIT License
+
+Copyright (c) 2026 Cursor
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,13 @@
+{
+  "name": "pstack",
+  "displayName": "pstack for Claude Code",
+  "version": "0.15.51",
+  "description": "Lauren Tan's pstack, rewritten for Claude Code. If you want to go fast, go deep first: rigorous agent workflows, 22 playbooks, and 24 engineering principles that help you write less, but higher quality code.",
+  "author": {
+    "name": "Lauren Tan"
+  },
+  "homepage": "https://github.com/rodrigorjsf/ai-study-library/tree/main/ai/plugins/pstack",
+  "repository": "https://github.com/rodrigorjsf/ai-study-library",
+  "license": "MIT",
+  "keywords": ["pstack", "poteto-mode", "workflow", "principles", "subagents", "unslop"]
+}
