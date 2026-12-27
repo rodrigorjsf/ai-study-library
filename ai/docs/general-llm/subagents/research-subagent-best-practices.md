@@ -2,7 +2,7 @@
 
 > **Revision 2026-12-27:** Rechecked for Opus 5.6 and Sonnet 5.6. These replace the matching lines below.
 >
-> - **Aliases:** `opus` and `sonnet` resolve to 5.6 on every provider (Claude Code v2.1.354+) and `fable` to Fable 5.2. `haiku` is Haiku 5.5 on the Anthropic API and Haiku 4.5 on AWS, Google Cloud, Bedrock and Foundry. Source: https://code.claude.com/docs/en/model-config
+> - **Aliases:** `opus` and `sonnet` resolve to 5.6 (Claude Code v2.1.354+), except in some Amazon Bedrock regions and behind a Claude apps gateway, and `fable` to Fable 5.2. `haiku` is Haiku 5.5 on the Anthropic API and Haiku 4.5 on AWS, Google Cloud, Bedrock and Foundry. Source: https://code.claude.com/docs/en/model-config
 > - **Effort:** default is `medium` on Opus 5.5 and later, Sonnet 5.5 and later, Haiku 5.5 and Fable 5.2. A subagent on the main conversation's model inherits the session level; on another model it does not, so set `effort` in the definition. Source: https://code.claude.com/docs/en/model-config
 > - **Explore** uses the parent's model, except that a Fable parent runs it on Opus with a Claude subscription, a Console account or an LLM gateway. Source: https://code.claude.com/docs/en/sub-agents
 > - **Which model per role:** [models/claude-model-selection.md](../../models/claude-model-selection.md).

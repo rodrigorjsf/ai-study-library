@@ -4,7 +4,9 @@
 >
 > - Structured outputs are available on **every model** and on every platform listed, Amazon Bedrock included.
 > - On Opus 5.6 and Sonnet 5.6, a response can end with `stop_reason: "schema_enforcement_failed"`. Discard it, run none of its tool calls, and retry.
-> - Most keywords that are not part of JSON Schema now return a 400 error.
+> - On Opus 5.6 and Sonnet 5.6, most keywords that are not part of JSON Schema, such as `nullable`, return a 400 error.
+> - The complexity limits and the schema cache now depend on the model. The two sections below give both sets.
+> - The table "What changed since the previous capture" below describes the October pages.
 >
 > **Index written 2026-10-11** (previous capture ~2026-05-01). All four documents were re-fetched from `https://platform.claude.com/docs/en/...` (raw markdown, `.md` suffix) and replaced with verbatim mirrors. The earlier files were condensed summaries; the new ones are the full pages, including every language tab.
 
@@ -81,19 +83,21 @@ Taken from the page on 2026-12-27, which says "available on every model". Status
 
 ### Schema Complexity Limits (per request)
 
-| Limit | Value |
-|-------|-------|
-| Strict tools per request | 20 |
-| Total optional parameters | 24 |
-| Parameters with union types (`anyOf` or type arrays) | 16 |
+| Limit | Opus 5.6, Sonnet 5.6 | Every other model, Haiku 5.5 and Fable 5.2 included |
+|-------|-------|-------|
+| Strict tools per request | 256 | 20 |
+| Total optional parameters | no explicit limit | 24 |
+| Parameters with union types (`anyOf` or type arrays) | no explicit limit | 16 |
 
-Beyond these, internal grammar-size limits can return a 400 "Schema is too complex for compilation", and compilation times out at 180 seconds.
+On every model, internal grammar-size limits can still return a 400 "Schema is too complex for compilation", and compilation times out at 180 seconds.
+
+Sources: [schema rules](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules), [Claude 5.5 and earlier](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/earlier-models), opened 2026-12-27.
 
 ### Performance Characteristics
 
-- **First request**: Additional latency for grammar compilation
-- **Subsequent requests**: Compiled grammars cached for **24 hours** from last use
-- Cache is invalidated by schema structure changes, or by changing the set of tools in the request (not by `name`/`description`-only changes)
+- **Every model:** the API compiles the schema before Claude runs, so a new schema adds latency. Sending many different schemas can end in a 429 error.
+- **Opus 5.6 and Sonnet 5.6:** any change to the schema compiles it again, a `description` included, and the same schema can also be compiled again.
+- **Every other model:** the compiled grammar is cached for **24 hours** from last use. Changing the schema structure, or the set of tools in the request, invalidates it. Changing only a `description` does not.
 
 ---
 

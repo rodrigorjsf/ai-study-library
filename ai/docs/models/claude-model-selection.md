@@ -195,7 +195,7 @@ Anthropic's advice is to add these only when you see the behaviour. It says Clau
 
 - **These return a 400 on Opus 5.6 and Sonnet 5.6:** turning thinking off, `budget_tokens`, forced tool choice, a prefilled assistant turn, and editing earlier turns of a conversation that has thinking blocks.
 - **Leave room for thinking.** It counts toward `max_tokens`. Set 128,000 for agentic coding, at least 64,000 for other work at `xhigh` or `max`, and at least 16,000 for compaction summaries (64,000 at `xhigh` or `max`).
-- **Structured output can end with `stop_reason: "schema_enforcement_failed"`.** Discard that response and retry.
+- **Structured output can end with `stop_reason: "schema_enforcement_failed"`.** Discard that response, run none of its tool calls, and send the request again. Amazon Bedrock returns an error instead.
 - **More requests can be refused.** New classifiers cover cryptanalysis, including some benign mathematics and theoretical computer science, and, on Opus 5.6, LLM pretraining research. Both models also block kernel work for some nonstandard accelerators. Biology blocks are new to Sonnet. Cybersecurity refusals include defensive work, though writing secure code and fixing flaws is allowed. On the API, a fallback to another model happens only if you ask for it.
 
 Claude Code re-runs a refused request on another model. On the Anthropic API `[doc]`:

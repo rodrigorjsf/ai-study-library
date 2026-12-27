@@ -328,12 +328,12 @@ WORK PROTOCOL:
 - Commit with clear message
 - Update progress notes
 
-CRITICAL RULES:
-- NEVER remove or edit tests in tests.json (only change "passes" field)
-- NEVER start new features before fixing broken basics
-- NEVER one-shot complex features (work incrementally)
-- NEVER declare victory prematurely (many tests must still pass)
-- If approaching context limit, save state and commit work
+RULES:
+- In tests.json, change only the "passes" field. The list is the record of what is left to build.
+- Fix broken basics before you start a new feature, because later work builds on them.
+- Build one feature at a time.
+- The project is done only when every test in tests.json passes.
+- Commit and update the progress notes after each finished step, so a new session can pick up from there.
 
 Context: Your context will be compacted automatically. Do not stop work because of token concerns. Save progress as you go.
 ```
@@ -401,11 +401,9 @@ Only Sonnet 4.5 and Haiku 4.5 are told how many tokens they have left. Current m
 If your harness compacts automatically, tell the model:
 
 ```text
-Your context window will be automatically compacted as it approaches limit, allowing you to continue indefinitely. Therefore:
-- Do NOT stop tasks early due to token budget concerns
-- As you approach limit, save progress and state to files
-- Be persistent and complete tasks fully
-- Never artificially stop work regardless of context remaining
+Your context window is compacted automatically as it fills, so you can keep working from where you left off.
+- Don't stop a task early to save tokens.
+- Save progress and state to files after each finished step.
 ```
 
 ## AVOIDING COMMON FAILURES

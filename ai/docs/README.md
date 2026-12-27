@@ -10,7 +10,7 @@ Each audited file says what it is in a block directly under its title:
 
 | Block | Kind of file | What was done |
 |---|---|---|
-| `> Source: <url> — mirrored <date>` | **Vendor mirror** | The body is the current upstream page, verbatim. |
+| `> Source: <url> — mirrored <date>` | **Vendor mirror** | The body is the upstream page as of that date, verbatim. Where the `Source` line says so, in-page links with no matching heading were pointed at the live page. |
 | `> **Revision <date>:**` | **Our synthesis** | Corrected inline as `~~old~~ → new [source]`. |
 | `> **Currency check (<date>):** <verdict>` | **Third-party snapshot** (article, paper, post) or an **analysis** of one | Body untouched. The verdict is `Current`, `Partially outdated`, `Superseded`, `Obsolete`, or `could not verify`, followed by what changed. |
 
