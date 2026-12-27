@@ -34,7 +34,7 @@ A **software factory** is a pipeline that takes a feature request in and puts a 
 
 ## Related
 
-- [Claude 5.5 model selection](../models/claude-5-5-model-selection.md) — which model and effort for which factory role.
+- [Claude model selection](../models/claude-model-selection.md) — which model and effort for which factory role.
 - [State of practice, October 2026](../analysis/state-of-practice-2026-10.md) — what in this library still holds and what does not.
 - [harness-engineering/](../harness-engineering/), [spec-driven-development/](../spec-driven-development/), [agentic-engineering/](../agentic-engineering/) — earlier captured articles on the same themes.
 

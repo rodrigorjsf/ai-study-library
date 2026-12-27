@@ -1,5 +1,7 @@
 # Analysis: Prompt Engineering Guide
 
+> **Currency check (2026-12-27):** Partially outdated. The finding below about `<thinking>` templates also applies to Opus 5.6, Sonnet 5.6 and Fable 5.2, where thinking cannot be turned off. Source: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+
 > **Status**: ~~Current~~ → Partially superseded — see the Revision 2026-10-11 block below
 > **Source document**: [Prompt Engineering Guide](docs/prompt-engineering-guide.md)
 > **Analysis date**: 2026-03-27

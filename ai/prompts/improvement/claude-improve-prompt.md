@@ -1,6 +1,8 @@
 # Claude Prompt Optimization Protocol
 
-Optimize prompts for Claude 4.5/Opus 4.5 across **single-shot tasks** and **long-running agentic workflows**.
+Optimize prompts for the current Claude models (Opus 5.6, Sonnet 5.6, Haiku 5.5, Fable 5.2) across **single-shot tasks** and **long-running agentic workflows**.
+
+> **Updated 2026-12-27** from a Claude 4.5 version. Sources: Anthropic's [prompting best practices](../../docs/claude-code/claude-prompting-best-practices.md) and its per-model guides. To choose the model and effort first, see [model selection](../../docs/models/claude-model-selection.md).
 
 ---
 
@@ -13,7 +15,7 @@ Optimize prompts for Claude 4.5/Opus 4.5 across **single-shot tasks** and **long
 → Use **SECTION B: Long-Running Agent Harness**
 
 **Unsure?**  
-→ If task is >2 hours or requires >100k tokens, use Section B
+→ If the work will not fit in one context window, or must survive a restart, use Section B
 
 ---
 
@@ -37,7 +39,7 @@ Optimize prompts for Claude 4.5/Opus 4.5 across **single-shot tasks** and **long
 
 **Be Explicit & Specific**
 
-- Claude 4.x is LITERAL - vague requests get minimal responses
+- Claude follows instructions literally - vague requests get minimal responses
 - Bad: "Create a dashboard"
 - Good: "Create an analytics dashboard with 5+ charts, user filtering, and export functionality"
 
@@ -65,23 +67,19 @@ Use when: Multiple input types, need to separate data from instructions
 
 ### 🟡 CONDITIONAL - Apply when beneficial
 
-**Prefilling** (start Claude's response)
+**Structured Outputs** (when code reads the answer)
+Use `output_config.format` with a JSON schema, or `strict: true` on tools.  
+Do NOT prefill the assistant turn: Claude 4.6 and later return a 400 error.
 
-```
-User: Generate JSON for user profile
-Assistant: {
-  "user_id":
-```
-
-When: Need specific format, prevent preambles, enforce structure
-
-**Chain of Thought**
-When: Multi-step reasoning, math, logic, analysis  
-How: "Think through this step-by-step" or "Before answering, analyze:"
+**Reasoning depth**
+Set the `effort` parameter (`low`, `medium`, `high`, `xhigh`, `max`) instead of asking for step-by-step reasoning.  
+When a prompt still needs a nudge, prefer "think thoroughly" to a hand-written list of steps.  
+Do NOT ask for the reasoning in the reply (`<thinking>` tags, "show your chain of thought"): the request can be refused.  
+For an answer that is only a number at `low` or `medium` effort, add: "Before you give a number, work the calculation out step by step, in your thinking or with a tool."
 
 **Few-Shot Examples**
 When: Pattern isn't obvious from description  
-Use: 2-3 examples max (Claude 4.x learns FAST)
+Use: 3-5 varied examples
 
 ```xml
 <examples>
@@ -107,14 +105,14 @@ Pattern:
 **Long Context (>100k tokens)**
 
 - Put reference docs in `<documents>` tags
-- Place instructions AFTER documents (Claude reads last messages more carefully)
+- Put documents at the top and the question at the end (up to 30% better answers in Anthropic's tests)
 - Use: "Focus only on sections X and Y" to guide attention
 
 **Tool Specification**
 
 ```xml
 <tool_guidelines>
-- Use web_search for: current events, post-Jan-2025 data
+- Use web_search for: current events, anything after the model's knowledge cutoff
 - Create artifact for: documents >200 words, code >50 lines
 - Use code execution for: data analysis, calculations
 </tool_guidelines>
@@ -127,34 +125,44 @@ Pattern:
 1. Motivational fluff: "You are the world's best..."
 2. Redundant politeness: "Please", "if you don't mind"
 3. Multiple personas: "As expert A and expert B..."
-4. Obvious instructions: "Be accurate", "think carefully"
+4. Obvious instructions: "Be accurate"
 5. Hedge words: "Try to", "around", "approximately" (use exact numbers)
+6. Shouting: "CRITICAL: You MUST..." makes current models overuse a tool or rule; write "Use this tool when..."
+7. Settings the API now rejects: prefill, `budget_tokens`, and on the 5.6 models `thinking: disabled` and forced `tool_choice`
 
 ## STEP 4: MODEL-SPECIFIC TUNING
 
-### Opus 4.5 Specific
+Add a line below only when you see the behaviour it fixes. Each one has a cost.
 
-**Problem**: Overeagerness, over-engineering, unnecessary abstractions
+### Opus 5.6
 
-**Solution**: Add explicit constraints
+Start at `medium` effort and try `low`.
 
-```text
-Avoid over-engineering. Only make changes directly requested. Keep solutions minimal.
-Don't add features, refactor code, or make "improvements" beyond what was asked.
-Don't create helpers or abstractions for one-time operations.
-```
+- **Reads too much on research tasks:** "Keep each tool output small. Use narrow search terms and print only the few lines or the one section you need." Not for coding.
+- **Asks for permission too often:** "Finish what the user asked for, and report minor side effects instead of stopping. Ask first if a step could cause serious harm they don't know about."
+- **Starts work before saying what it will do:** "Before you start, tell the user in a sentence or two what you plan to do."
+- **Too terse for a full record:** "Keep each point tight, but never shorten the work by leaving points out."
 
-### Haiku 4.5 Specific
+### Sonnet 5.6
 
-**Problem**: May need more explicit step-by-step guidance
+Start at `medium` effort. Try `high` and `xhigh` before `max`.
 
-**Solution**: Break down complex tasks into numbered steps
+- **Changes more than you asked:** "Make the smallest change that fully does what the user asked. If they only ask a question, answer it without changing anything."
+- **Asks too many questions:** "If a detail is unclear, choose the most sensible option, keep going, and say what you chose."
+- **Reports leave things out:** "When you report on your work, mention every change you made and anything important that failed, that you assumed, or that you didn't read or test."
 
-### All Claude 4.x Models
+### Haiku 5.5
 
-**Problem**: Can be overly literal with examples
+Start at `medium` effort. Keep prompts under 100K tokens, where the price rises 5x.
 
-**Solution**: Ensure examples align EXACTLY with desired behavior
+- **Reports a change as done without checking:** tell it to run a check that exercises the change, and to say what it ran.
+- **Stops early or skips a search:** raise `low` to `medium`.
+
+### Fable 5.2
+
+Start at `high` effort.
+
+- **Stops with work left, mostly at `low` and `medium`:** tell it to finish the whole task, and to stop only for a decision that is the user's.
 
 ---
 
@@ -162,7 +170,7 @@ Don't create helpers or abstractions for one-time operations.
 
 ## When to use this section
 
-- Task spans multiple context windows (>200k tokens)
+- Task spans multiple context windows
 - Work expected to take hours or days
 - Requires state persistence across sessions
 - Building complex software projects
@@ -327,7 +335,7 @@ CRITICAL RULES:
 - NEVER declare victory prematurely (many tests must still pass)
 - If approaching context limit, save state and commit work
 
-Context awareness: Your context will be compacted/refreshed automatically. Do not stop work due to token concerns. Save progress before limits.
+Context: Your context will be compacted automatically. Do not stop work because of token concerns. Save progress as you go.
 ```
 
 ## STATE MANAGEMENT BEST PRACTICES
@@ -346,7 +354,7 @@ Context awareness: Your context will be compacted/refreshed automatically. Do no
 
 - Provides rollback points
 - Clear history of what changed
-- Claude 4.5 excels at using git for state tracking
+- Claude uses git history well to recover state
 
 ### Emphasize incremental progress
 
@@ -386,9 +394,11 @@ curl http://localhost:3000/health || exit 1
 npx playwright test smoke.spec.js || exit 1
 ```
 
-## CONTEXT AWARENESS (Claude 4.5 Feature)
+## CONTEXT AWARENESS
 
-Claude 4.5 knows its remaining token budget. Use this:
+Only Sonnet 4.5 and Haiku 4.5 are told how many tokens they have left. Current models are not, so the harness has to do it: show the remaining context after each step, or turn on compaction. On a long programming benchmark, showing the remaining tokens raised Opus 5.6 from 78.6% to 95.4%.
+
+If your harness compacts automatically, tell the model:
 
 ```text
 Your context window will be automatically compacted as it approaches limit, allowing you to continue indefinitely. Therefore:
@@ -472,7 +482,7 @@ Potential specialized agents:
 - [ ] All constraints are specific numbers
 - [ ] No motivational fluff
 - [ ] XML structure if >2 input types
-- [ ] Chain of thought for multi-step reasoning
+- [ ] Effort level set for the difficulty; no request to print reasoning
 
 **Long-Running Agents:**
 
@@ -481,35 +491,5 @@ Potential specialized agents:
 - [ ] Coding agent prompt has completion checklist
 - [ ] Testing requirements are explicit
 - [ ] Incremental progress emphasized
-- [ ] Context awareness addressed
+- [ ] Remaining context shown to the model, or compaction on
 - [ ] State management strategy defined
-
----
-
-# APPENDIX: CLAUDE 4.x MODEL DIFFERENCES
-
-### Opus 4.5
-
-**Strengths**: Most capable, best at complex reasoning, frontend design  
-**Weaknesses**: Can over-engineer, add unnecessary abstractions  
-**Tuning**: Add explicit minimalism constraints
-
-### Sonnet 4.5
-
-**Strengths**: Balanced speed/quality, good for most tasks  
-**Weaknesses**: May need more explicit instructions than Opus  
-**Tuning**: Be very explicit about desired behavior
-
-### Haiku 4.5
-
-**Strengths**: Fast, cost-effective  
-**Weaknesses**: Needs more structured guidance  
-**Tuning**: Break complex tasks into smaller steps
-
-### All Models
-
-- More literal than previous Claude versions
-- Excellent at following explicit instructions
-- Pay close attention to examples (make them perfect)
-- Strong long-context capabilities (200k tokens)
-- Context-aware (know their token budget)

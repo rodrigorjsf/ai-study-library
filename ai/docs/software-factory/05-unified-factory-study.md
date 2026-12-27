@@ -1,10 +1,12 @@
 # Unified software-factory harness — a study
 
+> **Revision 2026-12-27:** section 7 (who runs on which model) now follows the model-selection report as updated for Opus 5.6 and Sonnet 5.6.
+
 > **Revision 2026-11-15:** this study predates the run-spec rework on branch `feat/run-spec-aaa`. `/run-spec` no longer depends on the mattpocock-skills plugin: it ships its own review briefs, its TDD guide and six agents (see [`ai/skills/run-spec/`](../../skills/run-spec/README.md)). So the 1.3.x dependency at §6 and open question 3 no longer apply to it. Its PR body already has the `pr` shape (`## Summary`, `## Evidence`, `## Merge Danger`), so the "replaces /run-spec's list-of-tickets body" line no longer describes a difference. The run-spec review is now six axes with an executing Acceptance axis, not two.
 
 > **Status: study, not a plan.** This document compares four sources, derives design principles, and sketches one way to combine them. It ends in **open questions**. No implementation plan exists yet, and none should be written before those questions are answered.
 >
-> **Inputs.** [01 ZazenCodes](01-zazencodes-software-factory.md) · [02 Austin Marchese](02-austin-marchese-harness-engineering.md) · [03 Matt Pocock](03-matt-pocock-skills-v1-3.md) · [04 `/run-spec`](04-run-spec-flow.md) · [06 Prototyping evidence](06-prototyping-evidence.md) · [07 Wayfinder assessment](07-wayfinder-assessment.md) · [08 Guardrails](08-guardrails.md) · [Claude 5.5 model selection](../models/claude-5-5-model-selection.md) · [State of practice, October 2026](../analysis/state-of-practice-2026-10.md).
+> **Inputs.** [01 ZazenCodes](01-zazencodes-software-factory.md) · [02 Austin Marchese](02-austin-marchese-harness-engineering.md) · [03 Matt Pocock](03-matt-pocock-skills-v1-3.md) · [04 `/run-spec`](04-run-spec-flow.md) · [06 Prototyping evidence](06-prototyping-evidence.md) · [07 Wayfinder assessment](07-wayfinder-assessment.md) · [08 Guardrails](08-guardrails.md) · [Claude model selection](../models/claude-model-selection.md) · [State of practice, October 2026](../analysis/state-of-practice-2026-10.md).
 >
 > **Labels.** `[01]`–`[04]` point at the source analysis that supports a statement. `[lit]` marks outside literature, cited inline. `[proposal]` marks my design suggestion: an inference from the sources, not something any of them states or that was tested.
 
@@ -256,20 +258,20 @@ The nine subagents are the largest cost and the most likely to be over-built. Pr
 
 ## 7. Who runs on which model
 
-`[proposal]`, resting on [the model-selection study](../models/claude-5-5-model-selection.md). Read that document for the numbers and their caveats.
+`[proposal]`, resting on [the model-selection study](../models/claude-model-selection.md). Read that document for the numbers and their caveats.
 
 | Role | Model / effort | Reason |
 |---|---|---|
-| Orchestration | **a script**; where a model is unavoidable, Opus 5.5 `medium` | The cheapest and most reliable orchestrator is not a model. Zazen's intuition (smart orchestrator, cheaper workers) holds when it must be one `[01]`. |
-| Gather context (exploration, research) | Haiku 5.5 `medium` for search-and-report; Sonnet 5.5 `medium` when it must judge relevance | Fast, cheap, and the caller checks what comes back. Keep each prompt under Haiku's 100K-token price cliff. |
-| Align, specify, decompose | Opus 5.5 `medium`–`high` | Judgement-heavy, low volume, and every later stage inherits its mistakes. |
-| Implementer | Sonnet 5.5 `xhigh` with a stop-and-report instruction, or Opus 5.5 `medium` | The two are in the same quality band on the published per-effort sweeps. |
-| Reviewer (Standards, Spec), fixer | Opus 5.5 `medium` | Low context pressure, high judgement; matches `/run-spec` today `[04]`. |
-| Security lens, approver | Opus 5.5 `medium`–`high` | The costliest mistakes; Zazen makes the same choice `[01]`. |
-| UX and UI lenses | Sonnet 5.5 `high`, with browser and image tools | With tools, the vision gap to Opus closes. |
+| Orchestration | **a script**; where a model is unavoidable, Opus 5.6 `medium` | The cheapest and most reliable orchestrator is not a model. Zazen's intuition (smart orchestrator, cheaper workers) holds when it must be one `[01]`. |
+| Gather context (exploration, research) | Haiku 5.5 `medium` for search-and-report; Sonnet 5.6 `low` when it must judge relevance | Fast, cheap, and the caller checks what comes back. Keep each prompt under Haiku's 100K-token price cliff. |
+| Align, specify, decompose | Opus 5.6 `medium`–`high` | Judgement-heavy, low volume, and every later stage inherits its mistakes. |
+| Implementer | Opus 5.6 `low`, or Sonnet 5.6 `medium` when cost dominates | Opus 5.6 `low` scores above Sonnet 5.6 `xhigh` for less money on the published per-effort sweeps. |
+| Reviewer (Standards, Spec), fixer | Opus 5.6 `medium` | Low context pressure, high judgement. `/run-spec` uses the same tier and effort, still pinned to 5.5 `[04]`. |
+| Security lens, approver | Opus 5.6 `high` | The costliest mistakes; Zazen also puts its strongest model here `[01]`. Safeguards can refuse security work and move it to an older model, so record which model finished. |
+| UX and UI lenses | Sonnet 5.6 `medium`–`high`, with browser and image tools | With tools, the vision gap to Opus closes. |
 | Mechanical steps (status summaries, label classification, dashboard text) | Haiku 5.5, or no model | High volume, low stakes. |
 
-Two rules from the model study apply to every row: **set `effort` explicitly** (an omitted value inherits the session's), and **pin full model IDs** (aliases resolve differently per provider).
+Two rules from the model study apply to every row: **set `effort` explicitly** (an omitted value follows the session only when the subagent shares its model), and **pin full model IDs** (aliases move with releases, and `haiku` differs per provider). In Cursor, effort is a suffix on the model ID, such as `claude-opus-5[effort=high]`, not a separate field.
 
 ## 8. Staging the autonomy
 

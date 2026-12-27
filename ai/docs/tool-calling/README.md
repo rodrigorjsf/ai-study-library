@@ -1,5 +1,7 @@
 # Programmatic Tool Calling — Research Index
 
+> **Anthropic mirror refreshed 2026-12-27.** It now covers Opus 5.6, Sonnet 5.6 and Fable 5.2; the savings figures quoted below are unchanged.
+>
 > **Index refreshed 2026-10-11** (previous capture ~2026-05-01). The Anthropic page was re-mirrored verbatim; the three third-party pieces are dated snapshots and each now opens with a `Currency check (2026-10-11)` block saying what no longer holds.
 
 This directory contains research documents on Programmatic Tool Calling in AI agents, covering architecture patterns, implementations, and optimization techniques.

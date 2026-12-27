@@ -1,6 +1,12 @@
 # Structured Outputs (Anthropic) — Research Index
 
-> **Index refreshed 2026-10-11** (previous capture ~2026-05-01). All four documents were re-fetched from `https://platform.claude.com/docs/en/...` (raw markdown, `.md` suffix) and replaced with verbatim mirrors. The earlier files were condensed summaries; the new ones are the full pages, including every language tab.
+> **Mirrors refreshed 2026-12-27** (previous capture 2026-10-11). Upstream split the structured-outputs page: JSON Schema limits, complexity limits and the use-case examples moved to [schema rules](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules) and sibling pages, which are linked from the mirror and not copied here. Changes that affect code:
+>
+> - Structured outputs are available on **every model** and on every platform listed, Amazon Bedrock included.
+> - On Opus 5.6 and Sonnet 5.6, a response can end with `stop_reason: "schema_enforcement_failed"`. Discard it, run none of its tool calls, and retry.
+> - Most keywords that are not part of JSON Schema now return a 400 error.
+>
+> **Index written 2026-10-11** (previous capture ~2026-05-01). All four documents were re-fetched from `https://platform.claude.com/docs/en/...` (raw markdown, `.md` suffix) and replaced with verbatim mirrors. The earlier files were condensed summaries; the new ones are the full pages, including every language tab.
 
 **Category:** Structured Outputs — Anthropic Claude API
 **Sources:** platform.claude.com (the `docs.anthropic.com` URLs named by the earlier capture redirect there)
@@ -13,7 +19,7 @@ This directory contains research documents about Anthropic Claude's Structured O
 
 | File | Mirrored page | Description |
 |------|---------------|-------------|
-| [anthropic-structured-outputs.md](./anthropic-structured-outputs.md) | [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) | **Primary reference.** JSON outputs (`output_config.format`), SDK helpers, raw JSON schema usage, common use cases, grammar caching, JSON Schema limitations, schema complexity limits, migrating from the beta, data retention, feature compatibility. The page frontmatter (kept at the top of the file) carries the supported-model and platform lists. |
+| [anthropic-structured-outputs.md](./anthropic-structured-outputs.md) | [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) | **Primary reference.** JSON outputs (`output_config.format`), SDK helpers, raw JSON schema usage, streaming, migrating from the beta, data retention, feature compatibility. The page frontmatter (kept at the top of the file) carries the supported-model and platform lists. |
 | [anthropic-strict-tool-use.md](./anthropic-strict-tool-use.md) | [Strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use) | `strict: true` on tool definitions — grammar-constrained sampling that guarantees tool inputs match the JSON Schema. Why it matters for agents, quick start, how it works, common use cases, data retention. |
 | [anthropic-implement-tool-use.md](./anthropic-implement-tool-use.md) | [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) | **Page renamed.** The former "Implement tool use" URL now redirects to "Define tools"; the file name is historical. Covers tool definition parameters, the tool use system prompt, best practices for tool definitions, `input_examples`, and controlling output with `tool_choice`. |
 | [anthropic-increase-consistency.md](./anthropic-increase-consistency.md) | [Increase output consistency](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency) | Prompt-engineering techniques for consistency — format specification, prefill, examples, retrieval, prompt chaining, staying in character — and the pointer to Structured Outputs when schema conformance must be guaranteed. |
@@ -56,20 +62,20 @@ Structured outputs compile your JSON schemas into a grammar that constrains whic
 
 ### Supported Models and Platforms
 
-Taken from the page frontmatter on 2026-10-11. Status: **generally available**; zero data retention eligible.
+Taken from the page on 2026-12-27, which says "available on every model". Status: **generally available**; zero data retention eligible, with restrictions on models that have their own retention rules.
 
 | Family | Model IDs |
 |--------|-----------|
-| Fable / Mythos | `claude-fable-5-1`, `claude-mythos-5-1`, `claude-fable-5`, `claude-mythos-5`, `claude-mythos-preview` |
-| Opus | `claude-opus-5-5`, `claude-opus-5`, `claude-opus-4-8`, `claude-opus-4-7`, `claude-opus-4-6`, `claude-opus-4-5-20251101` |
-| Sonnet | `claude-sonnet-5-5`, `claude-sonnet-5`, `claude-sonnet-4-6`, `claude-sonnet-4-5-20250929` |
+| Fable / Mythos | `claude-fable-5-2`, `claude-mythos-5-2`, `claude-fable-5-1`, `claude-mythos-5-1`, `claude-fable-5`, `claude-mythos-5`, `claude-mythos-preview` |
+| Opus | `claude-opus-5-6`, `claude-opus-5-5`, `claude-opus-5`, `claude-opus-4-8`, `claude-opus-4-7`, `claude-opus-4-6`, `claude-opus-4-5-20251101` |
+| Sonnet | `claude-sonnet-5-6`, `claude-sonnet-5-5`, `claude-sonnet-5`, `claude-sonnet-4-6` |
 | Haiku | `claude-haiku-5-5`, `claude-haiku-4-5-20251001` |
 
 | Platform | Availability |
 |----------|--------------|
 | Claude API | GA |
 | Claude Platform on AWS | GA |
-| Amazon Bedrock | GA on the legacy integration only (Opus 4.6, Sonnet 4.6, Sonnet 4.5, Opus 4.5, Haiku 4.5) |
+| Amazon Bedrock | GA on both integrations |
 | Google Cloud | GA |
 | Microsoft Foundry | GA |
 
@@ -107,7 +113,7 @@ class ContactInfo(BaseModel):
 
 client = Anthropic()
 response = client.messages.parse(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=1024,
     messages=[{"role": "user", "content": "Extract: Alice Smith, alice@example.com"}],
     output_format=ContactInfo,  # the SDK sends this as output_config.format
@@ -129,7 +135,7 @@ const ContactInfoSchema = z.object({
 
 const client = new Anthropic();
 const response = await client.messages.parse({
-  model: "claude-opus-5-5",
+  model: "claude-opus-5-6",
   max_tokens: 1024,
   messages: [{ role: "user", content: "Extract: Alice Smith, alice@example.com" }],
   output_config: { format: zodOutputFormat(ContactInfoSchema) },
@@ -142,7 +148,7 @@ The schema sits directly under `format.schema`. (The earlier version of this ind
 
 ```python
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=1024,
     messages=[{"role": "user", "content": "..."}],
     output_config={

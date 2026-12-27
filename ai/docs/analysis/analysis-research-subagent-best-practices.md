@@ -1,5 +1,7 @@
 # Analysis: Research on Subagent Best Practices
 
+> **Currency check (2026-12-27):** Partially outdated. The alias table is now Haiku 5.5 / Sonnet 5.6 / Opus 5.6 / Fable 5.2 on the Anthropic API. Source: https://code.claude.com/docs/en/model-config
+
 > **Status**: ~~Current~~ → Partially superseded — see the Revision 2026-10-11 block below
 > **Source document**: [`docs/subagents/research-subagent-best-practices.md`](../subagents/research-subagent-best-practices.md)
 > **Analysis date**: 2026-03-27

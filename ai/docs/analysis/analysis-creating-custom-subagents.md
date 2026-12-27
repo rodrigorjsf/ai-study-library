@@ -1,5 +1,7 @@
 # Analysis: Creating Custom Subagents in Claude Code
 
+> **Currency check (2026-12-27):** Partially outdated. Aliases `opus` and `sonnet` now resolve to 5.6. A subagent inherits the session's effort only when it runs on the main conversation's model. Sources: https://code.claude.com/docs/en/model-config , https://code.claude.com/docs/en/sub-agents
+
 > **Currency check (2026-10-11):** Partially outdated
 >
 > - Section 3.2 "Anti-Nesting Restriction" ("Subagents CANNOT spawn other subagents") no longer holds. By default a subagent can spawn its own subagents up to three layers below the main conversation; `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` changes the limit and `1` turns nesting off. Source: https://code.claude.com/docs/en/sub-agents.md#let-subagents-spawn-their-own-subagents

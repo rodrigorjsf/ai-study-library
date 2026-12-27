@@ -1,6 +1,6 @@
 # Increase output consistency
 
-> Source: https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency.md — mirrored 2026-10-11 (previous capture ~2026-05-01). The previous capture named `https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/increase-consistency` and was a condensed summary; this is the full page.
+> Source: https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency.md — mirrored 2026-12-27 (previous capture 2026-10-11). The previous capture named `https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/increase-consistency` and was a condensed summary; this is the full page.
 
 **Category:** Structured Outputs (Anthropic)
 
@@ -14,19 +14,11 @@ description: Make Claude's outputs more consistent by specifying exact formats, 
 
 ---
 
-<Tip>
-  **For guaranteed JSON schema conformance**
+Use these prompting techniques to make Claude’s responses more consistent. For JSON that follows a schema, use [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) instead, unless you need more flexibility than a schema allows.
 
-  If you need Claude to always output valid JSON that conforms to a specific schema, use [Structured Outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) instead of the prompt engineering techniques below. Structured outputs provide guaranteed schema compliance and are specifically designed for this use case.
+## Specify the output format you want
 
-  The techniques below are useful for general output consistency or when you need flexibility beyond strict JSON schemas.
-</Tip>
-
-Here's how to make Claude's responses more consistent:
-
-## Specify the desired output format
-
-Precisely define your desired output format using JSON, XML, or custom templates so that Claude follows every output formatting element you require.
+Precisely define the output format you want using JSON, XML, or custom templates so that Claude follows every output formatting element you require.
 
 <Accordion title="Example: Standardizing customer feedback">
   ```text User wrap
@@ -65,21 +57,13 @@ Precisely define your desired output format using JSON, XML, or custom templates
   ```
 </Accordion>
 
-## Prefill Claude's response
+## Prefill Claude’s response
 
 <Note>
-  Prefilling is not supported on Claude 4.6 and later models and 
-
-  [Claude Mythos Preview](https://anthropic.com/glasswing)
-
-  . Use 
-
-  [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
-
-   on models that support it, or system prompt instructions, instead.
+  Prefilling is not supported on Claude 4.6 and later models and [Claude Mythos Preview](https://anthropic.com/glasswing). Use [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) on models that support it, or system prompt instructions, instead.
 </Note>
 
-Prefill the `Assistant` turn with your desired format. This trick bypasses Claude's friendly preamble and enforces your structure.
+Prefill the `Assistant` turn with the format you want. This trick bypasses Claude’s friendly preamble and enforces your structure.
 
 <Accordion title="Example: Daily sales report">
   ```text User wrap
@@ -172,7 +156,7 @@ Prefill the `Assistant` turn with your desired format. This trick bypasses Claud
 
 ## Constrain with examples
 
-Provide examples of your desired output. This is more effective than abstract instructions.
+Provide examples of the output you want. This is more effective than abstract instructions.
 
 <Accordion title="Example: Generating consistent market intelligence">
   ```text User wrap
@@ -259,7 +243,7 @@ Provide examples of your desired output. This is more effective than abstract in
 
 ## Use retrieval for contextual consistency
 
-For tasks requiring consistent context (for example, chatbots, knowledge bases), use retrieval to ground Claude's responses in a fixed information set.
+For tasks requiring consistent context (for example, chatbots, knowledge bases), use retrieval to ground Claude’s responses in a fixed information set.
 
 <Accordion title="Example: Enhancing IT support consistency">
   ```text User wrap
@@ -326,17 +310,17 @@ For tasks requiring consistent context (for example, chatbots, knowledge bases),
 
 ## Chain prompts for complex tasks
 
-Break down complex tasks into smaller, consistent subtasks. Each subtask gets Claude's full attention, reducing inconsistency errors across scaled workflows.
+Break down complex tasks into smaller, consistent subtasks. Each prompt then covers a single subtask, reducing inconsistency errors across scaled workflows.
 
 ## Keep Claude in character
 
 For role-based applications, maintaining consistent character requires deliberate prompting.
 
-* **Use system prompts to set the role:** Use [system prompts](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role) to define Claude's role and personality. This sets a strong foundation for consistent responses.
+* **Use system prompts to set the role:** Use [system prompts](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role) to define Claude’s role and personality. This sets a strong foundation for consistent responses.
   <Tip>
-    When setting up the character, provide detailed information about the personality, background, and any specific traits or quirks. This helps the model better emulate and generalize the character's traits.
+    When setting up the character, provide detailed information about the personality, background, and any specific traits or quirks. This helps the model better emulate and generalize the character’s traits.
   </Tip>
-* **Prepare Claude for possible scenarios:** Provide a list of common scenarios and expected responses in your prompts. This "trains" Claude to handle diverse situations without breaking character.
+* **Prepare Claude for possible scenarios:** Provide a list of common scenarios and expected responses in your prompts. This “trains” Claude to handle diverse situations without breaking character.
 
 <Accordion title="Example: Enterprise chatbot for role prompting">
   ```text System wrap

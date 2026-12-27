@@ -2,9 +2,11 @@
 
 > **Written 2026-10-11**, as the summary of a currency audit of every document under `ai/docs/`. Most of the library was captured between March and May 2026, one to two model generations ago.
 >
+> **Revision 2026-12-27.** Updated for Opus 5.6, Sonnet 5.6 and Fable 5.2 against fresh mirrors of the Anthropic pages. Only claims about Claude models, the Claude API and Claude Code were rechecked; the Cursor, protocol and third-party claims are as of 2026-10-11. The main change in practice is effort: on coding with Opus 5.6, `low` is close to `xhigh`, so try lowering effort before anything more elaborate.
+>
 > **How to read it.** Each claim carries the source that supports it. The audit was done by parallel research agents working from primary sources (vendor docs fetched as raw markdown, papers, the original posts); their per-file findings are in the `Currency check` or `Revision` block at the top of each audited file. Items no agent could confirm are listed under [Not verified](#6-not-verified), not folded into the conclusions.
 >
-> **Where the detail lives.** Models: [models/claude-5-5-model-selection.md](../models/claude-5-5-model-selection.md). Factory design: [software-factory/05-unified-factory-study.md](../software-factory/05-unified-factory-study.md).
+> **Where the detail lives.** Models: [models/claude-model-selection.md](../models/claude-model-selection.md). Factory design: [software-factory/05-unified-factory-study.md](../software-factory/05-unified-factory-study.md).
 
 ## 1. The short version
 
@@ -53,10 +55,11 @@ These used to be techniques. On current models they return HTTP 400.
 | Old advice | Now | Source |
 |---|---|---|
 | Prefill the assistant turn to force a format | Rejected on Claude 4.6 and later. Use structured outputs or a system-prompt instruction. | [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) |
-| Set a thinking budget (`budget_tokens`), or disable thinking | Rejected on Claude 4.7 and later; thinking cannot be disabled on Opus 5.5. Use adaptive thinking and `effort`. | [What's new in Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/whats-new-opus-5-5) |
-| Force a tool with `tool_choice: any` / `tool` | Rejected on Opus 5.5 and Sonnet 5.5. Use `auto` with strict tools, or structured outputs. | same |
+| Set a thinking budget (`budget_tokens`), or disable thinking | Rejected on Claude 4.7 and later; thinking cannot be disabled on Opus 5.5, Opus 5.6, Sonnet 5.6 or Fable 5.2. Use adaptive thinking and `effort`. | [What's new in Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6) |
+| Force a tool with `tool_choice: any` / `tool` | Rejected on Opus and Sonnet 5.5 and 5.6, and on Fable 5.1 and 5.2. Use `auto` with strict tools, or structured outputs. | [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) |
+| Edit or trim earlier turns of a conversation in place | Rejected on Opus 5.6, Sonnet 5.6 and Fable 5.2 when a later turn holds a thinking block. Keep history append-only; use mid-conversation system messages, or compaction. | Prompting best practices |
 | "Structured outputs are beta" | Generally available through `output_config.format`. | [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) |
-| Ask for reasoning inside `<thinking>` tags | May be declined on Fable 5.1, Opus 5.5, Sonnet 5.5. | Prompting best practices |
+| Ask for reasoning inside `<thinking>` tags | May be declined on Fable 5.x, Opus and Sonnet 5.5 and 5.6. | Prompting best practices |
 | "think hard" / "think harder" keywords | Only `ultrathink` is recognized. | [Model config](https://code.claude.com/docs/en/model-config) |
 
 ### Overtaken by the 1M default
@@ -68,7 +71,7 @@ These used to be techniques. On current models they return HTTP 400.
 | Claude Code compacts at 83.5% | Native-1M models compact at about 967K. | [Model config](https://code.claude.com/docs/en/model-config) |
 | Flat per-token pricing at any length | Haiku 5.5 reprices the whole request at 5× above 100K prompt tokens. | [Pricing](https://platform.claude.com/docs/en/about-claude/pricing) |
 | Mandatory context resets between phases | Dropped once the model stopped showing "context anxiety" (Opus 4.5). | [Harness design](https://www.anthropic.com/engineering/harness-design-long-running-apps) |
-| The model knows how much context it has left | No budget tags on Opus 4.7 and later, Sonnet 5.5, Haiku 5.5, Fable. | [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows) |
+| The model knows how much context it has left | Only Sonnet 4.5 and Haiku 4.5 get budget tags. Show the remaining tokens yourself: on ProgramBench that took Opus 5.6 from 78.6% to 95.4%. | [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows) |
 | Lost-in-the-middle as a fixed U-shaped curve | Depends on how full the window is; the original studies used 8K–16K models. | [arXiv 2508.07479](https://arxiv.org/abs/2508.07479) |
 | "Put reference data in the middle" | Was never Anthropic's advice; corrected in two of our own syntheses. | Prompting best practices |
 
@@ -81,10 +84,10 @@ Note the direction of the second row: the advice did not go away, it got **stric
 | Subagents cannot spawn subagents | Three layers by default (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`), background by default, up to 20 concurrent. | [Subagents](https://code.claude.com/docs/en/sub-agents) |
 | MCP tool schemas are dead weight at startup | Deferred by default. | [Context window](https://code.claude.com/docs/en/context-window) |
 | Claude Code needs a `CLAUDE.md` symlink to read `AGENTS.md` | Read natively since v2.1.277 when no `CLAUDE.md` exists. | [Memory](https://code.claude.com/docs/en/memory) |
-| "Explore runs on Haiku"; aliases map to 4.5/4.6 | Explore uses the main model; aliases resolve to 5.5 on the Anthropic API (and to older models on other providers). | [Subagents](https://code.claude.com/docs/en/sub-agents), [Model config](https://code.claude.com/docs/en/model-config) |
-| "`max` effort is Opus 4.6 only" | `xhigh` and `max` are broadly available; defaults differ per model. | Model config |
+| "Explore runs on Haiku"; aliases map to 4.5/4.6 | Explore uses the main model. `opus` and `sonnet` resolve to 5.6 on every provider; `haiku` is 5.5 on the Anthropic API and 4.5 elsewhere. | [Subagents](https://code.claude.com/docs/en/sub-agents), [Model config](https://code.claude.com/docs/en/model-config) |
+| "`max` effort is Opus 4.6 only" | `xhigh` and `max` are broadly available. Claude Code defaults to `medium` on all current models; the API default for Fable 5.2 is `high`. | Model config |
 | Skill descriptions cost 2% of the window | The listing budget is 1%, 1,536 characters per entry. | [Skills](https://code.claude.com/docs/en/skills) |
-| 22 hook events, four handler types | 33 events, five handler types (`mcp_tool` added). A timed-out `PreToolUse` hook no longer blocks unless `onFailure: "block"`. | [Hooks](https://code.claude.com/docs/en/hooks) |
+| 22 hook events, four handler types | 35 events, five handler types (`mcp_tool` added; `PreSkillShellCommand` and `Interrupt` since October). A timed-out `PreToolUse` hook no longer blocks unless `onFailure: "block"`. | [Hooks](https://code.claude.com/docs/en/hooks) |
 
 ### Superseded by their own authors
 
@@ -129,7 +132,7 @@ The most useful single idea from the audit is Anthropic's own, from the long-run
 Two cautions keep that from becoming "delete everything":
 
 - **It is not monotonic simplification.** The same post says the space of useful harness designs *moves* as models improve; it does not simply shrink. Its first harness cost over 20× a single agent, and the evaluator earned its cost only on tasks beyond what the model did reliably alone.
-- **The evidence is thin and a generation old.** The ETH study (v3) tested Sonnet-4.5 and GPT-5.2-era agents on 438 tasks. The harness post is one team's report on one harness, built on Opus 4.5 and 4.6. Neither has been rerun on the 5.5 family.
+- **The evidence is thin and a generation old.** The ETH study (v3) tested Sonnet-4.5 and GPT-5.2-era agents on 438 tasks. The harness post is one team's report on one harness, built on Opus 4.5 and 4.6. Neither has been rerun on 5.x models.
 
 So the working rule for anything built on this library: **make each piece of scaffolding a switch you can turn off, and re-test it when the model changes.**
 
@@ -153,13 +156,13 @@ The paper's conclusion (§6): context files "should only contain specific additi
 
 What this means for an instruction file: keep it to what an agent cannot infer from the repository (non-standard commands, conventions, constraints), leave out descriptions of the codebase, and measure before assuming a longer file helps.
 
-One limit to keep in view: the models are a generation old. The paper has not been rerun on the 5.5 family.
+One limit to keep in view: the models are a generation old. The paper has not been rerun on 5.x models.
 
 ## 6. Not verified
 
 No agent could confirm these, and they should not be repeated as fact:
 
-- Any replication of lost-in-the-middle, or any long-context retrieval score, on 5.5-generation models.
+- Any replication of lost-in-the-middle, or any long-context retrieval score, on 5.x models. (ProgramBench measures long-context programming, not retrieval.)
 - Whether native-1M models still show the instruction-following drop HumanLayer reported.
 - A rerun of the ETH context-file study on 2026 models.
 - The "150–200 instructions" budget attributed to HumanLayer, and the "15–20% boost from XML tags".
@@ -177,6 +180,8 @@ No agent could confirm these, and they should not be repeated as fact:
 | `shared/`, `structured-outputs/`, `tool-calling/`, `mcp/`, `agent-protocols/` | 38 audited, 34 kept | 14 re-mirrored verbatim (agentskills.io pages, skill authoring guide, structured-output and tool-use pages, MCP spec revision 2026-07-28 index and changelog, two MCP READMEs); third-party pieces given a `Currency check`; 4 captures that did not match their sources deleted (see section 3); indexes rewritten. Four sources could not be opened (DZone, optinampout, Reddit, PMC). |
 | `analysis/` (Claude Code-related) | 10 | `Currency check` block listing the findings each analysis got wrong against today's docs. |
 | `software-factory/`, `models/` | new | Written in this pass. |
+
+**Pass of 2026-12-27:** the model-selection report was rewritten for the 5.6 models and renamed so the file name no longer carries a version; the 14 files that mirror Anthropic pages were mirrored again; the two superseded prompting duplicates in `claude/` were deleted; revision notes were added to the syntheses and analyses that named older models as current. Cursor pages were not refreshed: `cursor.com/docs` now redirects to `docs.grok.com`, which was not reachable.
 
 Limits of the audit, stated by the agents that ran it: the synthesis revision extracted claims by search and targeted reads, not line by line; academic benchmark numbers inside our syntheses were not re-checked; old `docs.anthropic.com` links were not all re-tested.
 

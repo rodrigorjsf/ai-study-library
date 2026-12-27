@@ -1,5 +1,12 @@
 # Research: Claude Code Subagent Definition Best Practices
 
+> **Revision 2026-12-27:** Rechecked for Opus 5.6 and Sonnet 5.6. These replace the matching lines below.
+>
+> - **Aliases:** `opus` and `sonnet` resolve to 5.6 on every provider (Claude Code v2.1.354+) and `fable` to Fable 5.2. `haiku` is Haiku 5.5 on the Anthropic API and Haiku 4.5 on AWS, Google Cloud, Bedrock and Foundry. Source: https://code.claude.com/docs/en/model-config
+> - **Effort:** default is `medium` on Opus 5.5 and later, Sonnet 5.5 and later, Haiku 5.5 and Fable 5.2. A subagent on the main conversation's model inherits the session level; on another model it does not, so set `effort` in the definition. Source: https://code.claude.com/docs/en/model-config
+> - **Explore** uses the parent's model, except that a Fable parent runs it on Opus with a Claude subscription, a Console account or an LLM gateway. Source: https://code.claude.com/docs/en/sub-agents
+> - **Which model per role:** [models/claude-model-selection.md](../../models/claude-model-selection.md).
+
 > **Revision 2026-10-11:** Substantially outdated on mechanics (nesting, built-in agent models, model aliases, effort levels, skill-listing budget); the design advice (minimal tools, focused descriptions, isolate context, avoid overuse) still holds. Corrections are inline.
 >
 > - **Wrong now — nesting:** "Subagents cannot spawn other subagents". Current default: "a subagent can spawn subagents of its own, up to three layers below the main conversation", tunable with `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` (`1` disables nesting). Source: https://code.claude.com/docs/en/sub-agents
@@ -342,7 +349,7 @@ Each subagent invocation creates a new instance with fresh context. To continue 
 | `sonnet[1m]` | Sonnet with 1M context | Long sessions with large codebases |
 | `opus[1m]` | Opus with 1M context | Long sessions with complex reasoning |
 
-> *[rev. 2026-10-11]* This table is outdated. On the Anthropic API `haiku` → Haiku 5.5, `sonnet` → Sonnet 5.5, `opus` → Opus 5.5, plus `fable` → Fable 5.1 and `best`; all have a native 1M window, so `sonnet[1m]`/`opus[1m]` have no effect on them. [[source](https://code.claude.com/docs/en/model-config)]
+> *[rev. 2026-10-11]* This table is outdated. On the Anthropic API `haiku` → Haiku 5.5, ~~`sonnet` → Sonnet 5.5, `opus` → Opus 5.5, `fable` → Fable 5.1~~ → `sonnet` → Sonnet 5.6, `opus` → Opus 5.6, `fable` → Fable 5.2 (2026-12-27), plus `best`; all have a native 1M window, so `sonnet[1m]`/`opus[1m]` have no effect on them. [[source](https://code.claude.com/docs/en/model-config)]
 
 ### When to Use Each Model
 
@@ -364,7 +371,7 @@ Each subagent invocation creates a new instance with fresh context. To continue 
 CLAUDE_CODE_SUBAGENT_MODEL=claude-sonnet-4-6
 ```
 
-> *[rev. 2026-10-11]* Since v2.1.251 this variable is a fallback default, not an override — a per-invocation or frontmatter `model` wins; set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` to apply one model to every subagent. The current Sonnet ID is `claude-sonnet-5-5`. [[source](https://code.claude.com/docs/en/sub-agents)]
+> *[rev. 2026-10-11]* Since v2.1.251 this variable is a fallback default, not an override — a per-invocation or frontmatter `model` wins; set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` to apply one model to every subagent. The current Sonnet ID is ~~`claude-sonnet-5-5`~~ → `claude-sonnet-5-6` (2026-12-27). [[source](https://code.claude.com/docs/en/sub-agents)]
 
 ### Cost Considerations
 
@@ -385,7 +392,7 @@ Effort levels control adaptive reasoning depth. Set via the `effort` frontmatter
 | `high` | Deep thinking | Complex problems |
 | `max` | No constraint on thinking tokens ~~(Opus 4.6 only)~~ | Hardest problems |
 
-> *[rev. 2026-10-11]* An `xhigh` level now sits between `high` and `max`; both are available on Fable 5.x, Opus 4.7–5.5, Sonnet 5/5.5 and Haiku 5.5. Default effort is `medium` on Opus/Sonnet/Haiku 5.5. [[source](https://code.claude.com/docs/en/model-config)]
+> *[rev. 2026-10-11]* An `xhigh` level now sits between `high` and `max`; both are available on Fable 5.x, Opus 4.7–5.5, Sonnet 5/5.5 and Haiku 5.5. *[rev. 2026-12-27]* Opus 5.6, Sonnet 5.6 and Fable 5.2 support both too. Default effort is `medium` on Opus/Sonnet/Haiku 5.5, Opus/Sonnet 5.6 and Fable 5.2. [[source](https://code.claude.com/docs/en/model-config)]
 
 ---
 
