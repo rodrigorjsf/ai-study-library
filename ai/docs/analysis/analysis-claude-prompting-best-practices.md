@@ -1,5 +1,7 @@
 # Analysis: Claude Prompting Best Practices
 
+> **Currency check (2026-12-27):** Partially outdated. The page was mirrored again and now also covers Opus 5.6, Sonnet 5.6, Fable 5.2 and Mythos 5.2, each with its own prompting guide. Three findings to add: context awareness exists only on Sonnet 4.5 and Haiku 4.5; the migration steps now say to keep history append-only and pass thinking blocks back unchanged; Sonnet-specific migration advice moved to the per-model guides. Source: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+
 > **Currency check (2026-10-11):** Partially outdated
 >
 > - Scope "guide for Claude 4.6 models (Opus, Sonnet, and Haiku 4.5)" no longer holds. The page now covers Claude Fable 5.1, Mythos 5.1, Fable 5, Mythos 5, Opus 5.5, Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, Sonnet 5.5, Sonnet 5, Sonnet 4.6, Haiku 5.5, and Haiku 4.5. Source: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md

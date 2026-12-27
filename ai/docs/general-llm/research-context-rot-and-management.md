@@ -1,5 +1,10 @@
 # LLM Context Rot and Context Window Management
 
+> **Revision 2026-12-27:** Two updates to the block below.
+>
+> - **Changed:** only Sonnet 4.5 and Haiku 4.5 now receive automatic context-awareness tags. Every newer model gets none. Source: https://platform.claude.com/docs/en/build-with-claude/context-windows
+> - **Added, measured evidence that this matters:** on ProgramBench, with no indication of the context left, Opus 5.6 ran out before submitting on 52% of tasks and scored 78.6%. With the remaining tokens shown after each step it scored 95.4%. In your own harness, show the remaining context or compact. Source: Opus 5.6 and Sonnet 5.6 system card, summarized in [models/claude-model-selection.md](../models/claude-model-selection.md).
+
 > **Revision 2026-10-11:** Research findings stand; the management-strategy section predates 1M-default windows and server-side compaction, and one placement recommendation is corrected inline.
 >
 > - **Still valid:** context rot as a phenomenon — restated in current Anthropic docs. Source: https://platform.claude.com/docs/en/build-with-claude/context-windows

@@ -37,7 +37,7 @@ When something fails repeatedly, when User has to re-explain, or when a workarou
 - No osv-scanner installed: query `api.osv.dev/v1/querybatch` with lockfile versions.
 - archify `deliver` with `meta.repository` needs `--repo-root <checkout>`.
 - cursor.com blocked in cloud sandbox; read `@cursor/sdk` `.d.ts`/README from npm tarball.
-- Find cursor.com doc paths in `https://cursor.com/llms.txt`; old paths 404.
+- `cursor.com/docs` now redirects to `docs.grok.com`; `cursor.com/evals` still works.
 - Cursor SDK login URL expires in minutes: generate it only when the user is ready.
 - `rm` on a temp-file glob, or with cwd inside the target, is denied; `mv` instead.
 - Mermaid validate MCP returns the full SVG and overflows; read only `.valid` from the saved file.
@@ -45,3 +45,4 @@ When something fails repeatedly, when User has to re-explain, or when a workarou
 - TLC jar: `~/.local/share/mise/installs/http-tla2tools/1.7.4/tla2tools.jar`; the `mise/shims` one isn't a jar.
 - Plugin skills reading sibling files prompt for permission: approve with a `PermissionRequest` hook.
 - `statechart` Lean signal tests fail in cloud sandbox: PID 1 reaps zombies late.
+- Anthropic system-card PDFs are served from `assets.claude.com`; allow it in the sandbox.

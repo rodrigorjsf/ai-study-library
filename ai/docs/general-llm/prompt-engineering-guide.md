@@ -1,5 +1,11 @@
 # Prompt Engineering: Complete Technical Guide to Techniques from 2022 to 2026
 
+> **Revision 2026-12-27:** The current Claude lineup is Fable 5.2, Opus 5.6, Sonnet 5.6 and Haiku 5.5. Wherever the block below or an inline note names Opus 5.5, Sonnet 5.5 or Fable 5.1 as current, read the newer model. The advice still holds, and one point got stricter:
+>
+> - **Thinking can no longer be turned off** on Opus 5.6, Sonnet 5.6 or Fable 5.2, so the `<thinking>`/`<answer>` fallback for thinking-off no longer applies to them. Lower `effort` instead. Source: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+> - **Asking for written-out reasoning** can end in a `reasoning_extraction` refusal on Opus 5.6 and Sonnet 5.6. Source: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6
+> - **Which model and effort to use:** [models/claude-model-selection.md](../models/claude-model-selection.md).
+
 > **Revision 2026-10-11:** Technique catalogue and paper benchmarks remain valid as history; the model-tier decision matrix and the Claude-specific CoT/structured-output guidance are outdated and are annotated inline.
 >
 > - **Outdated — model names:** "Claude Sonnet 4.5", "GPT-4o", "Gemini 1.5 Pro" as "standard frontier models". Current Claude lineup is Fable 5.1, Opus 5.5, Sonnet 5.5, Haiku 5.5 (all 1M context, adaptive thinking). Source: https://platform.claude.com/docs/en/about-claude/models/overview

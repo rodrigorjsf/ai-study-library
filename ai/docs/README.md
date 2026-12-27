@@ -2,7 +2,7 @@
 
 A study library on working with AI coding agents: vendor documentation mirrors, saved articles and papers, our own research syntheses, and two studies written from them.
 
-> **Last full audit: 2026-10-11.** Every document was checked against current sources. Start with [analysis/state-of-practice-2026-10.md](analysis/state-of-practice-2026-10.md) for what still holds and what does not.
+> **Last full audit: 2026-10-11.** Every document was checked against current sources. **Partial update: 2026-12-27**, covering Claude models, prompting and Claude Code for the 5.6 release. Start with [analysis/state-of-practice-2026-10.md](analysis/state-of-practice-2026-10.md) for what still holds and what does not.
 
 ## How to tell what you are reading
 
@@ -10,9 +10,9 @@ Each audited file says what it is in a block directly under its title:
 
 | Block | Kind of file | What was done |
 |---|---|---|
-| `> Source: <url> — mirrored 2026-10-11` | **Vendor mirror** | The body is the current upstream page, verbatim. |
-| `> **Revision 2026-10-11:**` | **Our synthesis** | Corrected inline as `~~old~~ → new [source]`. |
-| `> **Currency check (2026-10-11):** <verdict>` | **Third-party snapshot** (article, paper, post) or an **analysis** of one | Body untouched. The verdict is `Current`, `Partially outdated`, `Superseded`, `Obsolete`, or `could not verify`, followed by what changed. |
+| `> Source: <url> — mirrored <date>` | **Vendor mirror** | The body is the upstream page as of that date, verbatim. Where the `Source` line says so, in-page links with no matching heading were pointed at the live page. |
+| `> **Revision <date>:**` | **Our synthesis** | Corrected inline as `~~old~~ → new [source]`. |
+| `> **Currency check (<date>):** <verdict>` | **Third-party snapshot** (article, paper, post) or an **analysis** of one | Body untouched. The verdict is `Current`, `Partially outdated`, `Superseded`, `Obsolete`, or `could not verify`, followed by what changed. |
 
 A snapshot marked `Superseded` or `Obsolete` is kept for history. Read its block before relying on it.
 
@@ -20,9 +20,9 @@ A snapshot marked `Superseded` or `Obsolete` is kept for history. Read its block
 
 | If you want to… | Read |
 |---|---|
-| Know what advice is still good in October 2026 | [analysis/state-of-practice-2026-10.md](analysis/state-of-practice-2026-10.md) |
+| Know what advice is still good (October 2026, revised December) | [analysis/state-of-practice-2026-10.md](analysis/state-of-practice-2026-10.md) |
 | Design an agent-driven delivery pipeline | [software-factory/05-unified-factory-study.md](software-factory/05-unified-factory-study.md) |
-| Pick a Claude model and effort level for a role | [models/claude-5-5-model-selection.md](models/claude-5-5-model-selection.md) |
+| Pick a Claude model and effort level for a role | [models/claude-model-selection.md](models/claude-model-selection.md) |
 | Decide what an agent may do unattended, and how to enforce it | [software-factory/08-guardrails.md](software-factory/08-guardrails.md) |
 | Choose a long-term memory tool for coding agents (ai-memory vs claude-mem, enterprise security, Cursor and Claude Code) | [agent-memory/README.md](agent-memory/README.md) (pt-BR) |
 | Build a gated checkpoint loop like Shopify's Helix, and know which parts come from Shopify, the AI LABS video, or older ideas | [shopify-helix/README.md](shopify-helix/README.md) (pt-BR) |
@@ -35,10 +35,10 @@ A snapshot marked `Superseded` or `Obsolete` is kept for history. Read its block
 | [`agent-memory/`](agent-memory/README.md) | Study (pt-BR) | Agent memory concepts, architecture and security audit of ai-memory and claude-mem, Cursor/Claude Code integration, comparison, archify diagrams |
 | [`run-spec-review-axes/`](run-spec-review-axes/README.md) | Study (pt-BR) | Security, UX/UI/AIX and Design review axes for `/run-spec`: criteria sources, reviewer briefs, LLM-reviewer pitfalls, Claude Code vs Cursor (Bugbot); the flow itself lives in [`ai/skills/run-spec/`](../skills/run-spec/README.md) |
 | [`shopify-helix/`](shopify-helix/README.md) | Study (pt-BR) | Shopify Helix (checkpoints + four gates), the AI LABS Claude Code re-creation, source lineage tiered A/B/C (Ralph loop, evaluator-optimizer, LLM-as-a-judge, spec-kit/Kiro), Claude Code vs Cursor stop-hook mapping, a worked Helix vs spec-kit comparison, archify diagrams |
-| [`models/`](models/claude-5-5-model-selection.md) | Study | Opus, Sonnet and Haiku 5.5: benchmarks per effort level, cost per task, role recommendations |
+| [`models/`](models/claude-model-selection.md) | Study | Current Claude models (Opus 5.6, Sonnet 5.6, Haiku 5.5, Fable 5.2): benchmarks per effort level, cost per task, role recommendations, Claude Code and Cursor settings |
 | `analysis/` | Analysis | The state-of-practice summary, plus one deep-extraction file per source document |
 | `claude-code/` | Vendor mirror | Hooks, memory, plugins, skills, subagents, prompting |
-| `claude/` | Vendor mirror | Anthropic's long-running-harness article; two superseded prompting duplicates |
+| `claude/` | Vendor mirror | Anthropic's long-running-harness article |
 | `cursor/` | Vendor mirror | Rules, hooks, MCP, plugins, skills, subagents, tools, Bugbot |
 | `shared/` | Vendor mirror | Agent Skills open standard, skill authoring best practices |
 | `structured-outputs/` | Vendor mirror | Structured outputs, strict tool use, defining tools, consistency |
@@ -59,7 +59,7 @@ A snapshot marked `Superseded` or `Obsolete` is kept for history. Read its block
 |---|---|
 | `claude-prompting-best-practices.md` | Anthropic's consolidated prompting guide, with per-model guidance for the current models |
 | `hooks/automate-workflow-with-hooks.md` | Guide to setting up hooks |
-| `hooks/claude-hook-reference-doc.md` | Reference: 33 lifecycle events, five handler types, JSON schemas |
+| `hooks/claude-hook-reference-doc.md` | Reference: 35 lifecycle events, five handler types, JSON schemas |
 | `memory/how-claude-remembers-a-project.md` | `CLAUDE.md` load order, imports, `CLAUDE.local.md`, native `AGENTS.md`, auto memory |
 | `plugins/claude-create-plugin-doc.md` | Creating plugins (mirrors the successor page `plugins/create`) |
 | `skills/extend-claude-with-skills.md` | Creating skills: `SKILL.md`, frontmatter, invocation |
@@ -96,7 +96,7 @@ See [`cursor/README.md`](cursor/README.md). It also lists upstream areas not mir
 
 ## Reading order by task
 
-**Building a delivery pipeline with agents:** `software-factory/README.md` → `05-unified-factory-study.md` → `models/claude-5-5-model-selection.md`
+**Building a delivery pipeline with agents:** `software-factory/README.md` → `05-unified-factory-study.md` → `models/claude-model-selection.md`
 
 **Setting up Claude Code:** `claude-code/memory/` → `claude-code/skills/` → `claude-code/subagents/` → `claude-code/hooks/`
 
@@ -106,7 +106,7 @@ See [`cursor/README.md`](cursor/README.md). It also lists upstream areas not mir
 
 **Understanding context engineering:** `analysis/state-of-practice-2026-10.md` → `general-llm/research-context-engineering-comprehensive.md` → the scoped research files
 
-**Prompting current models:** `claude-code/claude-prompting-best-practices.md` → `models/claude-5-5-model-selection.md` (section 5, behaviour per model)
+**Prompting current models:** `claude-code/claude-prompting-best-practices.md` → `models/claude-model-selection.md` (section 5, behaviour per model)
 
 **Protocols:** `mcp/mcp-specification.md` → `agent-protocols/` (read each currency block first; several are behind A2A v1.0)
 

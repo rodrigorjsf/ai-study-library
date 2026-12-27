@@ -1,6 +1,6 @@
 # Programmatic tool calling
 
-> Source: https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling.md — mirrored 2026-10-11 (previous capture ~2026-05-01). The previous capture of this file was a condensed summary of the tool use overview page (`https://docs.anthropic.com/en/docs/build-with-claude/tool-use`, which on 2026-10-11 redirects to `https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview`), not of the dedicated programmatic tool calling page. This file now mirrors both, verbatim: Part 1 is the dedicated programmatic tool calling page; Part 2 (appended at the end, under its own H1) is the tool use overview that the previous capture named as its source.
+> Source: https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling.md — mirrored 2026-12-27 (previous capture 2026-10-11). The previous capture of this file was a condensed summary of the tool use overview page (`https://docs.anthropic.com/en/docs/build-with-claude/tool-use`, which on 2026-10-11 redirects to `https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview`), not of the dedicated programmatic tool calling page. This file now mirrors both, verbatim: Part 1 is the dedicated programmatic tool calling page; Part 2 (appended at the end, under its own H1) is the tool use overview that the previous capture named as its source.
 
 **Category:** Programmatic Tool Calling
 
@@ -13,93 +13,97 @@ title: Programmatic tool calling
 url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling
 description: Let Claude call your tools from code in the code execution container, cutting model round trips and token use in multi-tool workflows.
 featureMetadata:
-  status: ga
-  zdr: not-eligible
+  status: stable
+  zdr:
+    eligibility: not-eligible
+    note: Built on code execution containers; data retained up to 30 days.
   supportedModels:
+    - claude-fable-5-2
+    - claude-mythos-5-2
     - claude-fable-5-1
     - claude-mythos-5-1
     - claude-fable-5
     - claude-mythos-5
+    - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
+    - claude-sonnet-5-5
+    - claude-sonnet-5
+    - claude-haiku-5-5
     - claude-opus-4-8
     - claude-opus-4-7
     - claude-opus-4-6
-    - claude-opus-4-5-20251101
-    - claude-sonnet-5-5
-    - claude-sonnet-5
     - claude-sonnet-4-6
-    - claude-sonnet-4-5-20250929
-    - claude-haiku-5-5
+    - claude-opus-4-5-20251101
   supportedPlatforms:
-    Claude API: ga
-    Claude Platform on AWS: ga
-    Microsoft Foundry:
-      availability: ga
-      note: On [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry), programmatic tool calling requires a [Hosted on Anthropic deployment](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry#additional-features-not-supported-when-hosted-on-azure).
+    Claude API: stable
+    Claude Platform on AWS: stable
+    Claude Models on Google Cloud (Anthropic managed): stable
+    Microsoft Foundry (hosted on Anthropic): stable
   details:
     - Programmatic tool calling requires the code execution tool with the `code_execution_20260120` or later [tool version](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool#tool-versions).
-    - Claude Haiku 4.5 accepts the `code_execution_20260120` and later tool versions but doesn't support programmatic tool calling.
 ```
 
 ---
 
-Programmatic tool calling allows Claude to write code that calls your tools programmatically within a [code execution](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool) container, rather than requiring round trips through the model for each tool invocation. This reduces latency for multi-tool workflows and decreases token consumption by allowing Claude to filter or process data before it reaches the model's context window. On agentic search benchmarks like [BrowseComp](https://arxiv.org/abs/2504.12516) and [DeepSearchQA](https://github.com/google-deepmind/deepsearchqa), which test multistep web research and complex information retrieval, adding programmatic tool calling on top of basic search tools improved performance by an average of 11% while using 24% fewer input tokens (see [Improved web search with dynamic filtering](https://claude.com/blog/improved-web-search-with-dynamic-filtering)).
+Programmatic tool calling allows Claude to write code that calls your tools programmatically within a [code execution](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool) container, rather than requiring round trips through the model for each tool call. This reduces latency for multi-tool workflows and decreases token consumption by allowing Claude to filter or process data before it reaches the model’s context window. On agentic search benchmarks such as [BrowseComp](https://arxiv.org/abs/2504.12516) and [DeepSearchQA](https://github.com/google-deepmind/deepsearchqa), which test multistep web research and complex information retrieval, adding programmatic tool calling on top of basic search tools improved performance by an average of 11 percent while using 24 percent fewer input tokens (see [Improved web search with dynamic filtering](https://claude.com/blog/improved-web-search-with-dynamic-filtering)).
 
-Consider checking budget compliance across 20 employees: the traditional approach requires 20 separate model round-trips, pulling thousands of expense line items into the context along the way. With programmatic tool calling, a single script runs all 20 lookups, filters the results, and returns only the employees who exceeded their limits, shrinking what Claude needs to reason over from hundreds of kilobytes down to a handful of lines.
+Consider checking budget compliance across 20 employees: the traditional approach requires 20 separate model round-trips, pulling thousands of expense line items into the context along the way. With programmatic tool calling, a single script runs all 20 lookups, filters the results, and returns only the employees who exceeded their limits, shrinking what Claude needs to reason over from hundreds of kilobytes down to a few lines.
 
 <Tip>
   For a deeper look at the inference and context costs that programmatic tool calling addresses, see [Advanced tool use](https://www.anthropic.com/engineering/advanced-tool-use).
 </Tip>
 
-Programmatic tool calling requires the [code execution tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool) with tool version `code_execution_20260120` or later. To check whether a model supports programmatic tool calling before you send a request, read its `capabilities.code_execution.supported` value from the Models API. [Using the Models API](https://platform.claude.com/docs/en/models/overview#using-the-models-api) describes the field.
+Programmatic tool calling requires the [code execution tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool) with tool version `code_execution_20260120` or later. Claude Haiku 4.5 accepts the `code_execution_20260120` and later tool versions but doesn’t support programmatic tool calling. To check whether a model supports programmatic tool calling before you send a request, read its `capabilities.code_execution.supported` value from the Models API. [Using the Models API](https://platform.claude.com/docs/en/models/overview#using-the-models-api) describes the field.
 
 ## Quick start
 
-Here's an example where Claude programmatically queries a database multiple times and aggregates results. Adding `allowed_callers: ["code_execution_20260120"]` to a tool definition is what makes that tool callable from within code execution (see [The `allowed_callers` field](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling#the-allowed-callers-field)):
+Here’s an example where Claude programmatically queries a database multiple times and aggregates results. Adding `allowed_callers: ["code_execution_20260120"]` to a tool definition is what makes that tool callable from within code execution (see [The `allowed_callers` field](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling#the-allowed-callers-field)):
 
 <CodeGroup>
   ```bash cURL
   curl https://api.anthropic.com/v1/messages \
-      --header "x-api-key: $ANTHROPIC_API_KEY" \
-      --header "anthropic-version: 2023-06-01" \
-      --header "content-type: application/json" \
-      --data '{
-          "model": "claude-opus-5-5",
-          "max_tokens": 4096,
-          "messages": [
-              {
-                  "role": "user",
-                  "content": "Query sales data for the West, East, and Central regions, then tell me which region had the highest revenue"
+    -H "x-api-key: $ANTHROPIC_API_KEY" \
+    -H "anthropic-version: 2026-10-21" \
+    -H "content-type: application/json" \
+    -d '{
+      "model": "claude-opus-5-6",
+      "max_tokens": 4096,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Query sales data for the West, East, and Central regions, then tell me which region had the highest revenue"
+        }
+      ],
+      "tools": [
+        {
+          "type": "code_execution_20260120",
+          "name": "code_execution"
+        },
+        {
+          "name": "query_database",
+          "description": "Execute a SQL query against the sales database. Returns a list of rows as JSON objects.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "sql": {
+                "type": "string",
+                "description": "SQL query to execute"
               }
-          ],
-          "tools": [
-              {
-                  "type": "code_execution_20260120",
-                  "name": "code_execution"
-              },
-              {
-                  "name": "query_database",
-                  "description": "Execute a SQL query against the sales database. Returns a list of rows as JSON objects.",
-                  "input_schema": {
-                      "type": "object",
-                      "properties": {
-                          "sql": {
-                              "type": "string",
-                              "description": "SQL query to execute"
-                          }
-                      },
-                      "required": ["sql"]
-                  },
-                  "allowed_callers": ["code_execution_20260120"]
-              }
-          ]
-      }'
+            },
+            "required": ["sql"]
+          },
+          "allowed_callers": ["code_execution_20260120"]
+        }
+      ]
+    }'
   ```
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   messages:
     - role: user
@@ -130,7 +134,7 @@ Here's an example where Claude programmatically queries a database multiple time
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       messages=[
           {
@@ -162,7 +166,7 @@ Here's an example where Claude programmatically queries a database multiple time
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     messages: [
       {
@@ -203,11 +207,11 @@ Here's an example where Claude programmatically queries a database multiple time
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Messages = [
-          new() {
-              Role = Role.User,
+          new UserMessageParam
+          {
               Content = "Query sales data for the West, East, and Central regions, then tell me which region had the highest revenue"
           }
       ],
@@ -238,7 +242,7 @@ Here's an example where Claude programmatically queries a database multiple time
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Query sales data for the West, East, and Central regions, then tell me which region had the highest revenue")),
@@ -275,7 +279,7 @@ Here's an example where Claude programmatically queries a database multiple time
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .addUserMessage("Query sales data for the West, East, and Central regions, then tell me which region had the highest revenue")
           .addTool(CodeExecutionTool20260120.builder().build())
@@ -308,7 +312,7 @@ Here's an example where Claude programmatically queries a database multiple time
       messages: [
           ['role' => 'user', 'content' => 'Query sales data for the West, East, and Central regions, then tell me which region had the highest revenue'],
       ],
-      model: 'claude-opus-5-5',
+      model: Model::CLAUDE_OPUS_5_6,
       tools: [
           [
               'type' => 'code_execution_20260120',
@@ -339,7 +343,7 @@ Here's an example where Claude programmatically queries a database multiple time
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: "claude-opus-5-5",
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     messages: [
       {
@@ -372,35 +376,68 @@ Here's an example where Claude programmatically queries a database multiple time
 
   puts message
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  #[derive(JsonSchema)]
+  struct QueryDatabase {
+      /// SQL query to execute
+      sql: String,
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let description =
+          "Execute a SQL query against the sales database. Returns a list of rows as JSON objects.";
+      let query_database = Tool::for_type::<QueryDatabase>("query_database")
+          .description(description)
+          .allowed_callers([AllowedCaller::CodeExecution20260120]);
+
+      let prompt = "Query sales data for the West, East, and Central regions, then tell me which \
+          region had the highest revenue";
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(4096)
+          .messages([MessageParam::user(prompt)])
+          .add_tool(CodeExecutionTool20260120::new())
+          .add_tool(query_database)
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
-The response stops with `stop_reason: "tool_use"`, a `container` ID, and a `tool_use` block for `query_database` whose `caller` field identifies the code execution run that called it. Return the result as shown in [Step 3 of the example workflow](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling#step-3-provide-tool-result) so the code can finish.
+The response stops with `stop_reason: "tool_use"`, a `container` ID, and a `tool_use` block for `query_database` whose `caller` field identifies the code execution run that called it. Return the result as shown in [Step 3 of the example workflow](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling#step-3-provide-tool-result) so the code can complete.
 
 ## How programmatic tool calling works
 
 When you configure a tool to be callable from code execution and Claude determines that tool is needed:
 
-1. Claude writes Python code that invokes the tool as a function, potentially including multiple tool calls and pre/post-processing logic
-2. Claude runs this code in a sandboxed container through code execution
-3. When a tool function is called, code execution pauses and the API returns a `tool_use` block
-4. You provide the tool result, and code execution continues (intermediate results are not loaded into Claude's context window)
-5. Once all code execution completes, Claude receives the final output and continues working on the task
+1. Claude writes Python code that calls the tool as a function. The code can include multiple tool calls, plus preprocessing and post-processing logic.
+2. Claude runs this code in a sandboxed container through code execution.
+3. When a tool function is called, code execution pauses and the API returns a `tool_use` block.
+4. You provide the tool result, and code execution continues (intermediate results are not loaded into Claude’s context window).
+5. Once all code execution completes, Claude receives the final output and continues working on the task.
 
 This approach is particularly useful for:
 
-* **Large data processing:** Filter or aggregate tool results before they reach Claude's context
-* **Multistep workflows:** Save tokens and latency by calling tools serially or in a loop without sampling Claude in-between tool calls
-* **Conditional logic:** Make decisions based on intermediate tool results
+* **Large data processing:** Filter or aggregate tool results before they reach Claude’s context.
+* **Multistep workflows:** Save tokens and latency by calling tools serially or in a loop without sampling Claude between tool calls.
+* **Conditional logic:** Make decisions based on intermediate tool results.
 
 <Note>
-  Tools that allow a code execution caller are exposed to Claude's code as async Python functions, so Claude can run them in parallel with `asyncio.gather`. Each function takes a single dict of arguments and returns a string: the text of the `tool_result` you send back. Claude's code awaits these functions with top-level `await` and parses results that it needs as structured data, for example `rows = json.loads(await query_database({"sql": "<sql>"}))`.
+  Tools that allow a code execution caller are exposed to Claude’s code as async Python functions, so Claude can run them in parallel with `asyncio.gather`. Each function takes a single dict of arguments and returns a string: the text of the `tool_result` you send back. Claude’s code awaits these functions with top-level `await` and parses results that it needs as structured data, for example `rows = json.loads(await query_database({"sql": "<sql>"}))`.
 </Note>
 
 ## Core concepts
 
 ### The `allowed_callers` field
 
-The `allowed_callers` field specifies which contexts can invoke a tool:
+The `allowed_callers` field specifies which contexts can call a tool:
 
 ```json
 {
@@ -415,9 +452,9 @@ The `allowed_callers` field specifies which contexts can invoke a tool:
 
 **Possible values:**
 
-* `["direct"]` - Claude is guided to call this tool directly (default if omitted)
-* `["code_execution_20260120"]` - Claude is guided to call this tool only from within code execution
-* `["direct", "code_execution_20260120"]` - Claude may call this tool directly or from within code execution
+* `["direct"]` - Claude is guided to call this tool directly (default if omitted).
+* `["code_execution_20260120"]` - Claude is guided to call this tool only from within code execution.
+* `["direct", "code_execution_20260120"]` - Claude may call this tool directly or from within code execution.
 
 Both `"code_execution_20260120"` and `"code_execution_20260521"` are accepted in `allowed_callers` and are interchangeable: a request using either code-execution tool version satisfies tools that list either caller. Response blocks always tag the caller as `code_execution_20260120` regardless of which version the request declared.
 
@@ -426,14 +463,14 @@ Both `"code_execution_20260120"` and `"code_execution_20260521"` are accepted in
 </Tip>
 
 <Note>
-  `allowed_callers` controls how the tool is presented to Claude and is validated against `tool_choice`, but it is not a hard API-level block on direct invocation. Claude is strongly guided to respect it, but your client should still be prepared to handle a direct `tool_use` for any tool it defines. Do not rely on `allowed_callers` as a security boundary.
+  `allowed_callers` controls how the tool is presented to Claude and is validated against `tool_choice`, but it is not a hard API-level block on direct calls. Claude is strongly guided to respect it, but your client should still be prepared to handle a direct `tool_use` for any tool it defines. Do not rely on `allowed_callers` as a security boundary.
 </Note>
 
 ### The `caller` field in responses
 
-Every tool use block includes a `caller` field indicating how it was invoked:
+Every tool use block includes a `caller` field indicating how it was called:
 
-**Direct invocation (traditional tool use):**
+**Direct call (traditional tool use):**
 
 ```json
 {
@@ -445,7 +482,7 @@ Every tool use block includes a `caller` field indicating how it was invoked:
 }
 ```
 
-**Programmatic invocation:**
+**Programmatic call:**
 
 ```json
 {
@@ -466,28 +503,28 @@ The `tool_id` is the `id` of the code execution `server_tool_use` block that mad
 
 Programmatic tool calling uses the same containers as code execution:
 
-* **Container creation:** A new container is created for each request unless you reuse an existing one
-* **Container ID:** Returned in responses in the `container` field, along with an `expires_at` timestamp
+* **Container creation:** A new container is created for each request unless you reuse an existing one.
+* **Container ID:** Returned in responses in the `container` field, along with an `expires_at` timestamp.
 * **Reuse:** Pass the container ID back on the next request to keep state. While a programmatic tool call is waiting for your result, the container ID is required on that request, not optional: the API rejects the request without it.
-* **Expiration:** `expires_at` tells you how long the container has left. Idle containers are currently reclaimed after about 5 minutes, and no container can be reused more than 30 days after it was created.
+* **Expiration:** Containers expire 30 days after creation. After about 5 minutes of inactivity a container is checkpointed, and sending a request with its ID inside the 30-day window restores it. The `expires_at` timestamp is a shorter rolling value and doesn’t report the 30-day limit.
 
 <Warning>
-  While Claude's code is waiting for a programmatic tool result, the pending call times out after about 4 minutes and raises a `TimeoutError` inside the code. Return each tool result well before the `expires_at` timestamp on the paused response. See [Container expiration during tool call](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling#container-expiration-during-tool-call).
+  While Claude’s code is waiting for a programmatic tool result, the pending call times out after about 4 minutes and raises a `TimeoutError` inside the code. That time starts when Claude’s code makes the call, before the paused response reaches you. The `expires_at` timestamp on the paused response falls after the call times out, so it isn’t your deadline. See [Container expiration during tool call](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling#container-expiration-during-tool-call).
 </Warning>
 
 ## Example workflow
 
-Here's how a complete programmatic tool calling flow works:
+Here’s how a complete programmatic tool calling flow works:
 
 ### Step 1: Initial request
 
 Send a request with code execution and a tool that allows programmatic calling. To enable programmatic calling, add the `allowed_callers` field to your tool definition.
 
 <Note>
-  Provide detailed descriptions of your tool's output format in the tool description. If you specify that the tool returns JSON, Claude attempts to deserialize and process the result in code. The more detail you provide about the output schema, the better Claude can handle the response programmatically.
+  Provide detailed descriptions of your tool’s output format in the tool description. If you specify that the tool returns JSON, Claude attempts to deserialize and process the result in code. The more detail you provide about the output schema, the better Claude can handle the response programmatically.
 </Note>
 
-The request shape is identical to the [Quick start](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling#quick-start) example: include `code_execution` in your tools list, add `allowed_callers: ["code_execution_20260120"]` to any tool you want Claude to invoke from code, and send your user message. The remaining steps in this workflow use the user message `"Query customer purchase history from the last quarter and identify our top 5 customers by revenue"`.
+The request shape is identical to the [Quick start](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling#quick-start) example: include `code_execution` in your tools list, add `allowed_callers: ["code_execution_20260120"]` to any tool you want Claude to call from code, and send your user message. The remaining steps in this workflow use the user message `"Query customer purchase history from the last quarter and identify our top 5 customers by revenue"`.
 
 ### Step 2: API response with tool call
 
@@ -539,81 +576,81 @@ Send the full conversation history plus your tool result. Three details matter o
 <CodeGroup>
   ```bash cURL
   curl https://api.anthropic.com/v1/messages \
-      --header "x-api-key: $ANTHROPIC_API_KEY" \
-      --header "anthropic-version: 2023-06-01" \
-      --header "content-type: application/json" \
-      --data '{
-          "model": "claude-opus-5-5",
-          "max_tokens": 4096,
-          "container": "container_xyz789",
-          "messages": [
-              {
-                  "role": "user",
-                  "content": "Query customer purchase history from the last quarter and identify our top 5 customers by revenue"
-              },
-              {
-                  "role": "assistant",
-                  "content": [
-                      {
-                          "type": "text",
-                          "text": "I'\''ll query the purchase history and analyze the results."
-                      },
-                      {
-                          "type": "server_tool_use",
-                          "id": "srvtoolu_abc123",
-                          "name": "code_execution",
-                          "input": {"code": "..."}
-                      },
-                      {
-                          "type": "tool_use",
-                          "id": "toolu_def456",
-                          "name": "query_database",
-                          "input": {"sql": "<sql>"},
-                          "caller": {
-                              "type": "code_execution_20260120",
-                              "tool_id": "srvtoolu_abc123"
-                          }
-                      }
-                  ]
-              },
-              {
-                  "role": "user",
-                  "content": [
-                      {
-                          "type": "tool_result",
-                          "tool_use_id": "toolu_def456",
-                          "content": "[{\"customer_id\": \"C1\", \"revenue\": 45000}, {\"customer_id\": \"C2\", \"revenue\": 38000}]"
-                      }
-                  ]
+    -H "x-api-key: $ANTHROPIC_API_KEY" \
+    -H "anthropic-version: 2026-10-21" \
+    -H "content-type: application/json" \
+    -d '{
+      "model": "claude-opus-5-6",
+      "max_tokens": 4096,
+      "container": "container_xyz789",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Query customer purchase history from the last quarter and identify our top 5 customers by revenue"
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I will query the purchase history and analyze the results."
+            },
+            {
+              "type": "server_tool_use",
+              "id": "srvtoolu_abc123",
+              "name": "code_execution",
+              "input": {"code": "..."}
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_def456",
+              "name": "query_database",
+              "input": {"sql": "<sql>"},
+              "caller": {
+                "type": "code_execution_20260120",
+                "tool_id": "srvtoolu_abc123"
               }
-          ],
-          "tools": [
-              {
-                  "type": "code_execution_20260120",
-                  "name": "code_execution"
-              },
-              {
-                  "name": "query_database",
-                  "description": "Execute a SQL query against the sales database. Returns a list of rows as JSON objects.",
-                  "input_schema": {
-                      "type": "object",
-                      "properties": {
-                          "sql": {
-                              "type": "string",
-                              "description": "SQL query to execute"
-                          }
-                      },
-                      "required": ["sql"]
-                  },
-                  "allowed_callers": ["code_execution_20260120"]
-              }
+            }
           ]
-      }'
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "toolu_def456",
+              "content": "[{\"customer_id\": \"C1\", \"revenue\": 45000}, {\"customer_id\": \"C2\", \"revenue\": 38000}]"
+            }
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "type": "code_execution_20260120",
+          "name": "code_execution"
+        },
+        {
+          "name": "query_database",
+          "description": "Execute a SQL query against the sales database. Returns a list of rows as JSON objects.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "sql": {
+                "type": "string",
+                "description": "SQL query to execute"
+              }
+            },
+            "required": ["sql"]
+          },
+          "allowed_callers": ["code_execution_20260120"]
+        }
+      ]
+    }'
   ```
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   container: container_xyz789
   messages:
@@ -667,8 +704,10 @@ Send the full conversation history plus your tool result. Three details matter o
   ```
 
   ```python Python
+  client = anthropic.Anthropic()
+
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       container="container_xyz789",  # Reuse the container
       messages=[
@@ -734,8 +773,10 @@ Send the full conversation history plus your tool result. Three details matter o
   ```
 
   ```typescript TypeScript
+  const client = new Anthropic();
+
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: "container_xyz789", // Reuse the container
     messages: [
@@ -811,45 +852,44 @@ Send the full conversation history plus your tool result. Three details matter o
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Container = "container_xyz789",
       Messages =
       [
-          new()
+          new UserMessageParam
           {
-              Role = Role.User,
               Content = "Query customer purchase history from the last quarter and identify our top 5 customers by revenue"
           },
-          new()
+          new AssistantMessageParam
           {
-              Role = Role.Assistant,
-              Content = new ContentBlock[]
+              Content = new List<ContentBlockParam>
               {
-                  new TextBlock { Text = "I'll query the purchase history and analyze the results." },
-                  new ServerToolUseBlock
+                  new TextBlockParam { Text = "I'll query the purchase history and analyze the results." },
+                  new ServerToolUseBlockParam
                   {
-                      Id = "srvtoolu_abc123",
-                      Name = "code_execution",
-                      Input = new { code = "..." }
-                  },
-                  new ToolUseBlock
-                  {
-                      Id = "toolu_def456",
-                      Name = "query_database",
-                      Input = new { sql = "<sql>" },
-                      Caller = new ToolCaller
+                      ID = "srvtoolu_abc123",
+                      Name = ServerToolUseBlockParamName.CodeExecution,
+                      Input = new Dictionary<string, JsonElement>
                       {
-                          Type = "code_execution_20260120",
-                          ToolId = "srvtoolu_abc123"
+                          ["code"] = JsonSerializer.SerializeToElement("..."),
                       }
+                  },
+                  new ToolUseBlockParam
+                  {
+                      ID = "toolu_def456",
+                      Name = "query_database",
+                      Input = new Dictionary<string, JsonElement>
+                      {
+                          ["sql"] = JsonSerializer.SerializeToElement("<sql>"),
+                      },
+                      Caller = new ServerToolCaller20260120 { ToolID = "srvtoolu_abc123" }
                   }
               }
           },
-          new()
+          new UserMessageParam
           {
-              Role = Role.User,
-              Content = new ContentBlockParam[]
+              Content = new List<ContentBlockParam>
               {
                   new ToolResultBlockParam
                   {
@@ -887,47 +927,35 @@ Send the full conversation history plus your tool result. Three details matter o
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfString: anthropic.String("container_xyz789"),
   	},
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Query customer purchase history from the last quarter and identify our top 5 customers by revenue")),
-  		{
-  			Role: anthropic.MessageParamRoleAssistant,
-  			Content: []anthropic.ContentBlockParamUnion{
-  				anthropic.NewTextBlock("I'll query the purchase history and analyze the results."),
-  				{OfServerToolUse: &anthropic.ServerToolUseBlockParam{
-  					ID:    "srvtoolu_abc123",
-  					Name:  anthropic.ServerToolUseBlockParamNameCodeExecution,
-  					Input: map[string]any{"code": "..."},
-  				}},
-  				{OfToolUse: &anthropic.ToolUseBlockParam{
-  					ID:    "toolu_def456",
-  					Name:  "query_database",
-  					Input: map[string]any{"sql": "<sql>"},
-  					Caller: anthropic.ServerToolUseBlockParamCallerUnion{
-  						OfCodeExecution20260120: &anthropic.ServerToolCaller20260120Param{
-  							ToolID: "srvtoolu_abc123",
-  						},
+  		anthropic.NewAssistantMessage(
+  			anthropic.NewTextBlock("I'll query the purchase history and analyze the results."),
+  			anthropic.NewServerToolUseBlock("srvtoolu_abc123", map[string]any{"code": "..."}, anthropic.ServerToolUseBlockParamNameCodeExecution),
+  			anthropic.ContentBlockParamUnion{OfToolUse: &anthropic.ToolUseBlockParam{
+  				ID:    "toolu_def456",
+  				Name:  "query_database",
+  				Input: map[string]any{"sql": "<sql>"},
+  				Caller: anthropic.ToolUseBlockParamCallerUnion{
+  					OfCodeExecution20260120: &anthropic.ServerToolCaller20260120Param{
+  						ToolID: "srvtoolu_abc123",
   					},
+  				},
+  			}},
+  		),
+  		anthropic.NewUserMessage(anthropic.ContentBlockParamUnion{OfToolResult: &anthropic.ToolResultBlockParam{
+  			ToolUseID: "toolu_def456",
+  			Content: []anthropic.ToolResultBlockParamContentUnion{
+  				{OfText: &anthropic.TextBlockParam{
+  					Text: `[{"customer_id": "C1", "revenue": 45000}, {"customer_id": "C2", "revenue": 38000}, ...]`,
   				}},
   			},
-  		},
-  		{
-  			Role: anthropic.MessageParamRoleUser,
-  			Content: []anthropic.ContentBlockParamUnion{
-  				{OfToolResult: &anthropic.ToolResultBlockParam{
-  					ToolUseID: "toolu_def456",
-  					Content: []anthropic.ToolResultBlockParamContentUnion{
-  						{OfText: &anthropic.TextBlockParam{
-  							Text: `[{"customer_id": "C1", "revenue": 45000}, {"customer_id": "C2", "revenue": 38000}, ...]`,
-  						}},
-  					},
-  				}},
-  			},
-  		},
+  		}}),
   	},
   	// Same tools array as the original request
   	Tools: []anthropic.ToolUnionParam{
@@ -962,11 +990,11 @@ Send the full conversation history plus your tool result. Three details matter o
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .container("container_xyz789")
           .addUserMessage("Query customer purchase history from the last quarter and identify our top 5 customers by revenue")
-          .addAssistantMessageOfBlockParams(List.of(
+          .addAssistantMessageOfContentBlockParams(List.of(
               ContentBlockParam.ofText(
                   TextBlockParam.builder()
                       .text("I'll query the purchase history and analyze the results.")
@@ -974,7 +1002,7 @@ Send the full conversation history plus your tool result. Three details matter o
               ContentBlockParam.ofServerToolUse(
                   ServerToolUseBlockParam.builder()
                       .id("srvtoolu_abc123")
-                      .name("code_execution")
+                      .name(ServerToolUseBlockParam.Name.CODE_EXECUTION)
                       .input(JsonValue.from(Map.of("code", "...")))
                       .build()),
               ContentBlockParam.ofToolUse(
@@ -985,7 +1013,7 @@ Send the full conversation history plus your tool result. Three details matter o
                       .codeExecution20260120Caller("srvtoolu_abc123")
                       .build())
           ))
-          .addUserMessageOfBlockParams(List.of(
+          .addUserMessageOfContentBlockParams(List.of(
               ContentBlockParam.ofToolResult(
                   ToolResultBlockParam.builder()
                       .toolUseId("toolu_def456")
@@ -1061,7 +1089,7 @@ Send the full conversation history plus your tool result. Three details matter o
               ],
           ],
       ],
-      model: 'claude-opus-5-5',
+      model: Model::CLAUDE_OPUS_5_6,
       container: 'container_xyz789',
       // Same tools array as the original request
       tools: [
@@ -1091,12 +1119,10 @@ Send the full conversation history plus your tool result. Three details matter o
   ```
 
   ```ruby Ruby
-  require "anthropic"
-
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: "claude-opus-5-5",
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     container: "container_xyz789",
     messages: [
@@ -1166,11 +1192,72 @@ Send the full conversation history plus your tool result. Three details matter o
 
   puts message
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  #[derive(JsonSchema)]
+  struct QueryDatabase {
+      /// SQL query to execute
+      sql: String,
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let description =
+          "Execute a SQL query against the sales database. Returns a list of rows as JSON objects.";
+      let query_database = Tool::for_type::<QueryDatabase>("query_database")
+          .description(description)
+          .allowed_callers([AllowedCaller::CodeExecution20260120]);
+
+      let prompt = "Query customer purchase history from the last quarter and identify our top 5 \
+          customers by revenue";
+      let code = ContentBlockParam::server_tool_use(
+          "srvtoolu_abc123",
+          json!({ "code": "..." }),
+          ServerToolUseBlockParamName::CodeExecution,
+      );
+      let caller = ToolUseBlockParamCaller::code_execution_20260120("srvtoolu_abc123");
+      let call = ToolUseBlockParam::builder()
+          .id("toolu_def456")
+          .name("query_database")
+          .input(json!({ "sql": "<sql>" }))
+          .caller(caller)
+          .build();
+      let rows = concat!(
+          r#"[{"customer_id": "C1", "revenue": 45000}, "#,
+          r#"{"customer_id": "C2", "revenue": 38000}, ...]"#
+      );
+      let messages = [
+          MessageParam::user(prompt),
+          MessageParam::assistant([
+              ContentBlockParam::text("I'll query the purchase history and analyze the results."),
+              code,
+              call.into(),
+          ]),
+          MessageParam::user([ContentBlockParam::tool_result("toolu_def456", rows)]),
+      ];
+
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(4096)
+          .messages(messages)
+          .container("container_xyz789") // Reuse the container
+          // Same tools array as the original request
+          .add_tool(CodeExecutionTool20260120::new())
+          .add_tool(query_database)
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 ### Step 4: Next tool call or completion
 
-The code picks up where it paused and processes your result. Each continuation response either pauses again with more programmatic `tool_use` blocks, or completes the code execution and lets Claude continue the turn (Step 5). Check `stop_reason` and each `tool_use` block's `caller` to tell the two apart: a response that pauses for you has `stop_reason: "tool_use"` and a `tool_use` block whose `caller` names a code execution version, and you repeat Step 3 with a `tool_result` for every pending programmatic call in one user message.
+The code picks up where it paused and processes your result. Each continuation response either pauses again with more programmatic `tool_use` blocks, or completes the code execution and lets Claude continue the turn (Step 5). Check `stop_reason` and each `tool_use` block’s `caller` to tell the two apart. A response that pauses for you has `stop_reason: "tool_use"` and a `tool_use` block whose `caller` names a code execution version. In that case, repeat Step 3 with a `tool_result` for every pending programmatic call in one user message.
 
 ### Step 5: Final response
 
@@ -1213,13 +1300,13 @@ for region in regions:
     results[region] = sum(row["revenue"] for row in rows)
 
 # Process results programmatically
-top_region = max(results.items(), key=lambda x: x[1])
+top_region = max(results.items(), key=lambda item: item[1])
 print(f"Top region: {top_region[0]} with ${top_region[1]:,} in revenue")
 ```
 
 This pattern:
 
-* Reduces model round-trips from N (one per region) to 1
+* Reduces model round trips from N (one for each region) to 1
 * Processes large result sets programmatically before returning to Claude
 * Saves tokens by only returning aggregated conclusions instead of raw data
 
@@ -1317,14 +1404,14 @@ When all tool calls are satisfied and code completes:
 
 ### Common errors
 
-| Error                                      | Where it appears                                                             | Description                                                                    | Solution                                                                                                                         |
-| ------------------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `invalid_tool_input`                       | `error_code` on the `code_execution_tool_result` error block in the response | Invalid parameters were passed to the code execution tool                      | See the [code execution tool errors](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool#errors)   |
-| `invalid_request_error` (on `tool_choice`) | HTTP 400 error response                                                      | `tool_choice` names a tool whose `allowed_callers` does not include `"direct"` | Either add `"direct"` to that tool's `allowed_callers`, or remove the tool from `tool_choice` and let Claude invoke it from code |
+| Error | Where it appears | Description | Solution |
+| ----- | ----- | ----- | ----- |
+| `invalid_tool_input` | `error_code` on the `code_execution_tool_result` error block in the response | Invalid parameters were passed to the code execution tool | See the [code execution tool errors](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool#errors) |
+| `invalid_request_error` (on `tool_choice`) | HTTP 400 error response | `tool_choice` names a tool whose `allowed_callers` does not include `"direct"` | Either add `"direct"` to that tool’s `allowed_callers`, or remove the tool from `tool_choice` and let Claude call it from code |
 
 ### Container expiration during tool call
 
-If your tool result doesn't arrive within about 4 minutes, the pending call raises a `TimeoutError` inside Claude's running code. Claude sees the error in `stderr` and typically retries the call:
+If your tool result doesn’t arrive within about 4 minutes, the pending call raises a `TimeoutError` inside Claude’s running code. Claude receives the error in `stderr` and typically retries the call:
 
 ```json
 {
@@ -1342,9 +1429,8 @@ If your tool result doesn't arrive within about 4 minutes, the pending call rais
 
 To prevent timeouts:
 
-* Monitor the `expires_at` field in responses
-* Implement timeouts for your tool execution
-* Consider breaking long operations into smaller chunks
+* Implement timeouts for your tool execution.
+* Consider breaking long operations into smaller chunks.
 
 ### Tool execution errors
 
@@ -1358,15 +1444,15 @@ If your tool returns an error:
 }
 ```
 
-Claude's code receives this error and can handle it appropriately.
+Claude’s code receives this error and can handle it appropriately.
 
 ## Constraints and limitations
 
 ### Feature incompatibilities
 
-* **Structured outputs:** Tools with `strict: true` are not supported with programmatic calling
-* **Tool choice:** You cannot force programmatic calling of a specific tool through `tool_choice`
-* **Parallel tool use:** `disable_parallel_tool_use: true` is not supported with programmatic calling
+* **Structured outputs:** Tools with `strict: true` are not supported with programmatic calling.
+* **Tool choice:** You cannot force programmatic calling of a specific tool through `tool_choice`.
+* **Parallel tool use:** `disable_parallel_tool_use: true` is not supported with programmatic calling.
 
 ### Input schema limitations
 
@@ -1390,7 +1476,7 @@ When responding to programmatic tool calls, there are strict formatting requirem
 
 **Tool result only responses:** If there are pending programmatic tool calls waiting for results, your response message must contain **only** `tool_result` blocks. You cannot include any text content, even after the tool results.
 
-Invalid - Cannot include text when responding to programmatic tool calls:
+Invalid (cannot include text when responding to programmatic tool calls):
 
 ```json
 {
@@ -1406,7 +1492,7 @@ Invalid - Cannot include text when responding to programmatic tool calls:
 }
 ```
 
-Valid - Only tool results when responding to programmatic tool calls:
+Valid (only tool results when responding to programmatic tool calls):
 
 ```json
 {
@@ -1427,30 +1513,30 @@ This restriction only applies when responding to programmatic (code execution) t
 
 ### Rate limits
 
-Programmatic tool calls are subject to the same rate limits as regular tool calls. Each tool call from code execution counts as a separate invocation.
+Programmatic tool calls are subject to the same rate limits as regular tool calls. Each tool call from code execution counts toward those limits individually.
 
 ### Validate tool results before use
 
-When implementing user-defined tools that will be called programmatically:
+When implementing user-defined tools that Claude calls programmatically:
 
-* **Tool results are returned as strings:** They can contain any content, including code snippets or executable commands that may be processed by the execution environment.
-* **Validate external tool results:** If your tool returns data from external sources or accepts user input, be aware of code injection risks if the output will be interpreted or executed as code.
+* **Tool results are returned as strings:** They can contain any content, including code snippets or executable commands that might be processed by the execution environment.
+* **Validate external tool results:** If your tool returns data from external sources or accepts user input, be aware of code injection risks if the output is interpreted or run as code.
 
 ## Token efficiency
 
 Programmatic tool calling reduces token consumption in three ways:
 
-* **Tool results from programmatic calls are not added to Claude's context** - only the final code output is
-* **Intermediate processing happens in code** - filtering, aggregation, and other transformations don't consume model tokens
-* **Multiple tool calls in one code execution** - reduces overhead compared to separate model turns
+* **Tool results from programmatic calls are not added to Claude’s context:** Only the final code output is.
+* **Intermediate processing occurs in code:** Filtering, aggregation, and other transformations don’t consume model tokens.
+* **Multiple tool calls in one code execution:** This reduces overhead compared to separate model turns.
 
-For example, calling 10 tools directly uses \~10x the tokens of calling them programmatically and returning a summary.
+For example, calling 10 tools directly uses roughly 10 times the tokens of calling them programmatically and returning a summary.
 
-In Anthropic's internal evaluations on a production Claude model:
+In Anthropic’s internal evaluations on a production Claude model:
 
-* On a 75-tool project-management agent benchmark, enabling programmatic tool calling reduced billed input tokens by roughly 38% with no change in task accuracy.
-* On [τ²-bench](https://arxiv.org/abs/2506.07982) (airline, retail, and telecom domains), where each turn makes one or two sequential tool calls, programmatic tool calling left scores unchanged and cost roughly 8% more. Sequential single-call workflows do not benefit.
-* Across production API traffic, requests whose `tools` array contains 10 to 49 tool definitions see typical token savings of 20% to 40% with programmatic tool calling enabled.
+* On a 75-tool project-management agent benchmark, enabling programmatic tool calling reduced billed input tokens by roughly 38 percent with no change in task accuracy.
+* On [τ²-bench](https://arxiv.org/abs/2506.07982) (airline, retail, and telecom domains), where each turn makes one or two sequential tool calls, programmatic tool calling left scores unchanged and cost roughly 8 percent more. Sequential single-call workflows do not benefit.
+* Across production API traffic, requests whose `tools` array contains 10 to 49 tool definitions see typical token savings of 20 to 40 percent with programmatic tool calling enabled.
 
 Actual savings vary with workload shape. See [When to use programmatic calling](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling#when-to-use-programmatic-calling).
 
@@ -1459,30 +1545,30 @@ Actual savings vary with workload shape. See [When to use programmatic calling](
 Programmatic tool calling uses the same pricing as code execution. See the [code execution pricing](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool#usage-and-pricing) for details.
 
 <Note>
-  Token counting for programmatic tool calls: Tool results from programmatic invocations do not count toward your input/output token usage. Only the final code execution result and Claude's response count.
+  Token counting for programmatic tool calls: Tool results from programmatic calls do not count toward your input/output token usage. Only the final code execution result and Claude’s response count.
 </Note>
 
 ## Best practices
 
 ### Tool design
 
-* **Provide detailed output descriptions:** Because Claude deserializes tool results in code, document the format (JSON structure and field types)
-* **Return structured data:** JSON or other machine-readable formats work best for programmatic processing
-* **Keep responses concise:** Return only necessary data to minimize processing overhead
+* **Provide detailed output descriptions:** Because Claude deserializes tool results in code, document the format (JSON structure and field types).
+* **Return structured data:** JSON or other machine-readable formats work best for programmatic processing.
+* **Keep responses concise:** Return only necessary data to minimize processing overhead.
 
 ### When to use programmatic calling
 
-Programmatic tool calling trades a small fixed overhead (container startup, script generation) for large savings on tool-result tokens and model round-trips. Whether that trade pays off depends on workload shape.
+Programmatic tool calling trades a small fixed overhead (container startup, script generation) for large savings on tool-result tokens and model round trips. Whether that trade is worthwhile depends on workload shape.
 
 **Strong fit:**
 
 * Fan-out or parallel operations across many items (for example, checking 50 endpoints or looking up 20 records)
-* Large tool results that can be filtered, aggregated, or summarized before reaching Claude's context
+* Large tool results that can be filtered, aggregated, or summarized before reaching Claude’s context
 * Agentic search and retrieval, where iterative querying and result filtering dominate the workflow
 
 **Weak fit:**
 
-* Strictly sequential workflows where each call depends on Claude reasoning over the previous result, because the script cannot skip the model round-trip in that case
+* Strictly sequential workflows where each call depends on Claude reasoning over the previous result, because the script cannot skip the model round trip in that case
 * A small number of tool calls with small responses, especially on the first turn of a conversation, where container and script overhead can exceed the savings
 * Tools that require immediate user feedback between calls
 
@@ -1490,8 +1576,8 @@ If you are unsure, measure billed input tokens with and without `allowed_callers
 
 ### Performance optimization
 
-* **Reuse containers** when making multiple related requests to maintain state
-* **Batch similar operations** in a single code execution when possible
+* **Reuse containers** when making multiple related requests to maintain state.
+* **Batch similar operations** in a single code execution when possible.
 
 ## Troubleshooting
 
@@ -1499,40 +1585,40 @@ If you are unsure, measure billed input tokens with and without `allowed_callers
 
 **`invalid_request_error` when setting `tool_choice`**
 
-* `tool_choice` cannot name a tool whose `allowed_callers` omits `"direct"`. Either add `"direct"` to that tool's `allowed_callers`, or remove the tool from `tool_choice` and let Claude invoke it from code.
+* `tool_choice` cannot name a tool whose `allowed_callers` omits `"direct"`. Either add `"direct"` to that tool’s `allowed_callers`, or remove the tool from `tool_choice` and let Claude call it from code.
 
 **Container expiration**
 
-* Respond to each programmatic tool call well before the paused response's `expires_at` timestamp. Claude's code stops waiting for a result after about 4 minutes, and idle containers are currently reclaimed after about 5 minutes.
-* Consider implementing faster tool execution
+* Respond to each programmatic tool call as soon as you can. Don’t treat the paused response’s `expires_at` timestamp as your deadline: it falls after the call times out. Claude’s code stops waiting for a result after about 4 minutes.
+* Consider implementing faster tool execution.
 
 **Tool result not parsed correctly**
 
-* Ensure your tool returns string data that Claude can deserialize
-* Provide clear output format documentation in your tool description
+* Ensure your tool returns string data that Claude can deserialize.
+* Provide clear output format documentation in your tool description.
 
 ### Debugging tips
 
-1. **Log all tool calls and results** to track the flow
-2. **Check the `caller` field** to confirm programmatic invocation
-3. **Monitor container IDs** to ensure proper reuse
-4. **Test tools independently** before enabling programmatic calling
+1. **Log all tool calls and results** to track the flow.
+2. **Check the `caller` field** to confirm a programmatic call.
+3. **Monitor container IDs** to ensure proper reuse.
+4. **Test tools independently** before enabling programmatic calling.
 
 ## Why programmatic tool calling works
 
 Claude is trained on large amounts of code, so presenting tools as callable Python functions lets it use that strength:
 
-* **Tool composition:** Chained calls, loops, and conditionals are ordinary Python control flow instead of a series of model round trips
-* **Result processing:** Claude's code filters and aggregates large tool outputs, or writes them to files, and only the final output enters the context window
-* **Latency:** The model is not re-sampled between the tool calls inside one code execution
+* **Tool composition:** Chained calls, loops, and conditionals are ordinary Python control flow instead of a series of model round trips.
+* **Result processing:** Claude’s code filters and aggregates large tool outputs, or writes them to files, and only the final output enters the context window.
+* **Latency:** The model is not re-sampled between the tool calls inside one code execution.
 
 ## Alternative implementations
 
-Programmatic tool calling is a generalizable pattern that can also be implemented on your own infrastructure. Here's how the approaches compare:
+Programmatic tool calling is a generalizable pattern that can also be implemented on your own infrastructure. Here’s how the approaches compare:
 
 ### Client-side direct execution
 
-Provide Claude with a code execution tool and describe what functions are available in that environment. When Claude invokes the tool with code, your application executes it locally where those functions are defined.
+Provide Claude with a code execution tool and describe what functions are available in that environment. When Claude calls the tool with code, your application runs it locally where those functions are defined.
 
 **Advantages:**
 
@@ -1541,14 +1627,14 @@ Provide Claude with a code execution tool and describe what functions are availa
 
 **Disadvantages:**
 
-* Executes untrusted code outside of a sandbox
-* Tool invocations can be vectors for code injection
+* Runs untrusted code outside of a sandbox
+* Tool calls can be vectors for code injection
 
-**Use when:** Your application can safely execute arbitrary code, you want the smallest implementation, and Anthropic's managed offering doesn't fit your needs.
+**Use when:** Your application can safely run arbitrary code, you want the smallest implementation, and Anthropic’s managed offering doesn’t fit your needs.
 
 ### Self-managed sandboxed execution
 
-Same approach from Claude's perspective, but code runs in a sandboxed container with security restrictions (for example, no network egress). If your tools require external resources, you'll need a protocol for executing tool calls outside the sandbox.
+Same approach from Claude’s perspective, but code runs in a sandboxed container with security restrictions (for example, no network egress). If your tools require external resources, you’ll need a protocol for running tool calls outside the sandbox.
 
 **Advantages:**
 
@@ -1560,11 +1646,11 @@ Same approach from Claude's perspective, but code runs in a sandboxed container 
 * Complex to build and maintain
 * Requires managing both infrastructure and inter-process communication
 
-**Use when:** Security is critical and Anthropic's managed solution doesn't fit your requirements.
+**Use when:** Security is critical and Anthropic’s managed solution doesn’t fit your requirements.
 
 ### Anthropic-managed execution
 
-Anthropic's programmatic tool calling is a managed version of sandboxed execution with an opinionated Python environment tuned for Claude. Anthropic handles container management, code execution, and secure tool invocation communication.
+Anthropic’s programmatic tool calling is a managed version of sandboxed execution with an opinionated Python environment tuned for Claude. Anthropic handles container management, code execution, and secure tool call communication.
 
 **Advantages:**
 
@@ -1572,13 +1658,11 @@ Anthropic's programmatic tool calling is a managed version of sandboxed executio
 * Enabled with a tool definition, with no infrastructure to run
 * Environment and instructions optimized for Claude
 
-Consider using Anthropic's managed solution if you're using the Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), or [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry). On Microsoft Foundry, programmatic tool calling requires a [Hosted on Anthropic deployment](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry#additional-features-not-supported-when-hosted-on-azure).
+**Use when:** You’re on a [supported platform and model](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling#feature-availability) and don’t need to run your own execution environment.
 
 ## Data retention
 
 Programmatic tool calling is built on the code execution infrastructure and uses the same sandbox containers. Container data, including execution artifacts and outputs, is retained for up to 30 days.
-
-For ZDR eligibility across all features, see [API and data retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention).
 
 ## Next steps
 
@@ -1588,11 +1672,11 @@ For ZDR eligibility across all features, see [API and data retention](https://pl
   </Card>
 
   <Card title="Code execution tool" icon="code" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool">
-    Run Python and bash code in a sandboxed container to analyze data, generate files, and iterate on solutions.
+    Run Python and Bash code in a sandboxed container to analyze data, generate files, and iterate on solutions.
   </Card>
 
   <Card title="Tool use with Claude" icon="wrench" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">
-    Connect Claude to external tools and APIs. See where tools execute, when Claude calls them, and which tool fits your task.
+    Connect Claude to external tools and APIs. See where tools run, when Claude calls them, and which tool fits your task.
   </Card>
 
   <Card title="Define tools" icon="hammer" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">
@@ -1600,46 +1684,85 @@ For ZDR eligibility across all features, see [API and data retention](https://pl
   </Card>
 </CardGroup>
 
+## Availability
+
+Programmatic tool calling is available on select models.
+
+### API support
+
+* **[Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)**: Not available.
+
+#### Claude API
+
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview), [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview), [Claude Opus 4.5](https://platform.claude.com/docs/en/models/opus-4-5/overview), [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview) |
+
+#### [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws)
+
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Opus 4.5, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Haiku 5.5 |
+
+#### [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
+
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Mythos 5, Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Opus 4.5, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Haiku 5.5 |
+
+### Data handling
+
+[Data handling overview](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility)
+
+| Item | Zero data retention | HIPAA |
+| ----- | ----- | ----- |
+| Status | Not eligible | Not eligible |
+| Details | Built on code execution containers; data retained up to 30 days. [Learn more](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling#data-retention) | — |
+
+Applicable endpoints:
+
+* `/v1/messages` with `code_execution` tool
+
 ---
 
 <!-- Part 2: appended verbatim mirror of the tool use overview page -->
 
 # Tool use with Claude
 
-> Source: https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview.md — mirrored 2026-10-11 (previous capture ~2026-05-01). Part 2 of this file: the tool use overview page named as the source of the previous capture.
+> Source: https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview.md — mirrored 2026-12-27 (previous capture 2026-10-11). Part 2 of this file: the tool use overview page named as the source of the previous capture.
 
 Page frontmatter as served (verbatim):
 
 ```yaml
 title: Tool use with Claude
 url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
-description: Connect Claude to external tools and APIs. See where tools execute, when Claude calls them, and which tool fits your task.
+description: Connect Claude to external tools and APIs. See where tools run, when Claude calls them, and which tool fits your task.
 ```
 
 ---
 
-Tool use (also called function calling) lets Claude call functions that you define or that Anthropic provides. Claude determines when to call a tool based on the user's request and the tool's description. It then returns a structured call that your application executes (client tools) or that Anthropic executes (server tools).
+Tool use (also called function calling) lets Claude call functions that you define or that Anthropic provides. Claude determines when to call a tool based on the user’s request and the tool’s description. It then returns a structured call that your application runs (client tools) or that Anthropic runs (server tools).
 
-Here's a minimal example using a server tool, the [Web search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool), which Anthropic executes for you:
+Here’s a minimal example using a server tool, the [Web search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool), which Anthropic runs for you:
 
 <CodeGroup>
   ```bash cURL
   curl https://api.anthropic.com/v1/messages \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2023-06-01" \
+    -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
-      "max_tokens": 1024,
+      "model": "claude-opus-5-6",
+      "max_tokens": 4096,
       "tools": [{"type": "web_search_20260209", "name": "web_search"}],
-      "messages": [{"role": "user", "content": "What'\''s the latest on the Mars rover?"}]
+      "messages": [{"role": "user", "content": "What is the latest on the Mars rover?"}]
     }'
   ```
 
   ```bash CLI
-  ant messages create --transform content --format yaml \
-    --model claude-opus-5-5 \
-    --max-tokens 1024 \
+  ant messages create \
+    --model claude-opus-5-6 \
+    --max-tokens 4096 \
     --tool '{type: web_search_20260209, name: web_search}' \
     --message '{role: user, content: "What is the latest on the Mars rover?"}'
   ```
@@ -1647,10 +1770,10 @@ Here's a minimal example using a server tool, the [Web search tool](https://plat
   ```python Python
   client = anthropic.Anthropic()
   response = client.messages.create(
-      model="claude-opus-5-5",
-      max_tokens=1024,
+      model="claude-opus-5-6",
+      max_tokens=4096,
       tools=[{"type": "web_search_20260209", "name": "web_search"}],
-      messages=[{"role": "user", "content": "What's the latest on the Mars rover?"}],
+      messages=[{"role": "user", "content": "What is the latest on the Mars rover?"}],
   )
   print(response.content)
   ```
@@ -1658,10 +1781,10 @@ Here's a minimal example using a server tool, the [Web search tool](https://plat
   ```typescript TypeScript
   const client = new Anthropic();
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
-    max_tokens: 1024,
+    model: "claude-opus-5-6",
+    max_tokens: 4096,
     tools: [{ type: "web_search_20260209", name: "web_search" }],
-    messages: [{ role: "user", content: "What's the latest on the Mars rover?" }]
+    messages: [{ role: "user", content: "What is the latest on the Mars rover?" }]
   });
   console.log(response.content);
   ```
@@ -1671,10 +1794,10 @@ Here's a minimal example using a server tool, the [Web search tool](https://plat
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
-      MaxTokens = 1024,
+      Model = Model.ClaudeOpus5_6,
+      MaxTokens = 4096,
       Tools = [new ToolUnion(new WebSearchTool20260209())],
-      Messages = [new() { Role = Role.User, Content = "What's the latest on the Mars rover?" }]
+      Messages = [new UserMessageParam { Content = "What is the latest on the Mars rover?" }]
   };
 
   var message = await client.Messages.Create(parameters);
@@ -1685,13 +1808,13 @@ Here's a minimal example using a server tool, the [Web search tool](https://plat
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
-  	MaxTokens: 1024,
+  	Model:     anthropic.ModelClaudeOpus5_6,
+  	MaxTokens: 4096,
   	Tools: []anthropic.ToolUnionParam{
   		{OfWebSearchTool20260209: &anthropic.WebSearchTool20260209Param{}},
   	},
   	Messages: []anthropic.MessageParam{
-  		anthropic.NewUserMessage(anthropic.NewTextBlock("What's the latest on the Mars rover?")),
+  		anthropic.NewUserMessage(anthropic.NewTextBlock("What is the latest on the Mars rover?")),
   	},
   })
   if err != nil {
@@ -1707,10 +1830,10 @@ Here's a minimal example using a server tool, the [Web search tool](https://plat
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
-          .maxTokens(1024L)
+          .model(Model.CLAUDE_OPUS_5_6)
+          .maxTokens(4096L)
           .addTool(WebSearchTool20260209.builder().build())
-          .addUserMessage("What's the latest on the Mars rover?")
+          .addUserMessage("What is the latest on the Mars rover?")
           .build();
 
       Message response = client.messages().create(params);
@@ -1722,13 +1845,13 @@ Here's a minimal example using a server tool, the [Web search tool](https://plat
   $client = new Client();
 
   $message = $client->messages->create(
-      model: 'claude-opus-5-5',
-      maxTokens: 1024,
+      model: 'claude-opus-5-6',
+      maxTokens: 4096,
       tools: [
           ['type' => 'web_search_20260209', 'name' => 'web_search'],
       ],
       messages: [
-          ['role' => 'user', 'content' => "What's the latest on the Mars rover?"],
+          ['role' => 'user', 'content' => 'What is the latest on the Mars rover?'],
       ],
   );
 
@@ -1739,129 +1862,45 @@ Here's a minimal example using a server tool, the [Web search tool](https://plat
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: "claude-opus-5-5",
-    max_tokens: 1024,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
+    max_tokens: 4096,
     tools: [{ type: "web_search_20260209", name: "web_search" }],
-    messages: [{ role: "user", content: "What's the latest on the Mars rover?" }]
+    messages: [{ role: "user", content: "What is the latest on the Mars rover?" }]
   )
   puts message.content
   ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let question = MessageParam::user("What is the latest on the Mars rover?");
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(4096)
+      .messages([question])
+      .add_tool(WebSearchTool20260209::new())
+      .build();
+  let response = client.messages().create(params).await?;
+  println!("{:#?}", response.content);
+  ```
 </CodeGroup>
 
-Claude runs the search on Anthropic's infrastructure and returns the cited results in the same response. To have Claude call a function that you define, pass a tool with an `input_schema`, then execute the call when Claude returns a `tool_use` block. [How tool use works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#how-tool-use-works) shows that round trip end to end. Learn more about [defining tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) and [handling tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls).
+Claude runs the search on Anthropic’s infrastructure and returns the cited results in the same response. To have Claude call a function that you define, pass a tool with an `input_schema`, then run the call when Claude returns a `tool_use` block. The [client tool example](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#how-tool-use-works) shows that round trip end to end. Learn more about [defining tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) and [handling tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls).
 
 ## How tool use works
 
-Tools differ primarily by where the code executes. **Client tools** (including user-defined tools and tools with Anthropic-defined schemas, such as `bash` and `text_editor`) run in your application. Claude responds with `stop_reason: "tool_use"` and one or more `tool_use` blocks. Your code executes the operation and sends back a `tool_result`. **Server tools** (such as `web_search`, `web_fetch`, `code_execution`, and `tool_search`) run on Anthropic's infrastructure: you see the results directly without handling execution, unless Claude calls the tool in the same group of parallel tool calls as one of your client tools (see [Stop reasons and fallback](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#tool-use)).
+Tools differ primarily by where the code runs. **Client tools** (including user-defined tools and tools with Anthropic-defined schemas, such as `bash` and `text_editor`) run in your application. Claude responds with `stop_reason: "tool_use"` and one or more `tool_use` blocks. Your code runs the operation and sends back a `tool_result`. **Server tools** (such as `web_search`, `web_fetch`, `code_execution`, and `tool_search`) run on Anthropic’s infrastructure: you see the results directly without handling execution, unless Claude calls the tool in the same group of parallel tool calls as one of your client tools (see [Stop reasons and fallback](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#tool-use)).
 
-Here's that round trip in full for a client tool. The first request defines a `get_weather` tool, and Claude answers the question by calling it: the response carries a `tool_use` block, your code runs the lookup, and a second request sends the result back in a `tool_result` block so Claude can reply with the answer.
+Here’s that round trip in full for a client tool. The first request defines a `get_weather` tool, and Claude answers the question by calling it: the response carries a `tool_use` block, your code runs the lookup, and a second request sends the result back in a `tool_result` block so Claude can reply with the answer.
 
-<CodeGroup>
-  ```bash cURL
-  # Claude replies with a tool_use block naming the tool and its arguments.
-  TOOLS='[
-    {
-      "name": "get_weather",
-      "description": "Get the current weather for a given location.",
-      "input_schema": {
-        "type": "object",
-        "properties": {
-          "location": {"type": "string", "description": "City and state, e.g. San Francisco, CA"}
-        },
-        "required": ["location"]
-      }
-    }
-  ]'
-  USER_MSG="What's the weather in San Francisco?"
-  RESPONSE=$(curl -s https://api.anthropic.com/v1/messages \
-    -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2023-06-01" \
-    -H "content-type: application/json" \
-    -d "$(jq -n --argjson tools "$TOOLS" --arg msg "$USER_MSG" '{
-      model: "claude-opus-5-5",
-      max_tokens: 1024,
-      tools: $tools,
-      # Ask for at most one tool call per turn.
-      tool_choice: {type: "auto", disable_parallel_tool_use: true},
-      messages: [{role: "user", content: $msg}]
-    }')")
-  TOOL_USE=$(echo "$RESPONSE" | jq '.content[] | select(.type == "tool_use")')
-  echo "Claude called $(echo "$TOOL_USE" | jq -r '.name') with $(echo "$TOOL_USE" | jq -c '.input')"
+<CodeGroup exclude="shell:cURL, shell:CLI">
+  <CodeGroupItem language="cURL">
+    This workflow needs more logic than a single shell command. Use the [Anthropic SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/overview) to run it.
+  </CodeGroupItem>
 
-  # Run the tool, then send the result back in a tool_result block.
-  # Claude uses the result to answer the original question.
-  WEATHER="15 degrees Celsius, partly cloudy"
-  curl -s https://api.anthropic.com/v1/messages \
-    -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2023-06-01" \
-    -H "content-type: application/json" \
-    -d "$(jq -n \
-      --argjson tools "$TOOLS" \
-      --arg msg "$USER_MSG" \
-      --argjson assistant "$(echo "$RESPONSE" | jq '.content')" \
-      --arg tool_use_id "$(echo "$TOOL_USE" | jq -r '.id')" \
-      --arg weather "$WEATHER" \
-      '{
-        model: "claude-opus-5-5",
-        max_tokens: 1024,
-        tools: $tools,
-        tool_choice: {type: "auto", disable_parallel_tool_use: true},
-        messages: [
-          {role: "user", content: $msg},
-          {role: "assistant", content: $assistant},
-          {role: "user", content: [
-            {type: "tool_result", tool_use_id: $tool_use_id, content: $weather}
-          ]}
-        ]
-      }')"
-  ```
-
-  ```bash CLI
-  # ant reads the request body as YAML on stdin; jq carries the conversation
-  # state into the second request.
-  USER_MSG="What's the weather in San Francisco?"
-  MESSAGES=$(jq -n --arg msg "$USER_MSG" '[{role: "user", content: $msg}]')
-  call_api() {
-    {
-      cat <<'YAML'
-  model: claude-opus-5-5
-  max_tokens: 1024
-  # Ask for at most one tool call per turn.
-  tool_choice: {type: auto, disable_parallel_tool_use: true}
-  tools:
-    - name: get_weather
-      description: Get the current weather for a given location.
-      input_schema:
-        type: object
-        properties:
-          location: {type: string, description: "City and state, e.g. San Francisco, CA"}
-        required: [location]
-  YAML
-      printf 'messages: %s\n' "$MESSAGES"
-    } | ant messages create --format json
-  }
-
-  # Claude replies with a tool_use block naming the tool and its arguments.
-  RESPONSE=$(call_api)
-  TOOL_USE=$(jq '.content[] | select(.type == "tool_use")' <<<"$RESPONSE")
-  echo "Claude called $(jq -r '.name' <<<"$TOOL_USE") with $(jq -c '.input' <<<"$TOOL_USE")"
-
-  # Run the tool, then send the result back in a tool_result block.
-  WEATHER="15 degrees Celsius, partly cloudy"
-  MESSAGES=$(jq \
-    --argjson assistant "$(jq '.content' <<<"$RESPONSE")" \
-    --arg tool_use_id "$(jq -r '.id' <<<"$TOOL_USE")" \
-    --arg weather "$WEATHER" \
-    '. + [
-      {role: "assistant", content: $assistant},
-      {role: "user", content: [
-        {type: "tool_result", tool_use_id: $tool_use_id, content: $weather}
-      ]}
-    ]' <<<"$MESSAGES")
-
-  # Claude uses the result to answer the original question.
-  call_api
-  ```
+  <CodeGroupItem language="CLI">
+    This workflow needs more logic than a single shell command. Use the [Anthropic SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/overview) to run it.
+  </CodeGroupItem>
 
   ```python Python
   client = anthropic.Anthropic()
@@ -1886,10 +1925,10 @@ Here's that round trip in full for a client tool. The first request defines a `g
 
   # Claude replies with a tool_use block naming the tool and its arguments.
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=tools,
-      # Ask for at most one tool call per turn.
+      # Ask for at most one tool call in each turn.
       tool_choice={"type": "auto", "disable_parallel_tool_use": True},
       messages=messages,
   )
@@ -1908,7 +1947,7 @@ Here's that round trip in full for a client tool. The first request defines a `g
       },
   ]
   followup = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=tools,
       tool_choice={"type": "auto", "disable_parallel_tool_use": True},
@@ -1942,16 +1981,14 @@ Here's that round trip in full for a client tool. The first request defines a `g
 
   // Claude replies with a tool_use block naming the tool and its arguments.
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools,
-    // Ask for at most one tool call per turn.
+    // Ask for at most one tool call in each turn.
     tool_choice: { type: "auto", disable_parallel_tool_use: true },
     messages
   });
-  const toolUse = response.content.find(
-    (block): block is Anthropic.ToolUseBlock => block.type === "tool_use"
-  )!;
+  const toolUse = response.content.find((block) => block.type === "tool_use")!;
   console.log(`Claude called ${toolUse.name} with ${JSON.stringify(toolUse.input)}`);
 
   // Run the tool, then send the result back in a tool_result block.
@@ -1964,7 +2001,7 @@ Here's that round trip in full for a client tool. The first request defines a `g
     }
   );
   const followup = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools,
     tool_choice: { type: "auto", disable_parallel_tool_use: true },
@@ -1972,9 +2009,7 @@ Here's that round trip in full for a client tool. The first request defines a `g
   });
 
   // Claude uses the result to answer the original question.
-  const finalText = followup.content.find(
-    (block): block is Anthropic.TextBlock => block.type === "text"
-  )!;
+  const finalText = followup.content.find((block) => block.type === "text")!;
   console.log(finalText.text);
   ```
 
@@ -2002,7 +2037,7 @@ Here's that round trip in full for a client tool. The first request defines a `g
       }),
   ];
 
-  // Ask for at most one tool call per turn.
+  // Ask for at most one tool call in each turn.
   var toolChoice = new ToolChoice(new ToolChoiceAuto { DisableParallelToolUse = true });
 
   const string userPrompt = "What's the weather in San Francisco?";
@@ -2010,11 +2045,11 @@ Here's that round trip in full for a client tool. The first request defines a `g
   // Claude replies with a tool_use block naming the tool and its arguments.
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Tools = tools,
       ToolChoice = toolChoice,
-      Messages = [new() { Role = Role.User, Content = userPrompt }],
+      Messages = [new UserMessageParam { Content = userPrompt }],
   });
   ToolUseBlock? toolUse = null;
   foreach (var block in response.Content)
@@ -2039,15 +2074,15 @@ Here's that round trip in full for a client tool. The first request defines a `g
   ];
   var followup = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Tools = tools,
       ToolChoice = toolChoice,
       Messages =
       [
-          new() { Role = Role.User, Content = userPrompt },
-          new() { Role = Role.Assistant, Content = response.Content.Select(block => new ContentBlockParam(block.Json)).ToList() },
-          new() { Role = Role.User, Content = new MessageParamContent(toolResults) },
+          new UserMessageParam { Content = userPrompt },
+          new AssistantMessageParam { Content = response.Content.Select(block => new ContentBlockParam(block.Json)).ToList() },
+          new UserMessageParam { Content = toolResults },
       ],
   });
 
@@ -2080,7 +2115,7 @@ Here's that round trip in full for a client tool. The first request defines a `g
   		},
   	}},
   }
-  // Ask for at most one tool call per turn.
+  // Ask for at most one tool call in each turn.
   toolChoice := anthropic.ToolChoiceUnionParam{
   	OfAuto: &anthropic.ToolChoiceAutoParam{DisableParallelToolUse: anthropic.Bool(true)},
   }
@@ -2090,7 +2125,7 @@ Here's that round trip in full for a client tool. The first request defines a `g
 
   // Claude replies with a tool_use block naming the tool and its arguments.
   response, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  	Model:      anthropic.ModelClaudeOpus5_5,
+  	Model:      anthropic.ModelClaudeOpus5_6,
   	MaxTokens:  1024,
   	Tools:      tools,
   	ToolChoice: toolChoice,
@@ -2119,7 +2154,7 @@ Here's that round trip in full for a client tool. The first request defines a `g
   	anthropic.NewUserMessage(anthropic.NewToolResultBlock(toolUse.ID, weather, false)),
   )
   followup, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  	Model:      anthropic.ModelClaudeOpus5_5,
+  	Model:      anthropic.ModelClaudeOpus5_6,
   	MaxTokens:  1024,
   	Tools:      tools,
   	ToolChoice: toolChoice,
@@ -2165,7 +2200,7 @@ Here's that round trip in full for a client tool. The first request defines a `g
               .build())
           .build();
 
-      // Ask for at most one tool call per turn.
+      // Ask for at most one tool call in each turn.
       ToolChoiceAuto toolChoice = ToolChoiceAuto.builder()
           .disableParallelToolUse(true)
           .build();
@@ -2174,7 +2209,7 @@ Here's that round trip in full for a client tool. The first request defines a `g
 
       // Claude replies with a tool_use block naming the tool and its arguments.
       Message response = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addTool(weatherTool)
           .toolChoice(toolChoice)
@@ -2189,13 +2224,13 @@ Here's that round trip in full for a client tool. The first request defines a `g
       // Run the tool, then send the result back in a tool_result block.
       String weather = "15 degrees Celsius, partly cloudy";
       Message followup = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addTool(weatherTool)
           .toolChoice(toolChoice)
           .addUserMessage(userPrompt)
           .addMessage(response)
-          .addUserMessageOfBlockParams(List.of(ContentBlockParam.ofToolResult(
+          .addUserMessageOfContentBlockParams(List.of(ContentBlockParam.ofToolResult(
               ToolResultBlockParam.builder()
                   .toolUseId(toolUse.id())
                   .content(weather)
@@ -2232,12 +2267,12 @@ Here's that round trip in full for a client tool. The first request defines a `g
   ];
   $userMessage = ['role' => 'user', 'content' => "What's the weather in San Francisco?"];
 
-  // Ask for at most one tool call per turn.
+  // Ask for at most one tool call in each turn.
   $toolChoice = ToolChoiceAuto::with(disableParallelToolUse: true);
 
   // Claude replies with a tool_use block naming the tool and its arguments.
   $response = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 1024,
       tools: $tools,
       toolChoice: $toolChoice,
@@ -2255,7 +2290,7 @@ Here's that round trip in full for a client tool. The first request defines a `g
   // Run the tool, then send the result back in a tool_result block.
   $weather = '15 degrees Celsius, partly cloudy';
   $followup = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 1024,
       tools: $tools,
       toolChoice: $toolChoice,
@@ -2303,10 +2338,10 @@ Here's that round trip in full for a client tool. The first request defines a `g
 
   # Claude replies with a tool_use block naming the tool and its arguments.
   response = client.messages.create(
-    model: "claude-opus-5-5",
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: tools,
-    # Ask for at most one tool call per turn.
+    # Ask for at most one tool call in each turn.
     tool_choice: {type: "auto", disable_parallel_tool_use: true},
     messages: messages
   )
@@ -2325,7 +2360,7 @@ Here's that round trip in full for a client tool. The first request defines a `g
     }
   ]
   followup = client.messages.create(
-    model: "claude-opus-5-5",
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: tools,
     tool_choice: {type: "auto", disable_parallel_tool_use: true},
@@ -2336,6 +2371,51 @@ Here's that round trip in full for a client tool. The first request defines a `g
   final_text = followup.content.find { |block| block.type == :text }
   puts final_text.text
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  #[derive(JsonSchema)]
+  struct GetWeather {
+      /// City and state, e.g. San Francisco, CA
+      location: String,
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let tool = Tool::for_type::<GetWeather>("get_weather")
+          .description("Get the current weather for a given location.");
+      let question = MessageParam::user("What's the weather in San Francisco?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages([question])
+          .add_tool(tool)
+          // Ask for at most one tool call in each turn.
+          .tool_choice(ToolChoiceAuto::new().disable_parallel_tool_use(true))
+          .build();
+
+      // Claude replies with a tool_use block naming the tool and its arguments.
+      let response = client.messages().create(&params).await?;
+      let mut results = Vec::new();
+      for tool_use in response.tool_uses() {
+          println!("Claude called {} with {}", tool_use.name, tool_use.input);
+
+          // Run the tool, then send the result back in a tool_result block.
+          let weather = "15 degrees Celsius, partly cloudy"; // your weather lookup goes here
+          results.push(tool_use.result(weather));
+      }
+      let params = params
+          .add_message(response)
+          .add_message(MessageParam::user(results));
+      let followup = client.messages().create(params).await?;
+
+      // Claude uses the result to answer the original question.
+      println!("{}", followup.text());
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 ```text Output wrap
@@ -2343,7 +2423,7 @@ Claude called get_weather with {"location": "San Francisco, CA"}
 The current weather in San Francisco is 15 degrees Celsius with partly cloudy skies.
 ```
 
-[Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) covers each step in detail, including result formatting and error signaling; [Parallel tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use) covers responses that call several tools at once. To skip writing this round trip yourself, use [Tool Runner](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner): the SDK executes your tools and sends the results back automatically.
+[Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) covers each step in detail, including result formatting and error signaling; [Parallel tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use) covers responses that call several tools at once. To skip writing this round trip yourself, use the [tool runner](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner): the SDK runs your tools and sends the results back automatically.
 
 For the full conceptual model including the agentic loop and when to choose each approach, see [How tool use works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works).
 
@@ -2351,24 +2431,24 @@ To connect to Model Context Protocol (MCP) servers, see the [MCP connector](http
 
 ## When Claude uses tools
 
-With the default `tool_choice` of `{"type": "auto"}`, Claude determines on each turn whether to call a tool or respond directly. It calls a tool when the request maps to that tool's described capability and the answer isn't already in context. It responds directly for stable knowledge, creative tasks, and conversational turns.
+With the default `tool_choice` of `{"type": "auto"}`, Claude determines on each turn whether to call a tool or respond directly. It calls a tool when the request maps to that tool’s described capability and the answer isn’t already in context. It responds directly for stable knowledge, creative tasks, and conversational turns.
 
-This boundary is steerable through your system prompt. If Claude isn't calling tools when you expect, a light instruction such as `"Use the tools to investigate before responding."` increases tool use. A stronger form such as `"Always call a tool first before responding."` pushes further. Conversely, `"Use your judgment about whether to call a tool or respond directly."` keeps triggering behavior conservative.
+This boundary is steerable through your system prompt. If Claude isn’t calling tools when you expect, a light instruction such as `"Use the tools to investigate before responding."` increases tool use. A stronger form such as `"Always call a tool first before responding."` pushes further. Conversely, `"Use your judgment about whether to call a tool or respond directly."` keeps triggering behavior conservative.
 
 To require a tool call rather than rely on prompting, set [`tool_choice`](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use).
 
 <Tip>
-  **Guarantee schema conformance with strict tool use**
+  **Follow your schema with strict tool use**
 
-  Add `strict: true` to your custom tool definitions to ensure Claude's tool calls always match your schema exactly. See [Strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use).
+  Add `strict: true` to your custom tool definitions to make Claude’s tool calls follow your schema. See [Strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use).
 </Tip>
 
-Each server tool's page describes its own trigger boundary in more detail.
+Each server tool’s page describes its own trigger boundary in more detail.
 
 <Accordion title="When required parameters are missing">
-  If the user's prompt doesn't include enough information to fill all the required parameters for a tool, Claude Opus is much more likely to recognize that a parameter is missing and ask for it. Claude Sonnet might ask, especially when prompted to think before outputting a tool request. But it might also infer a reasonable value.
+  If the user’s prompt doesn’t include enough information to fill all the required parameters for a tool, Claude Opus is much more likely to recognize that a parameter is missing and ask for it. Claude Sonnet might ask, especially when prompted to think before outputting a tool request. But it might also infer a reasonable value.
 
-  For example, given a `get_weather` tool that requires a `location` parameter, if you ask Claude "What's the weather?" without specifying a location, Claude (particularly Claude Sonnet) might guess values you didn't supply:
+  For example, given a `get_weather` tool that requires a `location` parameter, if you ask Claude “What’s the weather?” without specifying a location, Claude (particularly Claude Sonnet) might guess values you didn’t supply:
 
   ```json JSON
   {
@@ -2388,7 +2468,7 @@ For `type` strings, versions, and beta headers, see [Tool reference](https://pla
 
 ### Your own tools
 
-For tools you define, you write the schema and your application executes each call.
+For tools you define, you write the schema and your application runs each call.
 
 <CardGroup cols={2}>
   <Card title="Define tools" icon="hammer" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">
@@ -2402,7 +2482,7 @@ For tools you define, you write the schema and your application executes each ca
 
 ### Anthropic-schema client tools
 
-Anthropic publishes the schema and trains Claude on it. Your application still executes each call and returns the `tool_result`.
+Anthropic publishes the schema and trains Claude on it. Your application still runs each call and returns the `tool_result`.
 
 <CardGroup cols={2}>
   <Card title="Memory tool" icon="brain" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool">
@@ -2428,7 +2508,7 @@ Anthropic publishes the schema and trains Claude on it. Your application still e
 
 ### Server tools
 
-Server tools run on Anthropic's infrastructure, with no handler code in your application. See [Server tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools) for the mechanics they share.
+Server tools run on Anthropic’s infrastructure, with no handler code in your application. See [Server tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools) for the mechanics they share.
 
 <CardGroup cols={2}>
   <Card title="Web search tool" icon="magnifying-glass" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool">
@@ -2436,11 +2516,11 @@ Server tools run on Anthropic's infrastructure, with no handler code in your app
   </Card>
 
   <Card title="Web fetch tool" icon="download" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool">
-    Retrieve the full content of specified web pages and PDF documents.
+    Retrieve the full content of specified webpages and PDF documents.
   </Card>
 
   <Card title="Code execution tool" icon="code" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool">
-    Run Python and bash code in a sandboxed container to analyze data and generate files.
+    Run Python and Bash code in a sandboxed container to analyze data and generate files.
   </Card>
 
   <Card title="Advisor tool" icon="lightbulb" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool">
@@ -2464,9 +2544,9 @@ Server tools run on Anthropic's infrastructure, with no handler code in your app
 
 Tool use requests are priced based on:
 
-1. The total number of input tokens sent to the model (including in the `tools` parameter)
-2. The number of output tokens generated
-3. For server-side tools, additional usage-based pricing (for example, web search charges per search performed)
+1. The total number of input tokens sent to the model (including in the `tools` parameter).
+2. The number of output tokens generated.
+3. For server-side tools, additional usage-based pricing (for example, web search charges per search performed).
 
 Client-side tools are priced the same as any other Claude API request, although server-side tools can incur additional charges based on their specific usage.
 
@@ -2476,26 +2556,27 @@ The additional tokens from tool use come from:
 * `tool_use` content blocks in API requests and responses
 * `tool_result` content blocks in API requests
 
-When you use `tools`, the API also automatically includes a special system prompt for the model that enables tool use. The number of tool use tokens required for each model is listed in the following table (excluding the additional tokens listed earlier). Note that the table assumes at least 1 tool is provided. If no `tools` are provided, then a tool choice of `none` uses 0 additional system prompt tokens.
+When you use `tools`, the API also automatically includes a special system prompt for the model that enables tool use. The following table lists the number of tool use tokens that each model requires (excluding the additional tokens listed earlier). The table assumes that you provide at least one tool. If you provide no `tools`, a tool choice of `none` uses 0 additional system prompt tokens.
 
-| Model                                                                                                                                | Tool use system prompt tokens: auto, none | Tool use system prompt tokens: any, tool |
-| :----------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------- | :--------------------------------------- |
-| Claude Opus 5.5                                                                                                                      | 286 tokens                                |                                          |
-| Claude Opus 5                                                                                                                        | 286 tokens                                | 406 tokens                               |
-| Claude Opus 4.8                                                                                                                      | 290 tokens                                | 410 tokens                               |
-| Claude Opus 4.7                                                                                                                      | 675 tokens                                | 804 tokens                               |
-| Claude Opus 4.6                                                                                                                      | 497 tokens                                | 589 tokens                               |
-| Claude Opus 4.5                                                                                                                      | 496 tokens                                | 588 tokens                               |
-| Claude Opus 4.1 ([retired, except on Bedrock and Google Cloud](https://platform.claude.com/docs/en/about-claude/model-deprecations)) | 313 tokens                                | 315 tokens                               |
-| Claude Opus 4 ([retired, except on Google Cloud](https://platform.claude.com/docs/en/about-claude/model-deprecations))               | 313 tokens                                | 315 tokens                               |
-| Claude Sonnet 5.5                                                                                                                    | 286 tokens                                |                                          |
-| Claude Sonnet 5                                                                                                                      | 354 tokens                                | 474 tokens                               |
-| Claude Sonnet 4.6                                                                                                                    | 497 tokens                                | 589 tokens                               |
-| Claude Sonnet 4.5                                                                                                                    | 496 tokens                                | 588 tokens                               |
-| Claude Sonnet 4 ([retired, except on Bedrock and Google Cloud](https://platform.claude.com/docs/en/about-claude/model-deprecations)) | 313 tokens                                | 315 tokens                               |
-| Claude Haiku 5.5                                                                                                                     | 286 tokens                                | 406 tokens                               |
-| Claude Haiku 4.5                                                                                                                     | 496 tokens                                | 588 tokens                               |
-| Claude Haiku 3.5 ([retired, except on Google Cloud](https://platform.claude.com/docs/en/about-claude/model-deprecations))            | 264 tokens                                | 355 tokens                               |
+| Model | Tool use system prompt tokens: auto, none | Tool use system prompt tokens: any, tool |
+| :---- | :---- | :---- |
+| Claude Opus 5.6 | 285 tokens |  |
+| Claude Opus 5.5 | 286 tokens |  |
+| Claude Opus 5 | 286 tokens | 406 tokens |
+| Claude Opus 4.8 | 290 tokens | 410 tokens |
+| Claude Opus 4.7 | 675 tokens | 804 tokens |
+| Claude Opus 4.6 | 497 tokens | 589 tokens |
+| Claude Opus 4.5 | 496 tokens | 588 tokens |
+| Claude Opus 4.1 ([retired, except on Claude Models on Google Cloud (Google managed) and Bedrock](https://platform.claude.com/docs/en/about-claude/model-deprecations)) | 313 tokens | 315 tokens |
+| Claude Opus 4 ([retired, except on Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/about-claude/model-deprecations)) | 313 tokens | 315 tokens |
+| Claude Sonnet 5.6 | 285 tokens |  |
+| Claude Sonnet 5.5 | 286 tokens |  |
+| Claude Sonnet 5 | 354 tokens | 474 tokens |
+| Claude Sonnet 4.6 | 497 tokens | 589 tokens |
+| Claude Sonnet 4.5 ([retired, except on Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/about-claude/model-deprecations)) | 496 tokens | 588 tokens |
+| Claude Sonnet 4 ([retired, except on Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/about-claude/model-deprecations)) | 313 tokens | 315 tokens |
+| Claude Haiku 5.5 | 286 tokens | 406 tokens |
+| Claude Haiku 4.5 | 496 tokens | 588 tokens |
 
 * **auto, none:** The count when tool\_choice is auto or none.
 * **any, tool:** The count when tool\_choice is any or tool.
@@ -2503,17 +2584,17 @@ When you use `tools`, the API also automatically includes a special system promp
 
 These token counts are added to your normal input and output tokens to calculate the total cost of a request.
 
-See the [Models overview](https://platform.claude.com/docs/en/models/overview#latest-models-comparison) table for current per-model prices.
+See the [All models](https://platform.claude.com/docs/en/models/overview#all-models) table for current per-model prices.
 
 When you send a tool use prompt, like any other API request, the response includes both input and output token counts in the reported `usage` metrics.
 
-Some server tools add usage-based charges on top of tokens: see [Web search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool#usage-and-pricing) and [Code execution tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool#usage-and-pricing) for their rates.
+Some server tools add usage-based charges on top of tokens: see [Web search tool usage and pricing](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool#usage-and-pricing) and [Code execution tool usage and pricing](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool#usage-and-pricing) for their rates.
 
 ## Next steps
 
 <CardGroup cols={3}>
   <Card href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works" title="How tool use works" icon="compass">
-    Understand the tool use loop, where tools execute, and when to use tools instead of prose.
+    Understand the tool use loop, where tools run, and when to use tools instead of prose.
   </Card>
 
   <Card href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/build-a-tool-using-agent" title="Tutorial: Build a tool-using agent" icon="graduation-cap">
