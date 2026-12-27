@@ -150,7 +150,7 @@ A skill original varre o repo. O eixo de review olha **só os módulos que o dif
 |---|---|---|---|
 | Onde o reviewer mora | `~/.claude/agents/ticket-reviewer.md` | Cursor lê `~/.claude/agents/` por compatibilidade ([subagents](../cursor/subagents/subagents-guide.md)) | — |
 | Read-only | `tools: Read, Grep, Glob, Bash` | Não há campo `tools`; o equivalente é `readonly: true` | Adicionar `readonly: true` ao agent para o Cursor não ter escrita |
-| Modelo | `model: claude-opus-5-5` | `inherit` ou ID do Cursor (`claude-opus-5[effort=high]`) | ID pode não resolver no Cursor; não verificado |
+| Modelo | `model: claude-opus-5-6` (era `claude-opus-5-5` até 2026-12-27) | `inherit` ou ID do Cursor (`claude-opus-5[effort=high]`) | ID pode não resolver no Cursor; não verificado |
 | Orquestração (`/run-spec`) | Skill em `~/.claude/skills/run-spec/` | Cursor carrega skills de `~/.claude/skills/` ([skills](../cursor/skills/agent-skills-guide.md)) | O fluxo depende de ferramentas do Claude Code (`ListAgents`, worktrees de subagent); a execução no Cursor não foi testada |
 | Review hospedado em PR | — | Bugbot lê só Team Rules, `.cursor/BUGBOT.md` (raiz + aninhados) e arquivos linkados dele; ignora `.cursor/rules/*.mdc`; 30k caracteres por regra, 100k no total ([bugbot](../cursor/bugbot/bugbot.md)) | Os briefs são markdown puro: o repo-alvo linka cada um a partir do seu `.cursor/BUGBOT.md` |
 | Review local | `code-review` + eixos do run-spec | `/review-bugbot` roda o Bugbot do agente sobre o diff da branch, sincronizado por patch ID | — |

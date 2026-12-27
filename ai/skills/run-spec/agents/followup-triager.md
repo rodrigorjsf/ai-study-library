@@ -1,7 +1,7 @@
 ---
 name: followup-triager
 description: "Triages the follow-up issues filed during a run-spec run and attaches each in-scope, agent-ready one to the running spec so the oracle schedules it in a later wave; labels the rest needs-info, ready-for-human, or wontfix. Use when the run-spec orchestrator hands over FOLLOWUPS; not for ad-hoc triage."
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: medium
 color: cyan
 tools: Bash, Read, Edit, Write, Grep, Glob

@@ -87,7 +87,7 @@ How it decides, without a model:
 
 ### The agents
 
-> **Note 2026-12-27:** these pins describe the skill as it is. The [model-selection report](../models/claude-model-selection.md) now suggests Opus 5.6 `low` or Sonnet 5.6 `medium` for implementing, and Opus 5.6 `medium` for reviewing. The pins were not changed; effort levels are calibrated differently on 5.6, so test before moving.
+> **Note 2026-12-27:** the table and the diagram show the pins of 2026-10-11. The skill now runs `ticket-implementer` on Opus 5.6 `low`, and `ticket-reviewer` and `review-fixer` on Opus 5.6 `medium`, following the [model-selection report](../models/claude-model-selection.md).
 
 | Agent | Model / effort | Job | Returns |
 |---|---|---|---|

@@ -266,7 +266,7 @@ The nine subagents are the largest cost and the most likely to be over-built. Pr
 | Gather context (exploration, research) | Haiku 5.5 `medium` for search-and-report; Sonnet 5.6 `low` when it must judge relevance | Fast, cheap, and the caller checks what comes back. Keep each prompt under Haiku's 100K-token price cliff. |
 | Align, specify, decompose | Opus 5.6 `medium`–`high` | Judgement-heavy, low volume, and every later stage inherits its mistakes. |
 | Implementer | Opus 5.6 `low`, or Sonnet 5.6 `medium` when cost dominates | Opus 5.6 `low` scores above Sonnet 5.6 `xhigh` for less money on the published per-effort sweeps. |
-| Reviewer (Standards, Spec), fixer | Opus 5.6 `medium` | Low context pressure, high judgement. `/run-spec` uses the same tier and effort, still pinned to 5.5 `[04]`. |
+| Reviewer (Standards, Spec), fixer | Opus 5.6 `medium` | Low context pressure, high judgement. Matches `/run-spec` today `[04]`. |
 | Security lens, approver | Opus 5.6 `high` | The costliest mistakes; Zazen also puts its strongest model here `[01]`. Safeguards can refuse security work and move it to an older model, so record which model finished. |
 | UX and UI lenses | Sonnet 5.6 `medium`–`high`, with browser and image tools | With tools, the vision gap to Opus closes. |
 | Mechanical steps (status summaries, label classification, dashboard text) | Haiku 5.5, or no model | High volume, low stakes. |

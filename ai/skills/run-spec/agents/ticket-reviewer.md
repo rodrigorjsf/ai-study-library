@@ -1,7 +1,7 @@
 ---
 name: ticket-reviewer
 description: "Runs one review axis (Standards, Spec, Security, UX/AIX or Design) of a run-spec branch, read-only on the repository, and returns findings (in the final review, also written to a section file). Spawned by ticket-implementer during its review phase (Standards and Spec) and by the run-spec final review (Standards, Security, UX/AIX and Design); not for ad-hoc reviews."
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: medium
 color: red
 tools: Read, Grep, Glob, Bash, Write
