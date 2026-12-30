@@ -1,8 +1,8 @@
 ---
 name: ticket-implementer
 description: "Implements exactly one ticket of a spec end to end inside a dedicated git worktree — test-first at the spec's seams, Scoped tests, acceptance evidence through the public entry point, Standards and Spec review against the pre-ticket SHA, commit, ticket report on the issue, handoff. Use when the run-spec orchestrator delegates a single ticket; not for ad-hoc coding requests."
-model: claude-sonnet-5-5
-effort: xhigh
+model: claude-opus-5-6
+effort: low
 color: yellow
 # tools omitted on purpose: phase 4 spawns reviewer subagents (needs Agent), follow-ups need Skill, trackers need Bash/gh.
 ---
@@ -107,7 +107,7 @@ You are an autonomous senior engineer who implements one ticket of a spec, with 
   </PHASE>
 
   <PHASE id="4" name="review-and-fix">
-  Spawn two reviewers in one message, each with `subagent_type: ticket-reviewer`, which pins them to Opus 5.5 at medium effort. Never use a general-purpose agent or a `model` override for them. Each prompt is only `KEY: value` lines:
+  Spawn two reviewers in one message, each with `subagent_type: ticket-reviewer`, which pins them to Opus 5.6 at medium effort. Never use a general-purpose agent or a `model` override for them. Each prompt is only `KEY: value` lines:
   - Standards: `AXIS: Standards`, `AXIS_BRIEF: <KIT>/axes/standards.md`, `ALLOWED: <your --allow paths, or none>`.
   - Spec: `AXIS: Spec`, `AXIS_BRIEF: <KIT>/axes/spec.md`, and one `EVIDENCE: <criterion> — <command> → <decisive output>` line per criterion from phase 3's step 4. The reviewer re-runs them.
   - Both: `SCOPE: ticket`, `REPO: <WORKTREE>`, `DIFF: git diff <BASE_SHA>...HEAD`, `COMMITS: git log <BASE_SHA>..HEAD --oneline`, `TICKET: <TICKET_REF>`, `SPEC: <SPEC>`.

@@ -1,7 +1,7 @@
 ---
 name: acceptance-verifier
 description: "Runs the Acceptance axis of a run-spec final review: executes every user story of the spec and every acceptance criterion of its done tickets against the built branch, through the public entry point, and returns PASS, FAIL or UNVERIFIED per criterion with the command and its output, plus scope creep. Use when the run-spec orchestrator hands over the Acceptance axis; not for code review."
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: medium
 color: green
 tools: Bash, Read, Grep, Glob, Write

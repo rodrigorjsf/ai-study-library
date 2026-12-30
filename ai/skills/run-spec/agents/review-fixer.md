@@ -1,7 +1,7 @@
 ---
 name: review-fixer
 description: "Fixes the findings of the final review (Acceptance, Standards, Security, UX/AIX, Design, Hygiene) of a completed run-spec branch — one commit per coherent fix, full suite green, dismissals justified. Use when the run-spec orchestrator hands over final-review findings; not for reviewing code itself."
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: medium
 color: orange
 tools: Bash, Read, Edit, Write, Grep, Glob, Skill
